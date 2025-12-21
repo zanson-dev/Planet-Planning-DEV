@@ -9,5 +9,25 @@
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
-    "editor.fontFamily": "JetBrains Mono, Consolas, 'Courier New', monospace"
+    "editor.fontFamily": "san-serif",
+    "editor.formatOnSave": true,
+    "files.autoSave": "afterDelay",
+    "editor.defaultFormatter": "ms-python.vscode-pylance",
+    "editor.tabSize": 2,
+    "editor.mouseWheelZoom": true,
+    "editor.formatOnPaste": true,
+    "editor.autoIndentOnPaste": true,
+    "editor.fontLigatures": true,
+    "files.autoSaveWhenNoErrors": true,
+    "files.autoSaveWorkspaceFilesOnly": true,
+    "files.candidateGuessEncodings": [
+        "utf8"
+    ],
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.trimTrailingWhitespace": true,
+    "workbench.startupEditor": "terminal",
+    "editor.lineHeight": 1,
+    "diffEditor.useInlineViewWhenSpaceIsLimited": false,
+    "scm.diffDecorationsGutterWidth": 3
 }
