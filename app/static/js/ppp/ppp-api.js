@@ -1,0 +1,45 @@
+(() => {
+  "use strict";
+
+  function _postJson(url, payload, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+      signal: controller.signal,
+    })
+      .then((res) => {
+        clearTimeout(timer);
+        if (!res.ok) {
+          return res.json().catch(() => ({})).then((data) => {
+            throw new Error(data.error || `PPP request failed (${res.status})`);
+          });
+        }
+        return res.json();
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        throw err;
+      });
+  }
+
+  function sendMessage(payload) {
+    return _postJson("/api/ppp/message", payload);
+  }
+
+  function getSuggestions(payload) {
+    return _postJson("/api/ppp/suggestions", payload);
+  }
+
+  function sendFeedback(payload) {
+    return _postJson("/api/ppp/feedback", payload);
+  }
+
+  window.PPPApi = {
+    sendMessage,
+    getSuggestions,
+    sendFeedback,
+  };
+})();

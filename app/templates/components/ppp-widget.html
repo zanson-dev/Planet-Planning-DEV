@@ -1,0 +1,27 @@
+<div class="ppp ppp--collapsed" data-ppp>
+  <div class="ppp__header">
+    <div class="ppp__avatar" aria-hidden="true">PPP</div>
+    <div class="ppp__title">
+      <span class="ppp__name">Planet Planner Pal</span>
+      <span class="ppp__status">Ready to help</span>
+    </div>
+    <span class="ppp__indicator" data-ppp-indicator hidden></span>
+    <button class="ppp__toggle" type="button" data-ppp-toggle aria-expanded="false" aria-controls="pppBody">
+      Open
+    </button>
+  </div>
+  <div class="ppp__body" data-ppp-body id="pppBody" hidden>
+    <div class="ppp__messages" data-ppp-messages role="log" aria-live="polite"></div>
+    <div class="ppp__suggestions" data-ppp-suggestions></div>
+    <form class="ppp__input" data-ppp-form>
+      <label class="sr-only" for="pppInput">Ask PPP</label>
+      <textarea
+        id="pppInput"
+        data-ppp-input
+        rows="2"
+        placeholder="Ask PPP for help..."
+      ></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>

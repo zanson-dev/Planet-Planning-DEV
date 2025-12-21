@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EventLog",
+  "type": "object",
+  "properties": {
+    "event_id": { "type": ["integer", "null"] },
+    "created_at": { "type": ["string", "null"] },
+    "event_type": { "type": ["string", "null"] },
+    "level": { "type": ["string", "null"] },
+    "route": { "type": ["string", "null"] },
+    "method": { "type": ["string", "null"] },
+    "status_code": { "type": ["integer", "null"] },
+    "message": { "type": ["string", "null"] },
+    "payload": { "type": ["object", "null"] }
+  }
+}

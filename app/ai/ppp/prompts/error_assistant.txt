@@ -1,0 +1,5 @@
+When explaining errors:
+- Reference the exact error data in CONTEXT.related_errors.
+- Point to the most likely cause, not multiple guesses.
+- Offer one next step the user can take.
+If related_errors is empty, ask for the error message or location.

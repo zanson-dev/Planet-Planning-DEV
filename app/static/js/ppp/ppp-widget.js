@@ -1,0 +1,212 @@
+(() => {
+  "use strict";
+
+  const root = document.querySelector("[data-ppp]");
+  if (!root || !window.PPPState || !window.PPPApi) return;
+
+  const stateApi = window.PPPState;
+  const api = window.PPPApi;
+  let state = stateApi.loadState();
+
+  const elements = {
+    toggle: root.querySelector("[data-ppp-toggle]"),
+    body: root.querySelector("[data-ppp-body]"),
+    messages: root.querySelector("[data-ppp-messages]"),
+    form: root.querySelector("[data-ppp-form]"),
+    input: root.querySelector("[data-ppp-input]"),
+    suggestions: root.querySelector("[data-ppp-suggestions]"),
+    indicator: root.querySelector("[data-ppp-indicator]"),
+  };
+
+  function setOpen(open) {
+    state = stateApi.setOpen(state, open);
+    root.classList.toggle("ppp--collapsed", !state.open);
+    if (elements.body) {
+      elements.body.hidden = !state.open;
+    }
+    if (elements.toggle) {
+      elements.toggle.setAttribute("aria-expanded", state.open ? "true" : "false");
+      elements.toggle.textContent = state.open ? "Collapse" : "Open";
+    }
+  }
+
+  function renderMessages() {
+    if (!elements.messages) return;
+    elements.messages.innerHTML = "";
+    (state.messages || []).forEach((msg) => {
+      const node = document.createElement("div");
+      node.className = `ppp__message ppp__message--${msg.role}`;
+      const text = document.createElement("p");
+      text.textContent = msg.text || "";
+      node.appendChild(text);
+
+      if (msg.meta && msg.meta.data_used && msg.meta.why) {
+        const details = document.createElement("details");
+        details.className = "ppp__details";
+        const summary = document.createElement("summary");
+        summary.textContent = "Why this response";
+        details.appendChild(summary);
+        const used = document.createElement("div");
+        used.className = "ppp__details-block";
+        used.innerHTML = `<strong>Data used:</strong> ${msg.meta.data_used.join(", ")}`;
+        const why = document.createElement("div");
+        why.className = "ppp__details-block";
+        why.innerHTML = `<strong>Why:</strong> ${msg.meta.why.join(" ")}`;
+        details.appendChild(used);
+        details.appendChild(why);
+        node.appendChild(details);
+      }
+
+      if (msg.meta && msg.meta.requires_confirmation && msg.meta.command) {
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.className = "ppp__confirm";
+        confirmBtn.textContent = "Confirm";
+        confirmBtn.addEventListener("click", () => {
+          sendMessage("Confirm", msg.meta.command, true);
+        });
+        node.appendChild(confirmBtn);
+      }
+
+      elements.messages.appendChild(node);
+    });
+    elements.messages.scrollTop = elements.messages.scrollHeight;
+  }
+
+  function renderSuggestions() {
+    if (!elements.suggestions) return;
+    elements.suggestions.innerHTML = "";
+    const suggestions = state.suggestions || [];
+    suggestions.forEach((item) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "ppp__suggestion";
+      chip.textContent = item.message || "Suggestion";
+      chip.addEventListener("click", () => {
+        sendMessage(item.message || "Help", item.command || null, false);
+      });
+      elements.suggestions.appendChild(chip);
+    });
+    if (elements.indicator) {
+      elements.indicator.hidden = suggestions.length === 0;
+    }
+  }
+
+  function collectContext() {
+    const contextScripts = Array.from(
+      document.querySelectorAll('script[type="application/json"][data-scaffold-context]')
+    );
+    const contexts = {};
+    let projectId = null;
+    contextScripts.forEach((script) => {
+      const name = script.getAttribute("data-scaffold-context") || "context";
+      try {
+        const parsed = JSON.parse(script.textContent || "{}");
+        contexts[name] = parsed;
+        projectId = projectId || parsed.projectId || parsed.project_id || null;
+      } catch {
+        contexts[name] = {};
+      }
+    });
+
+    const validationErrors = Array.from(
+      document.querySelectorAll("[aria-invalid='true'], .field-error, .form-error, .error")
+    )
+      .map((el) => el.getAttribute("name") || el.getAttribute("id") || el.tagName.toLowerCase())
+      .slice(0, 10);
+
+    const selectedTaskIds = Array.from(
+      document.querySelectorAll("[data-task-id].is-selected, [data-task-id].selected, [data-task-id][aria-selected='true']")
+    )
+      .map((el) => el.getAttribute("data-task-id"))
+      .filter((id) => id)
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id))
+      .slice(0, 20);
+
+    return {
+      page: window.__SCAFFOLD_CURRENT_PATH__ || window.location.pathname,
+      ui_context: {
+        current_page: window.__SCAFFOLD_CURRENT_PATH__ || window.location.pathname,
+        projectId,
+        validation_errors: validationErrors,
+        contexts,
+      },
+      selected_task_ids: selectedTaskIds,
+    };
+  }
+
+  function addMessage(role, text, meta) {
+    const message = { role, text, meta };
+    state = stateApi.addMessage(state, message);
+    renderMessages();
+  }
+
+  function sendMessage(text, command, confirm) {
+    const content = (text || "").trim();
+    if (!content && !command) return;
+    addMessage("user", content || "Command", null);
+    const payload = {
+      message: content,
+      command: command,
+      confirm: Boolean(confirm),
+      ...collectContext(),
+    };
+    api
+      .sendMessage(payload)
+      .then((res) => {
+        const meta = {
+          data_used: res.data_used || [],
+          why: res.why || [],
+          requires_confirmation: res.requires_confirmation,
+          command: res.command,
+        };
+        addMessage("assistant", res.message || "Ready.", meta);
+        if (Array.isArray(res.suggestions)) {
+          state = stateApi.setSuggestions(state, res.suggestions);
+          renderSuggestions();
+        }
+      })
+      .catch((err) => {
+        addMessage("assistant", err.message || "PPP hit an error.", null);
+      });
+  }
+
+  function requestSuggestions() {
+    const payload = collectContext();
+    api
+      .getSuggestions(payload)
+      .then((res) => {
+        if (res && Array.isArray(res.suggestions)) {
+          state = stateApi.setSuggestions(state, res.suggestions);
+          renderSuggestions();
+        }
+      })
+      .catch(() => {
+        renderSuggestions();
+      });
+  }
+
+  if (elements.toggle) {
+    elements.toggle.addEventListener("click", () => setOpen(!state.open));
+  }
+
+  if (elements.form && elements.input) {
+    elements.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(elements.input.value, null, false);
+      elements.input.value = "";
+    });
+    elements.input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        elements.form.requestSubmit();
+      }
+    });
+  }
+
+  setOpen(state.open);
+  renderMessages();
+  renderSuggestions();
+  requestSuggestions();
+})();

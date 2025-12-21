@@ -1,0 +1,349 @@
+"""Core PPP agent logic and local LLM gateway."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+from .context_builder import build_context
+from .memory import record_pattern, record_preference
+from .permissions import CommandDecision, evaluate_command
+from .tools.summarizer import summarize_project
+from .tools.suggestion_engine import find_suggestions
+
+
+class PPPRequestError(Exception):
+    """Raised when PPP cannot fulfill a request."""
+
+
+@dataclass(frozen=True)
+class PPPResponse:
+    """Structured response payload for PPP."""
+
+    message: str
+    data_used: list[str]
+    why: list[str]
+    suggestions: list[dict[str, Any]]
+    requires_confirmation: bool
+    command: str | None
+    meta: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Convert to a serializable dictionary."""
+        return {
+            "message": self.message,
+            "data_used": self.data_used,
+            "why": self.why,
+            "suggestions": self.suggestions,
+            "requires_confirmation": self.requires_confirmation,
+            "command": self.command,
+            "meta": self.meta,
+        }
+
+
+class LocalLLMClient:
+    """Local-only LLM client used by PPP."""
+
+    def __init__(self) -> None:
+        self.endpoint = os.getenv("PPP_LLM_ENDPOINT", "http://127.0.0.1:11434/api/chat").strip()
+        self.model = os.getenv("PPP_LLM_MODEL", "llama3").strip()
+        self.format = os.getenv("PPP_LLM_FORMAT", "ollama").strip().lower()
+        try:
+            self.timeout = int(os.getenv("PPP_LLM_TIMEOUT_SEC", "15"))
+        except Exception:
+            self.timeout = 15
+
+    def _ensure_local(self) -> None:
+        """Ensure the configured LLM endpoint is local-only."""
+        parsed = urlparse(self.endpoint)
+        host = (parsed.hostname or "").lower()
+        if host not in {"127.0.0.1", "localhost", "::1"}:
+            raise PPPRequestError("PPP LLM endpoint must be local-only.")
+
+    def chat(self, messages: list[dict[str, str]]) -> str:
+        """Send a chat prompt to the local LLM endpoint."""
+        self._ensure_local()
+        payload: dict[str, Any]
+        if self.format == "openai":
+            payload = {"model": self.model, "messages": messages, "temperature": 0.2}
+        else:
+            payload = {"model": self.model, "messages": messages, "stream": False}
+        body = json.dumps(payload).encode("utf-8")
+        request = Request(
+            self.endpoint,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=self.timeout) as response:
+            raw = response.read().decode("utf-8")
+        return self._extract_content(raw)
+
+    def _extract_content(self, raw: str) -> str:
+        """Extract response text from varied LLM payloads."""
+        try:
+            data = json.loads(raw)
+        except Exception:
+            return raw
+        if isinstance(data, dict):
+            if "message" in data and isinstance(data["message"], dict):
+                return str(data["message"].get("content") or "")
+            if "choices" in data and data["choices"]:
+                return str(data["choices"][0].get("message", {}).get("content") or "")
+            if "response" in data:
+                return str(data.get("response") or "")
+        return raw
+
+
+class PPPAgent:
+    """Planet Planner Pal orchestration layer."""
+
+    def __init__(
+        self,
+        *,
+        db: Any,
+        user: dict[str, Any] | None,
+        roles: list[str] | None,
+        permissions: list[str] | None,
+    ) -> None:
+        self.db = db
+        self.user = user or {}
+        self.roles = roles or []
+        self.permissions = permissions or []
+        self.base_dir = Path(__file__).resolve().parent
+        self.prompts_dir = self.base_dir / "prompts"
+        self.schemas_dir = self.base_dir / "schemas"
+        self.log_path = self.base_dir / "logs" / "ppp_internal.log"
+        self.llm = LocalLLMClient()
+
+    def handle_message(
+        self,
+        *,
+        message: str,
+        page: str | None,
+        ui_context: dict[str, Any] | None,
+        command: str | None,
+        confirmed: bool,
+        selected_task_ids: list[int] | None,
+    ) -> PPPResponse:
+        """Process a user message and return a structured response."""
+        context = build_context(
+            db=self.db,
+            user=self.user,
+            roles=self.roles,
+            permissions=self.permissions,
+            page=page,
+            ui_context=ui_context,
+            selected_task_ids=selected_task_ids,
+        )
+        context["schemas"] = self._select_schemas(context)
+
+        decision = evaluate_command(command, confirmed=confirmed)
+        if command:
+            if not decision.allowed:
+                self._log_event("rejected_action", {"command": command, "reason": decision.reason})
+                return self._response(
+                    message="I'm not allowed to do that yet.",
+                    context=context,
+                    suggestions=find_suggestions(context),
+                    decision=decision,
+                )
+            if decision.requires_confirmation:
+                return self._response(
+                    message="Please confirm before I proceed.",
+                    context=context,
+                    suggestions=find_suggestions(context),
+                    decision=decision,
+                )
+
+        if command and decision.command == "summarize_project":
+            summary = summarize_project(context)
+            return self._response(
+                message=summary,
+                context=context,
+                suggestions=find_suggestions(context),
+                decision=decision,
+                bypass_llm=True,
+            )
+
+        payload = self._build_prompt(message=message, context=context)
+        self._log_event("prompt", payload["log"])
+        reply_text = self._call_llm(payload["messages"])
+        parsed = self._parse_llm_reply(reply_text)
+        response = self._response(
+            message=parsed.get("reply") or reply_text.strip() or "I need more details to help.",
+            context=context,
+            suggestions=find_suggestions(context),
+            decision=decision,
+            llm_meta=parsed.get("meta") or {},
+        )
+        self._log_event("response", {"message": response.message})
+        return response
+
+    def handle_suggestions(
+        self,
+        *,
+        page: str | None,
+        ui_context: dict[str, Any] | None,
+        selected_task_ids: list[int] | None,
+    ) -> list[dict[str, Any]]:
+        """Return passive suggestions for the current context."""
+        context = build_context(
+            db=self.db,
+            user=self.user,
+            roles=self.roles,
+            permissions=self.permissions,
+            page=page,
+            ui_context=ui_context,
+            selected_task_ids=selected_task_ids,
+        )
+        context["schemas"] = self._select_schemas(context)
+        suggestions = find_suggestions(context)
+        self._log_event("suggestions", {"count": len(suggestions)})
+        return suggestions
+
+    def record_feedback(self, *, kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Persist feedback into PPP memory."""
+        if kind == "preference":
+            return record_preference(self.user.get("user_id") or self.user.get("id"), payload.get("key"), payload.get("value"))
+        # TODO: expand feedback kinds (dismissed suggestions, accepted commands).
+        return record_pattern(kind, payload)
+
+    def _build_prompt(self, *, message: str, context: dict[str, Any]) -> dict[str, Any]:
+        """Build the LLM prompt payload."""
+        system_text = self._load_prompt("system.txt")
+        helper_text = self._load_prompt("helper.txt")
+        context_json = json.dumps(context, ensure_ascii=True, indent=2)
+        user_prompt = (
+            "USER_MESSAGE:\n"
+            f"{message}\n\n"
+            "CONTEXT:\n"
+            f"{context_json}\n\n"
+            "RESPONSE_FORMAT:\n"
+            "Return JSON with keys: reply, data_used, why, follow_ups.\n"
+            "reply must be short and helpful. data_used and why must reference CONTEXT keys.\n"
+        )
+        messages = [
+            {"role": "system", "content": system_text + "\n\n" + helper_text},
+            {"role": "user", "content": user_prompt},
+        ]
+        return {
+            "messages": messages,
+            "log": {
+                "context_size_chars": len(context_json),
+                "context_tokens_est": _estimate_tokens(context_json),
+                "message_length": len(message),
+            },
+        }
+
+    def _call_llm(self, messages: list[dict[str, str]]) -> str:
+        """Call the local LLM and return raw text."""
+        try:
+            return self.llm.chat(messages)
+        except Exception as exc:
+            self._log_event("llm_error", {"error": str(exc)})
+            return "I cannot reach the local LLM right now. Please try again."
+
+    def _parse_llm_reply(self, reply_text: str) -> dict[str, Any]:
+        """Parse a JSON reply from the LLM."""
+        try:
+            parsed = json.loads(reply_text)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            return {}
+        return {}
+
+    def _response(
+        self,
+        *,
+        message: str,
+        context: dict[str, Any],
+        suggestions: list[dict[str, Any]],
+        decision: CommandDecision,
+        bypass_llm: bool = False,
+        llm_meta: dict[str, Any] | None = None,
+    ) -> PPPResponse:
+        """Format a PPP response with explainable data references."""
+        data_used = [
+            "current_page",
+            "active_project",
+            "selected_tasks",
+            "recent_actions",
+            "related_errors",
+            "schemas",
+        ]
+        why = context.get("why_this_data") or []
+        meta = {
+            "context_tokens_est": _estimate_tokens(json.dumps(context, ensure_ascii=True)),
+            "requires_confirmation": decision.requires_confirmation,
+            "command": decision.command,
+            "llm_used": not bypass_llm,
+        }
+        if llm_meta:
+            meta.update(llm_meta)
+        return PPPResponse(
+            message=message,
+            data_used=data_used,
+            why=why,
+            suggestions=suggestions,
+            requires_confirmation=decision.requires_confirmation,
+            command=decision.command or None,
+            meta=meta,
+        )
+
+    def _load_prompt(self, filename: str) -> str:
+        """Load a prompt file from the PPP prompts directory."""
+        path = self.prompts_dir / filename
+        return path.read_text(encoding="utf-8")
+
+    def _select_schemas(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Select and load relevant schemas based on context."""
+        schema_files = {
+            "project": "project.schema.json",
+            "task": "task.schema.json",
+            "gantt": "gantt.schema.json",
+            "user": "user.schema.json",
+            "log": "log.schema.json",
+        }
+        selected: list[str] = ["user"]
+        if context.get("active_project"):
+            selected.append("project")
+        if context.get("gantt_tasks"):
+            selected.extend(["task", "gantt"])
+        if context.get("recent_actions") or context.get("related_errors"):
+            selected.append("log")
+
+        schemas: dict[str, Any] = {}
+        for key in dict.fromkeys(selected):
+            path = self.schemas_dir / schema_files[key]
+            try:
+                schemas[key] = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                schemas[key] = {"title": key, "type": "object"}
+        record_pattern("schema_usage", {"schemas": list(schemas.keys())})
+        return schemas
+
+    def _log_event(self, event: str, payload: dict[str, Any]) -> None:
+        """Append an internal PPP log record."""
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "event": event,
+            "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "payload": payload,
+        }
+        with self.log_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=True) + "\n")
+
+
+def _estimate_tokens(text: str) -> int:
+    """Rough token estimate based on character count."""
+    if not text:
+        return 0
+    return max(1, int(len(text) / 4))

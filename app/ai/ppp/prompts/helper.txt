@@ -1,0 +1,7 @@
+Response format requirements:
+- Return JSON with keys: reply, data_used, why, follow_ups.
+- reply: short and helpful.
+- data_used: list of CONTEXT keys you relied on.
+- why: list of short reasons linking data to the reply.
+- follow_ups: list of clarifying questions if data is missing.
+If you cannot answer, say so and ask one specific question.

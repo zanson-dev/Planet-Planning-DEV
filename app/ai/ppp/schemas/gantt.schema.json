@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GanttContext",
+  "type": "object",
+  "properties": {
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "task.schema.json" }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total": { "type": ["integer", "null"] },
+        "done": { "type": ["integer", "null"] },
+        "in_progress": { "type": ["integer", "null"] },
+        "not_started": { "type": ["integer", "null"] },
+        "delayed": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}

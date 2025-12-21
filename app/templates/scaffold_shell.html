@@ -41,7 +41,8 @@
       "main-actions",
       "main-section",
       "auth",
-      "forms"
+      "forms",
+      "ppp"
     ] %}
 
     {% for block in bem_blocks %}
@@ -63,6 +64,7 @@
       {% include "partials/scaffold_sidebar.html" %}
       {% include "partials/scaffold_workspace.html" %}
     </div>
+    {% include "components/ppp-widget.html" %}
 
     <script>
       window.__SCAFFOLD_NAVIGATION__ = {{ navigation | tojson }};
@@ -95,5 +97,8 @@
     <script src="/static/js/admin_roles.js"></script>
     <script src="/static/js/admin_permissions.js"></script>
     <script src="/static/invoices/invoices.js"></script>
+    <script src="/static/js/ppp/ppp-state.js"></script>
+    <script src="/static/js/ppp/ppp-api.js"></script>
+    <script src="/static/js/ppp/ppp-widget.js"></script>
   </body>
 </html>

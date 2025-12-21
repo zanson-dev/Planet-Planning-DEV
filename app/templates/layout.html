@@ -20,7 +20,8 @@
     "text-fields",
     "header",
     "gradient-background",
-    "section"
+    "section",
+    "ppp"
 ]   %}
 
     {% if bem_blocks %}
@@ -84,6 +85,7 @@
     </main>
     <!-- footer -->
      {% include "additions/footer.html" %}
+    {% include "components/ppp-widget.html" %}
 
     <script>
     (function() {
@@ -119,6 +121,9 @@
     <script>window.__APP_LOGGER__ = {{ app_logger_ui | tojson }};</script>
     <script src="/static/logging/logger.js"></script>
     <script src="/static/invoices/invoices.js"></script>
+    <script src="/static/js/ppp/ppp-state.js"></script>
+    <script src="/static/js/ppp/ppp-api.js"></script>
+    <script src="/static/js/ppp/ppp-widget.js"></script>
     {% block scripts %}{% endblock %}
 
 </body>

@@ -49,6 +49,14 @@ def register_blueprints(app):
     except Exception as e:
         print("[Logging] Blueprint registration skipped:", e)
 
+    # PPP subsystem (local, sandboxed assistant)
+    try:
+        from ai.ppp import get_blueprint as _get_ppp_blueprint
+
+        app.register_blueprint(_get_ppp_blueprint())
+    except Exception as e:
+        print("[PPP] Blueprint registration skipped:", e)
+
 
     @app.route("/dashboard")
     def main():
