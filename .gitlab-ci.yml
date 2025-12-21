@@ -2,6 +2,10 @@ image: python:3.11-slim
 
 stages:
   - validate
+  - healthcheck
+  - test
+  - start_dev
+  - start_prod
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -15,7 +19,7 @@ validate:
   stage: validate
   script:
     - python -m pip install --upgrade pip
-    - python -m pip install -r app/requirements.txt
+    - python -m pip install -r requirements.txt
     - |
       python - <<'PY'
       import yaml
@@ -28,3 +32,55 @@ validate:
       print("navigation.yaml OK")
       PY
     - python -m compileall app/app.py app/scaffold app/views app/services app/dao app/database app/realtime app/scripts app/utils app/workers invoices logging_system services dao
+
+test:
+  stage: test
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt
+    - |
+      python - <<'PY'
+      from app.app import create_app
+
+      app, _socketio = create_app()
+      print("create_app OK", app.config.get("INVOICE_MODE"))
+      PY
+
+start_dev:
+  stage: start_dev
+  tags:
+    - windows
+  when: manual
+  allow_failure: true
+  script:
+    - $env:CI="1"
+    - $env:INVOICE_MODE="dev"
+    - .\start.bat
+
+start_prod:
+  stage: start_prod
+  tags:
+    - windows
+  when: manual
+  allow_failure: true
+  script:
+    - $env:CI="1"
+    - $env:INVOICE_MODE="prod"
+    - .\start.bat
+
+healthcheck:
+  stage: healthcheck
+  script:
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt
+    - |
+      python - <<'PY'
+      from app.app import create_app
+      from app.scaffold.health import _build_health_report
+
+      app, _socketio = create_app()
+      report = _build_health_report(app)
+      print(report)
+      if not report.get("ok"):
+          raise SystemExit("Healthcheck failed")
+      PY

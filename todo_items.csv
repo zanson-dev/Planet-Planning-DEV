@@ -1,0 +1,13 @@
+Title,Description,Labels,Milestone,Confidential,Due Date
+"PPP UI entry point","Add a chat-style UI entry point in the scaffold so users can open PPP from the workspace.","feature,ai,ui","",false,
+"PPP knowledge sources","Define the knowledge sources PPP can use (navigation, README, route map) and how they are refreshed.","feature,ai","",false,
+"PPP routing guidance","Return route or section hints for common questions (e.g., incoming invoices, settings, logs).","feature,ai","",false,
+"PPP role-aware answers","Ensure PPP hides admin-only guidance from non-admin users.","security,ai","",false,
+"Navigation validation test","Add a small automated check for app/config/navigation.yaml parsing and required fields.","test,config","",false,
+"Healthcheck CI verification","Add a CI job that fails when the health report is not OK.","ci,ops","",false,
+"Database schema review","Document and resolve the difference between legacy projects table and main project table.","database,tech-debt","",false,
+"Cost category schema audit","Verify cost_category table exists and matches usage in incoming invoice split allocations.","database,invoices","",false,
+"Incoming invoice workflow UX","Improve the UI flow for approval steps (team lead, manager, CEO).","invoices,ux","",false,
+"Logging retention policy","Add a scheduled cleanup job based on LOG_RETENTION_DAYS.","logging,ops","",false,
+"Settings API hardening","Add stricter validation and clear error messages for invalid settings payloads.","backend,settings","",false,
+"Docs onboarding","Add a short onboarding guide for new developers in the wiki or README.","docs","",false
