@@ -1,6 +1,7 @@
-# Kalkyl
+# Planet Planning 
+_(Craft Your World)_
 
-Kalkyl is a Flask-based workspace app with a scaffolded, multi-panel UI. The main app lives in `app/`, while the invoicing and logging subsystems are packaged at the repo root and wired into the Flask app at startup.
+Planet Planning is a Flask-based workspace app with a scaffolded, multi-panel UI. The main app lives in `app/`, while the invoicing and logging subsystems are packaged at the repo root and wired into the Flask app at startup.
 
 ## Repo layout
 
