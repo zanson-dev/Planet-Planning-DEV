@@ -1,0 +1,23 @@
+<div class="dashboard-toolbar">
+    <div class="dashboard-toolbar__info">
+        <h1 class="dashboard-toolbar__title">{{ dashboard.name }}</h1>
+        <p class="dashboard-toolbar__subtitle">{{ dashboard.description or "" }}</p>
+    </div>
+    <div class="dashboard-toolbar__actions">
+        <button class="btn btn--secondary btn--small btn--icon" type="button" data-action="undo" title="Undo" aria-label="Undo">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+        </button>
+        <button class="btn btn--secondary btn--small btn--icon" type="button" data-action="redo" title="Redo" aria-label="Redo">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+        </button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="preview">Preview kiosk</button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="display-route">Create display route</button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="share">Share</button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="duplicate">Duplicate</button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="export">Export JSON</button>
+        <button class="btn btn--secondary btn--small" type="button" data-action="import">Import JSON</button>
+        <button class="btn btn--primary btn--small btn--icon" type="button" data-action="save" title="Save layout" aria-label="Save layout">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+        </button>
+    </div>
+</div>

@@ -74,6 +74,7 @@ def _repeated_actions(events: list[dict[str, Any]]) -> tuple[str | None, int]:
 def find_suggestions(context: dict[str, Any]) -> list[dict[str, Any]]:
     """Return passive suggestions based on context triggers."""
     suggestions: list[dict[str, Any]] = []
+    # TODO: extend triggers for onboarding, tutorials, and feature usage insights.
     ui_context = context.get("ui_context") or {}
     tasks = context.get("gantt_tasks") or []
     recent_actions = context.get("recent_actions") or []

@@ -1,1 +1,24 @@
 
+{"event": "suggestions", "time": "2025-12-21T13:01:52Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-21T13:02:30Z", "payload": {"context_size_chars": 24069, "context_tokens_est": 6017, "message_length": 22}}
+{"event": "llm_error", "time": "2025-12-21T13:02:32Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:02:32Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-21T13:02:50Z", "payload": {"context_size_chars": 24601, "context_tokens_est": 6150, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-21T13:02:52Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:02:52Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-21T13:03:08Z", "payload": {"context_size_chars": 24585, "context_tokens_est": 6146, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-21T13:03:10Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:03:10Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-21T13:06:01Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-21T13:06:09Z", "payload": {"context_size_chars": 26051, "context_tokens_est": 6512, "message_length": 21}}
+{"event": "llm_error", "time": "2025-12-21T13:06:11Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:06:11Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-21T13:06:35Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2025-12-21T13:06:38Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-21T13:12:41Z", "payload": {"context_size_chars": 26511, "context_tokens_est": 6627, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-21T13:12:43Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:12:43Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-21T13:16:08Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-21T13:16:15Z", "payload": {"context_size_chars": 27679, "context_tokens_est": 6919, "message_length": 5}}
+{"event": "llm_error", "time": "2025-12-21T13:16:17Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
+{"event": "response", "time": "2025-12-21T13:16:17Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}

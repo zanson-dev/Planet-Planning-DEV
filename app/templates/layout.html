@@ -85,7 +85,9 @@
     </main>
     <!-- footer -->
      {% include "additions/footer.html" %}
-    {% include "components/ppp-widget.html" %}
+    {% if session.get("user") %}
+      {% include "components/ppp-widget.html" %}
+    {% endif %}
 
     <script>
     (function() {

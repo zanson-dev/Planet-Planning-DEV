@@ -29,5 +29,8 @@
     "workbench.startupEditor": "terminal",
     "editor.lineHeight": 1,
     "diffEditor.useInlineViewWhenSpaceIsLimited": false,
-    "scm.diffDecorationsGutterWidth": 3
+    "scm.diffDecorationsGutterWidth": 3,
+    "editor.renderRichScreenReaderContent": true,
+    "diffEditor.wordWrap": "off",
+    "editor.wrapOnEscapedLineFeeds": false
 }

@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/dashboards.css">
+<link rel="stylesheet" href="/static/css/blocks/widget-card.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+<section class="dashboards dashboards--view" data-dashboard-view>
+    <div class="wrapper dashboards__header">
+        <div class="dashboards__title">
+            <h1>{{ dashboard.name }}</h1>
+            <p class="dashboards__subtitle">{{ dashboard.description or "" }}</p>
+        </div>
+        <div class="dashboards__actions">
+            <a class="btn btn--secondary btn--small" href="/dashboards">Back to list</a>
+            {% if can_edit %}
+            <a class="btn btn--primary btn--small" href="/dashboards/{{ dashboard.dashboard_id }}/edit">Edit</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="wrapper dashboards__grid dashboards__grid--view" id="dashboardGrid">
+        {% for widget in widgets %}
+            {% include "components/widget_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+
+<script type="application/json" data-scaffold-context="dashboard">{{ dashboard | tojson }}</script>
+<script type="application/json" data-scaffold-context="widgets">{{ widgets | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/scaffold/utils_state.js"></script>
+<script src="/static/js/dashboards/widget-renderers.js"></script>
+<script src="/static/js/dashboards/widget-data.js"></script>
+<script src="/static/js/dashboards/dashboard-view.js"></script>
+{% endblock %}

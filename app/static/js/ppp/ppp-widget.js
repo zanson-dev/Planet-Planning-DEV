@@ -110,7 +110,9 @@
     });
 
     const validationErrors = Array.from(
-      document.querySelectorAll("[aria-invalid='true'], .field-error, .form-error, .error")
+      document.querySelectorAll(
+        "[aria-invalid='true'], .field-error, .form-error, .error, input:invalid, textarea:invalid, select:invalid"
+      )
     )
       .map((el) => el.getAttribute("name") || el.getAttribute("id") || el.tagName.toLowerCase())
       .slice(0, 10);

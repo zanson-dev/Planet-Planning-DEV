@@ -11,7 +11,7 @@ if APP_DIR not in sys.path:
     sys.path.append(APP_DIR)
 
 import sqlite3
-from flask import Flask, current_app, g, render_template, redirect, session, jsonify, request, abort
+from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
 from datetime import datetime
 
 from scaffold.blueprints import register_blueprints
@@ -89,7 +89,7 @@ def create_app():
         session["_roles_checked_at"] = now
 
         user = session.get("user") or {}
-        user_id = user.get("user_id") or user.get("id")
+        user_id = user.get("user_id") or 0
         try:
             user_id = int(user_id)
         except (TypeError, ValueError):

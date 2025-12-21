@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/dashboards.css">
+<link rel="stylesheet" href="/static/css/blocks/dashboard-builder.css">
+<link rel="stylesheet" href="/static/css/blocks/widget-card.css">
+<link rel="stylesheet" href="/static/css/blocks/widget-modal.css">
+<link rel="stylesheet" href="/static/css/blocks/modal.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-builder" data-dashboard-builder>
+    {% include "components/dashboard_toolbar.html" %}
+
+    <div class="dashboard-builder__body">
+        <aside class="dashboard-builder__sidebar">
+            <div class="dashboard-builder__sidebar-header">
+                <h3>Widget Library</h3>
+                <input id="widgetSearch" class="dashboard-builder__search" type="text" placeholder="Search widgets" aria-label="Search widgets">
+            </div>
+            <div id="widgetLibrary" class="dashboard-builder__library" aria-live="polite"></div>
+        </aside>
+
+        <div class="dashboard-builder__canvas">
+            <div id="builderGrid" class="dashboard-builder__grid" aria-label="Dashboard grid" role="region"></div>
+        </div>
+    </div>
+</section>
+
+{% include "components/widget_settings_modal.html" %}
+
+<div id="displayRouteModal" class="modal modal--hidden" aria-hidden="true">
+    <div class="modal__dialog dashboard-modal">
+        <button class="modal-close" type="button" aria-label="Close dialog">&times;</button>
+        <h3>Create display route</h3>
+        <form id="displayRouteForm" class="dashboard-modal__form">
+            <label class="dashboard-modal__label" for="displaySlug">Route slug</label>
+            <input id="displaySlug" class="dashboard-modal__input" type="text" name="route_slug" placeholder="office-kpis">
+            <label class="dashboard-modal__label" for="displayTitle">Title</label>
+            <input id="displayTitle" class="dashboard-modal__input" type="text" name="title">
+            <label class="dashboard-modal__label" for="displayDescription">Description</label>
+            <textarea id="displayDescription" class="dashboard-modal__textarea" name="description" rows="3"></textarea>
+            <label class="dashboard-modal__checkbox">
+                <input id="displayRequiresPin" type="checkbox">
+                Require PIN
+            </label>
+            <input id="displayPin" class="dashboard-modal__input" type="password" name="pin" placeholder="PIN" autocomplete="off">
+            <div class="dashboard-modal__actions">
+                <button class="btn btn--secondary btn--small" type="button" data-action="cancel">Cancel</button>
+                <button class="btn btn--primary btn--small" type="submit">Create</button>
+            </div>
+            <div id="displayRouteResult" class="dashboard-modal__result" hidden></div>
+        </form>
+    </div>
+</div>
+
+<div id="permissionsModal" class="modal modal--hidden" aria-hidden="true">
+    <div class="modal__dialog dashboard-modal">
+        <button class="modal-close" type="button" aria-label="Close dialog">&times;</button>
+        <h3>Share dashboard</h3>
+        <form id="permissionsForm" class="dashboard-modal__form">
+            <label class="dashboard-modal__label" for="permSubjectType">Subject type</label>
+            <select id="permSubjectType" class="dashboard-modal__input">
+                <option value="USER">User</option>
+                <option value="ROLE">Role</option>
+            </select>
+            <label class="dashboard-modal__label" for="permSubjectId">Subject ID</label>
+            <input id="permSubjectId" class="dashboard-modal__input" type="number" min="1">
+            <div class="dashboard-modal__checkboxes">
+                <label class="dashboard-modal__checkbox"><input id="permView" type="checkbox" checked> Can view</label>
+                <label class="dashboard-modal__checkbox"><input id="permEdit" type="checkbox"> Can edit</label>
+                <label class="dashboard-modal__checkbox"><input id="permShare" type="checkbox"> Can share</label>
+            </div>
+            <div class="dashboard-modal__actions">
+                <button class="btn btn--secondary btn--small" type="button" data-action="cancel">Close</button>
+                <button class="btn btn--primary btn--small" type="submit">Add permission</button>
+            </div>
+        </form>
+        <div id="permissionsList" class="dashboard-modal__list"></div>
+    </div>
+</div>
+
+<script type="application/json" data-scaffold-context="dashboard">{{ dashboard | tojson }}</script>
+<script type="application/json" data-scaffold-context="widgets">{{ widgets | tojson }}</script>
+<script type="application/json" data-scaffold-context="widget-registry">{{ registry | tojson }}</script>
+<script type="application/json" data-scaffold-context="display-routes">{{ display_routes | tojson }}</script>
+<script type="application/json" data-scaffold-context="roles">{{ roles | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/scaffold/utils_state.js"></script>
+<script src="/static/js/dashboards/utils-grid.js"></script>
+<script src="/static/js/dashboards/dashboards-state.js"></script>
+<script src="/static/js/dashboards/widget-renderers.js"></script>
+<script src="/static/js/dashboards/widget-data.js"></script>
+<script src="/static/js/dashboards/widget-settings-modal.js"></script>
+<script src="/static/js/dashboards/dashboard-builder.js"></script>
+{% endblock %}

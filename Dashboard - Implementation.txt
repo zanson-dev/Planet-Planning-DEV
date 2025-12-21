@@ -1,0 +1,403 @@
+SYSTEM ROLE
+You are a senior full-stack engineer + product designer. Implement a production-grade dashboard system with infinitely customizable widgets for an existing web application called "Planet Planner". Use Python backend (Flask-style), SQLite, and vanilla JS + HTML templates (Jinja) + BEM CSS. Make it modular, scalable, secure, and theme-consistent with a dark-blue UI.
+
+GOALS
+Build a "Dashboards" system where:
+- Users can create unlimited dashboards (no limit).
+- Each dashboard contains a grid of widgets.
+- Widgets are fully customizable: type, query, visualization, refresh rate, title, subtitle, thresholds, formatting, colors (theme-safe), permissions, and interactions.
+- Widgets can be dragged, resized, duplicated, and templated.
+- Dashboards can be shared (role-based access), exported, and displayed as a dedicated route for wall monitors / office TVs.
+- The app can create new "display routes" from the UI (e.g. /display/sales-kpis) that shows a selected dashboard in kiosk mode.
+- The system is future-proof: endless possibilities via widget registry, plugin architecture, and safe server-side execution rules.
+- Everything is stored in DB with audit logs and version history.
+
+HARD CONSTRAINTS
+- No external internet calls are required for core operation.
+- All widget data must come from application data sources (DB tables, internal APIs, internal computed metrics).
+- Widget “custom query” must be SAFE: use query templates / parameterized SQL / whitelisted metrics. No raw SQL execution for normal users.
+- Must support dark theme and BEM CSS.
+- Must be keyboard accessible and responsive.
+- Must work without React/Vue; use vanilla JS modules.
+
+DELIVERABLES
+- Folder structure + new files
+- DB schema migration
+- Backend routes (REST + HTML views)
+- Widget registry + server-side widget data resolver
+- Frontend dashboard builder (drag/drop/resize)
+- Widget settings modal (configure options)
+- Kiosk / TV mode route creation and display
+- Permissions and sharing
+- Seed data with sample dashboards + widgets
+- Logging + audit trail for changes
+- Clean BEM styles matching existing theme variables
+
+FOLDER STRUCTURE (MANDATORY)
+Create these files and directories (integrate with existing app structure):
+app/
+├── routes/
+│   ├── dashboards_routes.py         # HTML pages
+│   ├── dashboards_api.py            # JSON API for dashboards/widgets
+│   └── display_routes.py            # kiosk routes management + rendering
+├── services/
+│   ├── dashboards_service.py        # CRUD logic, validation
+│   ├── widgets_service.py           # widget registry, resolver, data fetch
+│   ├── permissions_service.py       # dashboard permissions, RBAC helpers
+│   └── metrics_service.py           # computed KPIs, reusable metrics
+├── dao/
+│   ├── dashboards_dao.py
+│   ├── widgets_dao.py
+│   └── display_routes_dao.py
+├── migrations/
+│   └── 00X_dashboards_widgets.sql   # DB migration
+├── static/
+│   ├── js/
+│   │   └── dashboards/
+│   │       ├── dashboards-page.js        # dashboard list + create
+│   │       ├── dashboard-builder.js      # grid builder (drag/resize)
+│   │       ├── widget-renderers.js       # render widget types
+│   │       ├── widget-settings-modal.js  # edit widget config modal
+│   │       ├── widget-data.js            # data fetch + caching
+│   │       ├── kiosk-mode.js             # full-screen display logic
+│   │       └── utils-grid.js             # grid math, snapping, constraints
+│   ├── css/
+│   │   └── blocks/
+│   │       ├── dashboards.css
+│   │       ├── dashboard-builder.css
+│   │       ├── widget-card.css
+│   │       ├── widget-modal.css
+│   │       └── kiosk.css
+├── templates/
+│   ├── dashboards/
+│   │   ├── dashboards_list.html
+│   │   ├── dashboard_view.html
+│   │   ├── dashboard_builder.html
+│   │   └── dashboard_display.html
+│   └── components/
+│       ├── widget_card.html
+│       ├── widget_settings_modal.html
+│       └── dashboard_toolbar.html
+
+DATABASE SCHEMA (SQLITE)
+Add tables with constraints and indexes:
+
+1) dashboards
+- dashboard_id INTEGER PK AUTOINCREMENT
+- owner_user_id INTEGER NOT NULL
+- name TEXT NOT NULL
+- description TEXT DEFAULT ''
+- slug TEXT UNIQUE NOT NULL            # used for stable routing
+- layout_version INTEGER NOT NULL DEFAULT 1
+- theme_variant TEXT NOT NULL DEFAULT 'dark-blue'
+- is_archived INTEGER NOT NULL DEFAULT 0
+- created_at TEXT NOT NULL
+- updated_at TEXT NOT NULL
+
+2) dashboard_widgets
+- widget_id INTEGER PK AUTOINCREMENT
+- dashboard_id INTEGER NOT NULL FK dashboards(dashboard_id) ON DELETE CASCADE
+- widget_type TEXT NOT NULL             # key in widget registry
+- title TEXT NOT NULL
+- subtitle TEXT DEFAULT ''
+- position_json TEXT NOT NULL           # {x,y,w,h} in grid units
+- options_json TEXT NOT NULL            # widget-specific settings
+- refresh_seconds INTEGER DEFAULT 60
+- data_source_key TEXT NOT NULL         # e.g. "metrics.revenue_month" or "db.tasks"
+- is_hidden INTEGER NOT NULL DEFAULT 0
+- created_at TEXT NOT NULL
+- updated_at TEXT NOT NULL
+Indexes on dashboard_id, widget_type.
+
+3) dashboard_permissions
+- perm_id INTEGER PK AUTOINCREMENT
+- dashboard_id INTEGER NOT NULL FK dashboards
+- subject_type TEXT NOT NULL            # 'USER' | 'ROLE' | 'TEAM'
+- subject_id INTEGER NOT NULL
+- can_view INTEGER NOT NULL DEFAULT 1
+- can_edit INTEGER NOT NULL DEFAULT 0
+- can_share INTEGER NOT NULL DEFAULT 0
+- created_at TEXT NOT NULL
+Unique constraint (dashboard_id, subject_type, subject_id)
+
+4) display_routes
+- display_id INTEGER PK AUTOINCREMENT
+- dashboard_id INTEGER NOT NULL FK dashboards ON DELETE CASCADE
+- route_slug TEXT UNIQUE NOT NULL       # e.g. 'office-kpis'
+- title TEXT NOT NULL
+- description TEXT DEFAULT ''
+- is_kiosk INTEGER NOT NULL DEFAULT 1
+- rotation_seconds INTEGER DEFAULT NULL # optional auto-rotation between dashboards later
+- requires_pin INTEGER NOT NULL DEFAULT 0
+- pin_hash TEXT DEFAULT NULL
+- created_by_user_id INTEGER NOT NULL
+- created_at TEXT NOT NULL
+- updated_at TEXT NOT NULL
+
+5) dashboard_audit_log
+- audit_id INTEGER PK AUTOINCREMENT
+- entity_type TEXT NOT NULL             # 'DASHBOARD' | 'WIDGET' | 'DISPLAY_ROUTE'
+- entity_id INTEGER NOT NULL
+- action TEXT NOT NULL                  # 'CREATE' | 'UPDATE' | 'DELETE' | 'REORDER'
+- actor_user_id INTEGER NOT NULL
+- before_json TEXT DEFAULT NULL
+- after_json TEXT DEFAULT NULL
+- created_at TEXT NOT NULL
+Index on entity_type/entity_id.
+
+Provide migration SQL in /migrations/00X_dashboards_widgets.sql and ensure app loads it.
+
+WIDGET REGISTRY (ENDLESS POSSIBILITIES)
+Implement a server-side widget registry in services/widgets_service.py:
+
+- Widgets are defined as Python classes or dict specs with:
+  - key: string (widget_type)
+  - name: human label
+  - category: KPI, Projects, Tasks, Finance, Activity, Custom
+  - default_size: {w,h}
+  - config_schema: JSON schema for options_json (for validation)
+  - resolver: function(context, options) -> {data, meta}
+  - renderer_hint: 'number'|'table'|'line'|'bar'|'donut'|'text'|'progress'|'heatmap'
+  - permissions_needed: list of app permissions
+
+Make it pluggable: new widget types added by dropping a file into services/widgets/ and auto-register.
+
+SECURE DATA SOURCES
+Implement data sources via a strict allowlist:
+- metrics.* (computed KPIs)
+- db.* (predefined queries)
+- logs.* (audit/event summaries)
+- custom.* (admin-only)
+
+Never execute raw SQL from user input.
+If users need “custom”, use a safe query builder:
+- Choose table from allowlist
+- Choose columns from allowlist
+- Choose filters from allowlist
+- Choose aggregation from allowlist
+
+API ENDPOINTS (JSON)
+Implement REST endpoints in app/routes/dashboards_api.py:
+
+Dashboards:
+- GET    /api/dashboards
+- POST   /api/dashboards
+- GET    /api/dashboards/<id>
+- PATCH  /api/dashboards/<id>
+- DELETE /api/dashboards/<id> (soft archive unless admin hard delete)
+
+Widgets:
+- GET    /api/dashboards/<id>/widgets
+- POST   /api/dashboards/<id>/widgets
+- PATCH  /api/widgets/<widget_id>
+- DELETE /api/widgets/<widget_id>
+- POST   /api/dashboards/<id>/widgets/reorder   # batch update positions
+- POST   /api/widgets/<widget_id>/duplicate
+
+Widget Data:
+- POST   /api/widgets/data
+  body: {widget_id:..., dashboard_id:..., context:{...}}
+  returns: {data, meta, generated_at}
+
+Display Routes:
+- GET    /api/display-routes
+- POST   /api/display-routes
+- PATCH  /api/display-routes/<display_id>
+- DELETE /api/display-routes/<display_id>
+- GET    /display/<route_slug>    # HTML kiosk view (no chrome)
+
+Permissions:
+- GET    /api/dashboards/<id>/permissions
+- POST   /api/dashboards/<id>/permissions
+- DELETE /api/dashboards/<id>/permissions/<perm_id>
+
+HTML ROUTES
+Create pages:
+- /dashboards                 list view + create
+- /dashboards/<id>            view dashboard (normal)
+- /dashboards/<id>/edit       builder mode (drag/drop)
+- /display/<route_slug>       kiosk mode (monitor)
+
+UI REQUIREMENTS (BUILDER)
+Dashboard builder must include:
+- Left sidebar "Widget Library" grouped by category
+- Search widgets
+- Drag from library into grid
+- Grid:
+  - 12 columns desktop, 6 tablet, 2 mobile
+  - snap-to-grid
+  - resize handles in corners
+  - collision management (push down) OR allow overlap with warning (choose push-down for safety)
+- Toolbar:
+  - Save
+  - Undo/Redo (store last 20 operations client-side)
+  - Preview kiosk mode
+  - Add display route
+  - Share/Permissions
+  - Duplicate dashboard
+  - Export JSON (dashboard config)
+  - Import JSON (admin-only)
+- Widget card UI:
+  - header: title + menu
+  - menu: edit settings, duplicate, hide, remove
+  - body: renderer output
+  - footer: last updated timestamp + refresh indicator
+
+WIDGET TYPES (IMPLEMENT THESE FIRST)
+Implement at least these default widgets with real resolvers:
+
+1) KPI Number
+- Shows single value + delta
+- options: number_format, prefix, suffix, thresholds, show_delta
+- data_source_key uses metrics.*
+
+2) KPI Trend Line (small)
+- Shows last N periods line chart
+- options: period (day/week/month), points, smooth, show_avg
+
+3) Table Widget
+- Shows rows and columns from safe query builder
+- options: columns, sort, limit, filters
+
+4) Project Status Summary
+- Shows counts: planned / started / not planned (use your app’s project/task states)
+- options: include_archived bool
+
+5) Task Activity Feed
+- Shows last 20 task changes from logs/audit
+- options: scope (project/team/all)
+
+6) Gantt Health
+- Detect overlaps, missing dates, unassigned tasks
+- options: project_id or all
+
+7) Text/Announcement
+- Markdown-lite (bold, list) sanitized
+- for office displays
+
+8) Clock/Date + “Today Focus”
+- Shows current time + top 3 priority items from app data
+
+KIOSK / OFFICE MONITOR MODE
+Implement /display/<route_slug>:
+- Fullscreen layout
+- Auto-refresh widgets
+- Optional auto-cycle pages within a dashboard (later-ready)
+- Minimal UI:
+  - small title bar with time
+  - “press ESC to exit” overlay on first load
+- No editing allowed
+- Optionally protected by PIN (requires_pin)
+- Must not show private data unless dashboard permissions allow it
+
+CREATING NEW ROUTE FROM UI
+In dashboard builder toolbar add:
+“Create Display Route”
+- opens modal:
+  - route slug (auto-generated from dashboard name, editable)
+  - title (default)
+  - description
+  - requires PIN toggle + PIN input
+- submits to POST /api/display-routes
+- after creation shows:
+  - internal link “/display/<slug>”
+  - “Copy link” button
+
+PERMISSIONS
+- Owners can edit/share by default.
+- Others require dashboard_permissions entry.
+- In kiosk mode, enforce can_view.
+- Add RBAC hooks compatible with existing user/role system.
+
+STATE MANAGEMENT (FRONTEND)
+Use lightweight state module:
+static/js/dashboards/ppp-state.js style:
+- currentDashboard
+- widgets[]
+- selectedWidget
+- undoStack / redoStack
+- isDirty
+
+DATA FETCH + CACHING
+- Each widget fetch is via POST /api/widgets/data
+- Cache by widget_id + options_hash for N seconds
+- Use AbortController to cancel stale requests
+- Stale-while-revalidate behavior for kiosk mode
+
+VALIDATION
+- Validate all inputs server-side.
+- Validate widget options_json against config_schema.
+- Ensure widget sizes min/max.
+- Ensure positions within grid bounds.
+
+LOGGING & AUDIT
+- Every change to dashboard/widgets/display routes writes a record in dashboard_audit_log.
+- Also integrate with existing logging system (if present): log API call + action.
+
+SEED DATA
+Create a seed function that generates:
+- "Office KPIs" dashboard with:
+  - Revenue KPI
+  - Tasks completed this week
+  - Project status summary
+  - Announcement widget
+- "Operations" dashboard with:
+  - Task feed
+  - Gantt health
+  - Table of overdue tasks
+
+BEM CSS DESIGN (DARK THEME)
+Use existing CSS vars if present:
+--bg, --bg-alt, --border, --text-main, --text-muted, --accent, --danger, --success
+Build blocks:
+- .dashboards
+- .dashboards__grid
+- .dashboard-builder
+- .dashboard-builder__sidebar
+- .widget-card
+- .widget-card__header
+- .widget-card__menu
+- .widget-card__body
+- .widget-modal
+- .kiosk
+- .kiosk__header
+Make subtle hover effects, crisp borders, 2xl radius, soft shadow.
+
+ACCESSIBILITY
+- All buttons have aria-label
+- Widget menus keyboard navigable
+- Modal focus trap
+- ESC closes modal (not kiosk unless confirmed)
+
+TESTING
+Add minimal tests (if test framework exists):
+- dashboard CRUD
+- widget validation
+- permissions enforcement
+If no tests, include a /docs/QA_dashboards.md checklist.
+
+DOCUMENTATION
+Add /docs/dashboards.md:
+- data model
+- adding new widget types
+- kiosk mode usage
+- permission rules
+- safe query builder explanation
+
+IMPLEMENTATION DETAILS (IMPORTANT)
+- Provide complete code for each file created.
+- Integrate with existing Flask app registration (Blueprints).
+- Ensure templates extend layout.html.
+- Do NOT break existing routes.
+- Keep code style consistent with rest of project.
+- Add TODO markers for future enhancements (rotation, slideshow, external data connectors with approval).
+
+OUTPUT REQUIREMENT
+Output the final implementation as:
+1) Full folder tree
+2) Full code for each file in order
+3) Migration SQL
+4) Seed function
+5) Short "How to run" steps
+
+BEGIN IMPLEMENTATION NOW.

@@ -1,0 +1,29 @@
+<div id="widgetSettingsModal" class="modal modal--hidden" aria-hidden="true">
+    <div class="modal__dialog widget-modal">
+        <button class="modal-close" type="button" aria-label="Close dialog">&times;</button>
+        <h3>Widget settings</h3>
+        <form id="widgetSettingsForm" class="widget-modal__form">
+            <div class="widget-modal__row">
+                <label for="widgetTitle">Title</label>
+                <input id="widgetTitle" type="text" required>
+            </div>
+            <div class="widget-modal__row">
+                <label for="widgetSubtitle">Subtitle</label>
+                <input id="widgetSubtitle" type="text">
+            </div>
+            <div class="widget-modal__row">
+                <label for="widgetRefresh">Refresh (seconds)</label>
+                <input id="widgetRefresh" type="number" min="10" step="10">
+            </div>
+            <div class="widget-modal__row">
+                <label for="widgetSource">Data source key</label>
+                <input id="widgetSource" type="text" placeholder="metrics.revenue_month">
+            </div>
+            <div id="widgetOptions" class="widget-modal__options"></div>
+            <div class="widget-modal__actions">
+                <button class="btn btn--secondary btn--small" type="button" data-action="cancel">Cancel</button>
+                <button class="btn btn--primary btn--small" type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

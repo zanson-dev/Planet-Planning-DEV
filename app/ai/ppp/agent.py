@@ -143,6 +143,7 @@ class PPPAgent:
             selected_task_ids=selected_task_ids,
         )
         context["schemas"] = self._select_schemas(context)
+        self._record_usage(context)
 
         decision = evaluate_command(command, confirmed=confirmed)
         if command:
@@ -182,8 +183,16 @@ class PPPAgent:
             suggestions=find_suggestions(context),
             decision=decision,
             llm_meta=parsed.get("meta") or {},
+            data_used=parsed.get("data_used"),
+            why=parsed.get("why"),
         )
-        self._log_event("response", {"message": response.message})
+        self._log_event(
+            "response",
+            {
+                "message": response.message,
+                "response_tokens_est": _estimate_tokens(response.message),
+            },
+        )
         return response
 
     def handle_suggestions(
@@ -204,6 +213,7 @@ class PPPAgent:
             selected_task_ids=selected_task_ids,
         )
         context["schemas"] = self._select_schemas(context)
+        self._record_usage(context)
         suggestions = find_suggestions(context)
         self._log_event("suggestions", {"count": len(suggestions)})
         return suggestions
@@ -219,6 +229,9 @@ class PPPAgent:
         """Build the LLM prompt payload."""
         system_text = self._load_prompt("system.txt")
         helper_text = self._load_prompt("helper.txt")
+        error_text = ""
+        if context.get("related_errors"):
+            error_text = "\n\n" + self._load_prompt("error_assistant.txt")
         context_json = json.dumps(context, ensure_ascii=True, indent=2)
         user_prompt = (
             "USER_MESSAGE:\n"
@@ -230,7 +243,7 @@ class PPPAgent:
             "reply must be short and helpful. data_used and why must reference CONTEXT keys.\n"
         )
         messages = [
-            {"role": "system", "content": system_text + "\n\n" + helper_text},
+            {"role": "system", "content": system_text + "\n\n" + helper_text + error_text},
             {"role": "user", "content": user_prompt},
         ]
         return {
@@ -269,9 +282,11 @@ class PPPAgent:
         decision: CommandDecision,
         bypass_llm: bool = False,
         llm_meta: dict[str, Any] | None = None,
+        data_used: list[str] | None = None,
+        why: list[str] | None = None,
     ) -> PPPResponse:
         """Format a PPP response with explainable data references."""
-        data_used = [
+        fallback_data_used = [
             "current_page",
             "active_project",
             "selected_tasks",
@@ -279,7 +294,8 @@ class PPPAgent:
             "related_errors",
             "schemas",
         ]
-        why = context.get("why_this_data") or []
+        data_used = data_used if isinstance(data_used, list) and data_used else fallback_data_used
+        why = why if isinstance(why, list) and why else (context.get("why_this_data") or [])
         meta = {
             "context_tokens_est": _estimate_tokens(json.dumps(context, ensure_ascii=True)),
             "requires_confirmation": decision.requires_confirmation,
@@ -329,6 +345,22 @@ class PPPAgent:
                 schemas[key] = {"title": key, "type": "object"}
         record_pattern("schema_usage", {"schemas": list(schemas.keys())})
         return schemas
+
+    def _record_usage(self, context: dict[str, Any]) -> None:
+        """Record usage patterns for PPP learning."""
+        actions: dict[str, int] = {}
+        for event in context.get("recent_actions") or []:
+            payload = event.get("payload") or {}
+            action = payload.get("action") or payload.get("event")
+            if not action:
+                continue
+            key = str(action)
+            actions[key] = actions.get(key, 0) + 1
+        if actions:
+            top_actions = sorted(actions.items(), key=lambda item: item[1], reverse=True)[:5]
+            record_pattern("ui_action_frequency", {"top_actions": top_actions})
+        if context.get("related_errors"):
+            record_pattern("error_activity", {"count": len(context.get("related_errors") or [])})
 
     def _log_event(self, event: str, payload: dict[str, Any]) -> None:
         """Append an internal PPP log record."""

@@ -171,6 +171,9 @@
   border: 1px solid rgba(58, 111, 218, 0.3);
   background: rgba(10, 20, 38, 0.9);
   color: var(--text-main);
+  font-size: 13px;
+  line-height: 1.4;
+  font-family: "Inter", Arial, sans-serif;
 }
 
 .ppp__input button {

@@ -162,7 +162,12 @@ def build_context(
 
     selected_tasks: list[dict[str, Any]] = []
     if selected_task_ids:
-        selected_set = {int(tid) for tid in selected_task_ids}
+        selected_set = set()
+        for tid in selected_task_ids:
+            try:
+                selected_set.add(int(tid))
+            except Exception:
+                continue
         selected_tasks = [t for t in gantt_tasks if t.get("task_id") in selected_set][:50]
 
     events: list[dict[str, Any]] = []

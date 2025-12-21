@@ -12,6 +12,12 @@ sidebar:
     allow_multi_panel: false
     roles: ["USER","ADMIN"]
 
+  - id: dashboards
+    label: Dashboards
+    icon: dashboard
+    route: /dashboards
+    roles: ["USER","ADMIN"]
+
 
 
   - id: projects
@@ -70,22 +76,36 @@ sidebar:
     roles: ["USER","ADMIN"]
     allow_multi_panel: false
 
-  - id: team
-    label: Team
+  - id: human_resources
+    label: HR
     icon: users
-    route: /team
-    fragment: team.html
-    roles: ["USER","ADMIN"]
-    allow_multi_panel: false
+    roles: ["HR","ADMIN"]
+    children:
+      - id: employees
+        label: Employees
+        icon: users
+        route: /hr_management/employees
+        fragment: employees.html
+        roles: ["HR","ADMIN"]
 
-  - id: profile
+      - id: departments
+        label: Departments
+        icon: building
+        route: /hr_management/departments
+        fragment: departments.html
+        roles: ["HR","ADMIN"]
+
+      - id: attendance
+        label: Attendance
+        icon: calendar-check
+        route: /hr_management/attendance
+        fragment: attendance.html
+        roles: ["HR","ADMIN"]
+
+  - id: config
     label: Configuration
-    icon: settings
-    route: /settings
-    fragment: settings.html
+    icon: config
     roles: ["USER","ADMIN"]
-    allow_multi_panel: false
-    parent_navigates: true
     children:
       - id: economy_settings
         label: Economy
@@ -97,6 +117,24 @@ sidebar:
         label: Installningar
         icon: folder
         route: /settings/user_settings
+        roles: ["ADMIN"]
+
+      - id: personal_settings
+        label: Personal
+        icon: folder
+        route: /settings/personal
+        roles: ["USER","ADMIN"]
+
+      - id: notifications
+        label: Notifications
+        icon: bell
+        route: /settings/notifications
+        roles: ["USER","ADMIN"]
+
+      - id: integrations
+        label: Integrations
+        icon: puzzle
+        route: /settings/integrations
         roles: ["ADMIN"]
 
       - id: admin
@@ -125,8 +163,34 @@ sidebar:
             # fragment omitted on purpose -> will be auto-generated
             roles: ["ADMIN"]
 
-          - id: logs
-            label: Logs
-            icon: list
-            route: /logs
+      - id: logs
+        label: Logs
+        icon: list
+        route: /logs
+        roles: ["ADMIN"]
+
+      - id: system
+        label: System
+        icon: server
+        route: /system
+        roles: ["ADMIN"]
+        children:
+          - id: backups
+            label: Backups
+            icon: database
+            route: /system/backups
             roles: ["ADMIN"]
+
+          - id: timers
+            label: Timers
+            icon: clock
+            route: /system/timers
+            roles: ["ADMIN"]
+
+          - id: tasks
+            label: Tasks
+            icon: checklist
+            route: /system/tasks
+            roles: ["ADMIN"]
+            fragment: system_tasks.html
+            allow_multi_panel: false

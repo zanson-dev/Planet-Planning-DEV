@@ -1,0 +1,28 @@
+<article class="widget-card" data-widget-id="{{ widget.widget_id }}" data-widget-type="{{ widget.widget_type }}">
+    <header class="widget-card__header">
+        <div class="widget-card__titles">
+            <h4 class="widget-card__title">{{ widget.title }}</h4>
+            {% if widget.subtitle %}
+            <p class="widget-card__subtitle">{{ widget.subtitle }}</p>
+            {% endif %}
+        </div>
+        <div class="widget-card__menu">
+            <button class="btn btn--secondary btn--small btn--icon widget-card__menu-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Widget menu" aria-label="Widget menu">
+                <svg class="hi-icon hi-icon--sm" aria-hidden="true"><use href="#hi-code"></use></svg>
+            </button>
+            <div class="widget-card__menu-list" role="menu" hidden>
+                <button type="button" role="menuitem" data-action="edit">Edit settings</button>
+                <button type="button" role="menuitem" data-action="duplicate">Duplicate</button>
+                <button type="button" role="menuitem" data-action="hide">Hide</button>
+                <button type="button" role="menuitem" data-action="remove">Remove</button>
+            </div>
+        </div>
+    </header>
+    <div class="widget-card__body" role="status" aria-live="polite">
+        <div class="widget-card__placeholder">Loading...</div>
+    </div>
+    <footer class="widget-card__footer">
+        <span class="widget-card__updated">Updated {{ widget.updated_at or "-" }}</span>
+        <span class="widget-card__refresh">Auto refresh</span>
+    </footer>
+</article>

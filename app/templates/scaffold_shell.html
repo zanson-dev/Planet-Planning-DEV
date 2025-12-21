@@ -64,7 +64,9 @@
       {% include "partials/scaffold_sidebar.html" %}
       {% include "partials/scaffold_workspace.html" %}
     </div>
-    {% include "components/ppp-widget.html" %}
+    {% if session.get("user") %}
+      {% include "components/ppp-widget.html" %}
+    {% endif %}
 
     <script>
       window.__SCAFFOLD_NAVIGATION__ = {{ navigation | tojson }};

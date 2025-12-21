@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/dashboards.css">
+<link rel="stylesheet" href="/static/css/blocks/widget-card.css">
+<link rel="stylesheet" href="/static/css/blocks/modal.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="dashboards dashboards--list">
+    <div class="wrapper dashboards__header">
+        <div class="dashboards__title">
+            <h1>Dashboards</h1>
+            <p class="dashboards__subtitle">Build live views for projects, tasks, and KPIs.</p>
+        </div>
+        <div class="dashboards__actions">
+            <button id="dashboardsCreateBtn" class="btn btn--primary btn--small btn--icon" type="button" title="New dashboard" aria-label="New dashboard">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="wrapper dashboards__controls">
+        <input id="dashboardsSearch" class="dashboards__search" type="text" placeholder="Search dashboards" aria-label="Search dashboards">
+    </div>
+
+    <div class="wrapper dashboards__grid">
+        {% if dashboards %}
+            {% for d in dashboards %}
+                <article class="dashboard-card" data-dashboard-id="{{ d.dashboard_id }}">
+                    <div class="dashboard-card__header">
+                        <div>
+                            <h3 class="dashboard-card__title">{{ d.name }}</h3>
+                            <p class="dashboard-card__subtitle">{{ d.description or "No description" }}</p>
+                        </div>
+                        <span class="dashboard-card__badge">{{ d.theme_variant or "dark-blue" }}</span>
+                    </div>
+                    <div class="dashboard-card__meta">
+                        <span>Updated {{ d.updated_at or "-" }}</span>
+                        {% if d.is_owner %}<span class="dashboard-card__owner">Owner</span>{% endif %}
+                    </div>
+                    <div class="dashboard-card__actions">
+                        <a class="btn btn--secondary btn--small" href="/dashboards/{{ d.dashboard_id }}">View</a>
+                        {% if d.can_edit %}
+                        <a class="btn btn--primary btn--small" href="/dashboards/{{ d.dashboard_id }}/edit">Edit</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="dashboards__empty">
+                <p>No dashboards yet. Create your first one.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<div id="dashboardCreateModal" class="modal modal--hidden" aria-hidden="true">
+    <div class="modal__dialog dashboard-modal">
+        <button class="modal-close" type="button" aria-label="Close dialog">&times;</button>
+        <h3>Create dashboard</h3>
+        <form id="dashboardCreateForm" class="dashboard-modal__form">
+            <label class="dashboard-modal__label" for="dashboardName">Name</label>
+            <input id="dashboardName" class="dashboard-modal__input" type="text" name="name" required>
+            <label class="dashboard-modal__label" for="dashboardDescription">Description</label>
+            <textarea id="dashboardDescription" class="dashboard-modal__textarea" name="description" rows="3"></textarea>
+            <div class="dashboard-modal__actions">
+                <button class="btn btn--secondary btn--small" type="button" data-action="cancel">Cancel</button>
+                <button class="btn btn--primary btn--small" type="submit">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboards/dashboards-page.js"></script>
+{% endblock %}

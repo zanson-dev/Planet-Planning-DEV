@@ -1,0 +1,45 @@
+.widget-modal {
+    width: 100%;
+    max-width: 640px;
+}
+
+.widget-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.widget-modal__row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.widget-modal__row input,
+.widget-modal__row textarea,
+.widget-modal__row select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    color: var(--text-main);
+}
+
+.widget-modal__options {
+    display: grid;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.widget-modal__options .widget-modal__row {
+    margin: 0;
+}
+
+.widget-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}

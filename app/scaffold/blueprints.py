@@ -13,6 +13,9 @@ from views.api_views import task_bp
 from views.economy_views import economy_bp
 from services.project_service import ProjectService
 from scaffold.navigation import get_filtered_navigation
+from routes.dashboards_routes import dashboards_bp
+from routes.dashboards_api import dashboards_api_bp
+from routes.display_routes import display_bp
 
 def register_blueprints(app):
         # Blueprints
@@ -27,6 +30,9 @@ def register_blueprints(app):
     app.register_blueprint(legacy_bp)
     app.register_blueprint(settings_bp)
     app.register_blueprint(economy_bp)
+    app.register_blueprint(dashboards_bp)
+    app.register_blueprint(dashboards_api_bp)
+    app.register_blueprint(display_bp)
     for bp in GENERATED_BLUEPRINTS:
         app.register_blueprint(bp)
 

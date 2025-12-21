@@ -1,25 +1,24 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Debugger: Flask",
-            "type": "debugpy",
+            "name": "PowerShell Launch Script",
+            "type": "PowerShell",
             "request": "launch",
-            "module": "flask",
-            "env": {
-                "FLASK_APP": "app\\app.py",
-                "FLASK_DEBUG": "1"
-            },
+            "script": "${workspaceFolder}/start.bat",
+            "cwd": "${cwd}",
+            "internalConsoleOptions": "neverOpen",
             "args": [
-                "run",
-                "--no-debugger",
-                "--no-reload"
+                "-debug"
             ],
-            "jinja": true,
-            "autoStartBrowser": false
+            "postDebugTask": "terminateBatch"
+        },
+        {
+            "name": "PowerShell Attach to Process",
+            "type": "PowerShell",
+            "request": "attach",
+            "processId": "${command:PickProcess}"
         }
     ]
 }
+x
