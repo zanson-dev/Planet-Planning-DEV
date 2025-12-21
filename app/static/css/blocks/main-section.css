@@ -1,0 +1,45 @@
+/* -------------------------------------------------------------
+   MAIN FEATURE SECTIONS
+------------------------------------------------------------- */
+
+.main-section {
+    margin-top: 30px;
+}
+
+.main-section__title {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.main-section__content {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.main-section__item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.main-section__item:last-child {
+    border-bottom: none;
+}
+
+.main-section__link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.main-section__link:hover {
+    color: var(--accent-soft);
+}
+
+.main-section__date {
+    opacity: .6;
+    font-size: 14px;
+}

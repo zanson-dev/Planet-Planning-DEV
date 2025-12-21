@@ -1,0 +1,14 @@
+.calc-row {
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+}
+
+.calc-row:hover {
+    background: var(--bg-hover);
+}
+
+.calc-row__name {
+    font-weight: 600;
+}

@@ -1,0 +1,60 @@
+{% macro render_items(items, level=0) -%}
+  <ul class="sb-list" role="{{ 'tree' if level == 0 else 'group' }}">
+    {%- for item in items %}
+      {%- set has_children = item.children is defined and item.children %}
+      <li class="sb-item {{ 'is-parent' if has_children else '' }}" data-nav-id="{{ item.id }}">
+        <button
+          class="sb-row"
+          type="button"
+          data-nav-action="{{ 'toggle' if has_children else 'open' }}"
+          data-nav-id="{{ item.id }}"
+          {% if not has_children %}
+          data-route="{{ item.route }}"
+          data-allow-multi="{{ '1' if item.allow_multi_panel else '0' }}"
+          {% endif %}
+          aria-expanded="{{ 'false' if has_children else 'true' }}"
+          aria-label="{{ item.label }}"
+        >
+          <span class="sb-icon" aria-hidden="true" data-icon="{{ item.icon }}"></span>
+          <span class="sb-label">{{ item.label }}</span>
+          {% set _badge = item.badge if item.badge is defined else none %}
+          {% if _badge is not none and _badge != 0 and _badge != "0" and _badge != "" %}
+            <span class="sb-badge" aria-label="{{ _badge }} notifications">{{ _badge }}</span>
+          {% endif %}
+          {% if has_children %}
+            <span class="sb-caret" aria-hidden="true"></span>
+          {% endif %}
+        </button>
+        {% if has_children %}
+          <div class="sb-submenu" hidden>
+            {{ render_items(item.children, level + 1) }}
+          </div>
+        {% endif %}
+      </li>
+    {%- endfor %}
+  </ul>
+{%- endmacro %}
+
+<aside class="sidebar" data-sidebar aria-label="Primary navigation">
+  <div class="sb-top">
+    <button class="sb-toggle" type="button" data-sidebar-toggle aria-label="Toggle sidebar" aria-pressed="false">
+      <span class="sb-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <div class="sb-brand" aria-hidden="true">
+      <span class="sb-brand-dot"></span>
+      <span class="sb-brand-text">
+        {{ (navigation.settings.app_title if navigation.settings and navigation.settings.app_title else app_name or "Kalkyl") }}
+      </span>
+    </div>
+  </div>
+
+
+
+  <nav class="sb-nav" role="navigation">
+    {{ render_items(navigation.sidebar) }}
+  </nav>
+
+  <div class="sb-resize-handle" data-sidebar-resize role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+</aside>
+
+<div class="sb-backdrop" data-sidebar-backdrop hidden></div>

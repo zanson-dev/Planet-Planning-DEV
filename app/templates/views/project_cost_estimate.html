@@ -1,0 +1,458 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<style>
+  .ce-card { background: var(--bg-card, #0b1220); border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.06); color: #f9fafb; max-width: 1080px; margin: 0 auto; }
+  .ce-summary { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+  .ce-tile { padding: 16px; border-radius: 14px; background: #111827; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 24px rgba(0,0,0,0.25); }
+  .ce-label { font-size: 13px; letter-spacing: 0.02em; color: rgba(255,255,255,0.72); text-transform: uppercase; font-weight: 700; }
+  .ce-value { font-size: 26px; font-weight: 700; color: #fff; }
+  .ce-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .ce-section { margin-top: 20px; padding: 16px; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; background: rgba(255,255,255,0.02); }
+  .ce-section h4 { margin: 0 0 8px; color: #f9fafb; }
+  .ce-table { width: 100%; border-collapse: collapse; margin-top: 8px; color: #f9fafb; table-layout: fixed; }
+  .ce-table th, .ce-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+  .ce-col-cat { width: 20%; }
+  .ce-col-desc { width: 22%; }
+  .ce-col-acct { width: 16%; }
+  .ce-col-unit { width: 10%; }
+  .ce-col-qty { width: 8%; }
+  .ce-col-price { width: 10%; }
+  .ce-col-total { width: 10%; }
+  .ce-col-action { width: 4%; text-align: right; }
+  .align-right { text-align: right; }
+  .ce-table input.inline-input { width: 110px; padding: 6px 8px; }
+  .ce-table select.inline-input { width: 110px; padding: 6px 8px; }
+  .inline-label { cursor: pointer; display: inline-block; min-height: 20px; min-width: 110px; }
+  .ce-section--over { box-shadow: 0 0 0 1px rgba(255,0,0,0.25), 0 12px 28px rgba(255,0,0,0.12); border: 1px solid rgba(255,0,0,0.25); }
+  .over-remaining { color: #fca5a5; text-shadow: 0 0 8px rgba(255,0,0,0.35); }
+  .ce-section--zero { box-shadow: 0 0 0 1px rgba(16,185,129,0.25), 0 12px 28px rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); }
+  .zero-remaining { color: #a7f3d0; text-shadow: 0 0 8px rgba(16,185,129,0.25); }
+  .zero-remaining { color: #a7f3d0; text-shadow: 0 0 8px rgba(16,185,129,0.25); }
+  .ce-section__header { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .ce-toggle { background: none; border: 1px solid rgba(255,255,255,0.08); color: #f9fafb; border-radius: 8px; padding: 2px 6px; cursor: pointer; font-size: 12px; }
+  .ce-body { display: block; }
+  .ce-body.is-collapsed { display: none; }
+  .ce-table input { width: 100%; background: #0b1220; border: 1px solid rgba(255,255,255,0.1); color: #f9fafb; border-radius: 8px; padding: 8px 10px; }
+  .ce-table select { width: 100%; background: #0b1220; border: 1px solid rgba(255,255,255,0.1); color: #f9fafb; border-radius: 8px; padding: 8px 10px; }
+  .ce-table select option, .ce-table select optgroup { background: #0b1220; color: #f9fafb; }
+  .ce-table .readonly { color: rgba(255,255,255,0.65); }
+  .ce-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .inline-label { cursor: pointer; display: inline-block; min-height: 20px; }
+  .inline-input { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set unit_options = ["st", "m", "m2", "m3", "kg", "ton", "tim", "dgr", "pkt", "set", "l", "kWh", "par", "rulle"] %}
+<div class="project-list" style="margin-bottom: 48px;">
+    <div class="wrapper project-list__header" style="max-width: calc(1080px + 48px); width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center; padding: 0; box-sizing: border-box;">
+        <h3 class="project-list-page__title">Kostnadskalkyl för {{ project.name }}</h3>
+        <div class="project-list-page__actions" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;">
+            <a class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" href="/project" title="Tillbaka" aria-label="Tillbaka">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Tillbaka</span>
+            </a>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn btn--primary btn--small btn--icon" type="button" style="padding:8px 12px;font-size:12px; white-space: nowrap;" onclick='openProjectEditModal({{ project | tojson | safe }})' title="Redigera projekt" aria-label="Redigera projekt">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-edit"></use></svg>
+                    <span class="sr-only">Redigera projekt</span>
+                </button>
+                {% if cost_estimate %}
+                <button form="ce-item-form" class="btn btn--primary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" title="Spara rader" aria-label="Spara rader">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara rader</span>
+                </button>
+                <button type="button" class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" onclick="cleanupCostEstimate()" title="Ta bort 0-rader" aria-label="Ta bort 0-rader">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                    <span class="sr-only">Ta bort 0-rader</span>
+                </button>
+                <button type="button" class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" onclick="restoreCostDefaults()" title="Återställ default" aria-label="Återställ default">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-refresh"></use></svg>
+                    <span class="sr-only">Återställ default</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="ce-card" style="max-width: 1080px; margin: 0 auto;">
+        {% if cost_estimate %}
+        {% set ce_total = summary.total or 0 %}
+        {% set budget_total = budget_total_sum or 0 %}
+        {% set remaining_total = (budget_total|float) - (ce_total|float) %}
+        <div class="ce-summary">
+            <div class="ce-tile">
+                <div class="ce-label">Budget totalt</div>
+                <div class="ce-value">{{ "{:,.0f}".format(budget_total|float) }} {{ cost_estimate.currency }}</div>
+                <div class="ce-sub">Från budgetposter</div>
+            </div>
+            <div class="ce-tile">
+                <div class="ce-label">Allokerat</div>
+                <div class="ce-value">{{ "{:,.0f}".format(ce_total|float) }} {{ cost_estimate.currency }}</div>
+                <div class="ce-sub">Summa kostnadsposter</div>
+            </div>
+            <div class="ce-tile">
+                <div class="ce-label">Återstår</div>
+                <div class="ce-value">{{ "{:,.0f}".format(remaining_total|float) }} {{ cost_estimate.currency }}</div>
+                <div class="ce-sub">Kvar att fördela</div>
+            </div>
+            <div class="ce-tile">
+                <div class="ce-label">Poster</div>
+                <div class="ce-value">{{ summary.count }}</div>
+                <div class="ce-sub">Antal rader</div>
+            </div>
+        </div>
+
+        <form id="ce-item-form" action="/project/{{ project.id }}/cost-estimate/item" method="POST">
+            {% for c in categories %}
+            {% set cat_total = budget_totals_by_cat.get(c.category_id, 0) %}
+            {% set ccats = cost_cats_by_budget.get(c.name, []) %}
+            {% set ns = namespace(allocated=0) %}
+            {% if cat_total|float <= 0 %}
+            {% else %}
+            {% set remaining_section = cat_total - ns.allocated %}
+            <div class="ce-section{% if remaining_section < 0 %} ce-section--over{% elif remaining_section == 0 %} ce-section--zero{% endif %}">
+                <div class="ce-section__header" data-target="ce-body-{{ c.category_id }}">
+                    <h4 style="margin:0;">{{ c.name }} <span class="muted" style="font-size:13px;">(Budget: {{ cat_total|int }})</span></h4>
+                    <button type="button" class="ce-toggle" aria-expanded="false" data-target="ce-body-{{ c.category_id }}" title="Visa/dölj" aria-label="Visa/dölj">
+                        <svg class="hi-icon hi-icon--sm" aria-hidden="true"><use href="#hi-arrow-down"></use></svg>
+                        <span class="sr-only">Visa/dölj</span>
+                    </button>
+                </div>
+                <div id="ce-body-{{ c.category_id }}" class="ce-body is-collapsed">
+                <table class="ce-table">
+                    <thead>
+                        <tr>
+                            <th class="ce-col-cat">Kostnadskategori</th>
+                            <th class="ce-col-desc">Beskrivning</th>
+                            <th class="ce-col-acct">Konto</th>
+                            <th class="ce-col-unit">Enhet</th>
+                            <th class="ce-col-qty align-right">Antal</th>
+                            <th class="ce-col-price align-right">à-pris</th>
+                            <th class="ce-col-total align-right">Radtotal</th>
+                            <th class="ce-col-action"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cc in ccats %}
+                        {% set cat_items = items_by_costcat.get(cc.category_id|string, []) %}
+                        {% set itm = cat_items[0] if cat_items else None %}
+                        {% if itm %}
+                        {% set qty = itm.quantity %}
+                        {% set cost = itm.unit_cost %}
+                        {% set total_line = (itm.line_total or ((itm.quantity or 0)*(itm.unit_cost or 0))) %}
+                        {% if total_line %}{% set ns.allocated = ns.allocated + (total_line or 0) %}{% endif %}
+                        <tr>
+                            <td class="readonly">{{ cc.name }}</td>
+                            <td class="readonly">{{ cc.description }}</td>
+                            <td>
+                                <select class="project-edit__input" onchange="updateCostItemAccount({{ itm.cost_estimate_item_id }}, this.value)">
+                                    <option value="">—</option>
+                                    {% for kind in ['main','misc','project','other'] %}
+                                      {% set _items = (accounts or []) | selectattr('kind', 'equalto', kind) | list %}
+                                      {% if _items and _items|length %}
+                                        <optgroup label="{{ kind }}">
+                                          {% for a in _items %}
+                                            <option value="{{ a.account_number }}" {% if itm.account_number == a.account_number %}selected{% endif %}>
+                                              {{ a.account_number }} — {{ a.name }}
+                                            </option>
+                                          {% endfor %}
+                                        </optgroup>
+                                      {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <span class="inline-label muted" data-target="unit_{{ cc.category_id }}">{{ (itm.unit or "-") }}</span>
+                                <select name="unit_{{ cc.category_id }}" class="project-edit__input inline-input">
+                                    <option value=""></option>
+                                    {% for u in unit_options %}
+                                    <option value="{{ u }}" {% if itm.unit==u %}selected{% endif %}>{{ u }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="align-right">
+                                <span class="inline-label muted" data-target="quantity_{{ cc.category_id }}">{{ (qty if qty not in (None, '') else 1) }}</span>
+                                <input name="quantity_{{ cc.category_id }}" type="number" step="1" class="project-edit__input inline-input" value="{{ qty if qty not in (None, '') else 1 }}">
+                            </td>
+                            <td class="align-right">
+                                <span class="inline-label muted" data-target="unit_cost_{{ cc.category_id }}">{{ (cost if cost not in (None, '') else 0) }}</span>
+                                <input name="unit_cost_{{ cc.category_id }}" type="number" step="1" class="project-edit__input inline-input" value="{{ cost if cost not in (None, '') else 0 }}">
+                            </td>
+                            <td class="readonly align-right">{{ "{:,.0f}".format(total_line|float) if total_line else "—" }}</td>
+                            <td class="align-right">
+                                <button type="button" class="btn btn--danger btn--small btn--icon" title="Ta bort rad" aria-label="Ta bort rad" style="background: transparent; border: none; color: #ef4444; padding: 4px 6px;" onclick="deleteCostItem({{ itm.cost_estimate_item_id }})">
+                                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                                    <span class="sr-only">Ta bort rad</span>
+                                </button>
+                            </td>
+                            <input type="hidden" name="item_name_{{ cc.category_id }}" value="{{ itm.item_name }}">
+                            <input type="hidden" name="item_description_{{ cc.category_id }}" value="{{ itm.item_description }}">
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                        <!-- Add new row for this budget category -->
+                        <tr>
+                            <td colspan="2">
+                                <select id="cost_cat_new_{{ c.category_id }}" class="project-edit__input">
+                                    <option value="">Välj kostnadskategori</option>
+                                    {% for cc in ccats %}
+                                    <option value="{{ cc.category_id }}">{{ cc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <select id="account_new_{{ c.category_id }}" class="project-edit__input">
+                                    <option value="">—</option>
+                                    {% for kind in ['main','misc','project','other'] %}
+                                      {% set _items = (accounts or []) | selectattr('kind', 'equalto', kind) | list %}
+                                      {% if _items and _items|length %}
+                                        <optgroup label="{{ kind }}">
+                                          {% for a in _items %}
+                                            <option value="{{ a.account_number }}">{{ a.account_number }} — {{ a.name }}</option>
+                                          {% endfor %}
+                                        </optgroup>
+                                      {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <select id="unit_new_{{ c.category_id }}" class="project-edit__input inline-input" style="display:block;">
+                                    <option value=""></option>
+                                    {% for u in unit_options %}
+                                    <option value="{{ u }}">{{ u }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="align-right"><input id="qty_new_{{ c.category_id }}" type="number" step="1" class="project-edit__input" placeholder="1"></td>
+                            <td class="align-right"><input id="cost_new_{{ c.category_id }}" type="number" step="1" class="project-edit__input" placeholder="0"></td>
+                            <td class="readonly align-right"></td>
+                            <td class="align-right">
+                                <button type="button" title="Lägg till rad" aria-label="Lägg till rad" style="background: transparent; border: none; color: var(--accent, #60a5fa); padding: 4px 8px; cursor: pointer; font-size: 16px;" onclick="addCostItem({{ c.category_id }})">
+                                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                                    <span class="sr-only">Lägg till rad</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% set rem_val = (cat_total - ns.allocated)|float %}
+                <div class="muted" style="margin-top:6px; font-size:13px;" data-remaining="{{ rem_val }}">
+                    Allokerat: {{ "{:,.0f}".format(ns.allocated|float) }} | Återstår:
+                    <span class="{% if rem_val < 0 %}over-remaining{% elif rem_val == 0 %}zero-remaining{% endif %}">{{ "{:,.0f}".format(rem_val) }}</span>
+                </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </form>
+        {% else %}
+        <p class="budget-create-intro">Ingen kostnadskalkyl kopplad — lägg till detaljer nedan:</p>
+        <form action="/project/{{ project.id }}/cost-estimate/create" method="POST" class="project-edit__form budget-create" style="margin-top:16px;">
+            <div class="budget-grid">
+                <div class="budget-field">
+                    <label class="budget-label">Totalbelopp</label>
+                    <input name="total_amount" class="project-edit__input" required>
+                </div>
+                <div class="budget-field">
+                    <label class="budget-label">Valuta</label>
+                    <input name="currency" value="SEK" class="project-edit__input">
+                </div>
+                <div class="budget-field" style="grid-column: 1 / -1;">
+                    <label class="budget-label">Anteckningar</label>
+                    <textarea name="notes" class="project-edit__textarea"></textarea>
+                </div>
+            </div>
+            <div class="ce-actions">
+                <button class="btn btn--primary btn--icon" title="Skapa kostnadskalkyl" aria-label="Skapa kostnadskalkyl">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-calculator"></use></svg>
+                    <span class="sr-only">Skapa kostnadskalkyl</span>
+                </button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% block scripts %}
+<script src="/static/js/modal_project.js"></script>
+<script>
+// Toggle label/input or select like budget page
+document.querySelectorAll('.inline-label').forEach(function(lbl) {
+  lbl.addEventListener('click', function() {
+    const targetName = lbl.dataset.target;
+    const field = document.querySelector(`input[name="${targetName}"], select[name="${targetName}"]`);
+    if (field) {
+      // hide others
+      document.querySelectorAll('.inline-input').forEach(function(inp) {
+        if (inp !== field) inp.style.display = 'none';
+      });
+      document.querySelectorAll('.inline-label').forEach(function(otherLbl) {
+        if (otherLbl !== lbl) otherLbl.style.display = 'inline-block';
+      });
+      lbl.style.display = 'none';
+      field.style.display = 'block';
+      field.focus();
+    }
+  });
+});
+
+// Close on ESC or blur
+document.querySelectorAll('.inline-input').forEach(function(field) {
+  field.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      field.style.display = 'none';
+      const lbl = document.querySelector(`.inline-label[data-target="${field.name}"]`);
+      if (lbl) lbl.style.display = 'inline-block';
+    }
+  });
+  field.addEventListener('blur', function() {
+    field.style.display = 'none';
+    const lbl = document.querySelector(`.inline-label[data-target="${field.name}"]`);
+    if (lbl) lbl.style.display = 'inline-block';
+  });
+});
+
+// Expand / collapse sections with saved state and over-budget highlighting
+function setCollapsed(body, btn, collapsed) {
+  body.classList.toggle('is-collapsed', collapsed);
+  btn.setAttribute('aria-expanded', (!collapsed).toString());
+  const label = collapsed ? 'Visa poster' : 'Dölj poster';
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  btn.innerHTML = `
+    <svg class="hi-icon hi-icon--sm" aria-hidden="true"><use href="#hi-${collapsed ? "arrow-down" : "arrow-up"}"></use></svg>
+    <span class="sr-only">${label}</span>
+  `;
+}
+
+let collapseState = {};
+try {
+  collapseState = JSON.parse(localStorage.getItem('ceCollapseState') || '{}');
+} catch (e) { collapseState = {}; }
+
+document.querySelectorAll('.ce-toggle').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const targetId = btn.dataset.target;
+    const body = document.getElementById(targetId);
+    if (!body) return;
+    const isCollapsed = !body.classList.contains('is-collapsed');
+    setCollapsed(body, btn, isCollapsed);
+    collapseState[targetId] = isCollapsed;
+    localStorage.setItem('ceCollapseState', JSON.stringify(collapseState));
+  });
+});
+
+// Also allow clicking header area to toggle
+document.querySelectorAll('.ce-section__header').forEach(function(header) {
+  header.addEventListener('click', function(e) {
+    if (e.target.closest('button')) return; // button handles its own
+    const targetId = header.dataset.target;
+    const body = document.getElementById(targetId);
+    const btn = header.querySelector('.ce-toggle');
+    if (!body || !btn) return;
+    const isCollapsed = !body.classList.contains('is-collapsed');
+    setCollapsed(body, btn, isCollapsed);
+    collapseState[targetId] = isCollapsed;
+    localStorage.setItem('ceCollapseState', JSON.stringify(collapseState));
+  });
+});
+
+// Apply saved collapse state on load
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.ce-toggle').forEach(function(btn) {
+    const targetId = btn.dataset.target;
+    const body = document.getElementById(targetId);
+    if (!body) return;
+    const collapsed = collapseState[targetId] !== undefined ? collapseState[targetId] : true;
+    setCollapsed(body, btn, collapsed);
+  });
+
+  // Apply over/zero budget styling
+  document.querySelectorAll('[data-remaining]').forEach(function(el) {
+    const remaining = parseFloat(el.getAttribute('data-remaining') || '0');
+    const section = el.closest('.ce-section');
+    if (!section) return;
+    section.classList.remove('ce-section--over', 'ce-section--zero');
+    if (remaining < 0) {
+      section.classList.add('ce-section--over');
+    } else if (remaining === 0) {
+      section.classList.add('ce-section--zero');
+    }
+  });
+});
+
+// Add new cost item row
+async function addCostItem(categoryId) {
+  const costCat = document.getElementById(`cost_cat_new_${categoryId}`)?.value || "";
+  const accountNumber = document.getElementById(`account_new_${categoryId}`)?.value || "";
+  const unit = document.getElementById(`unit_new_${categoryId}`)?.value || "";
+  const qty = document.getElementById(`qty_new_${categoryId}`)?.value || "";
+  const cost = document.getElementById(`cost_new_${categoryId}`)?.value || "";
+
+  const res = await fetch(window.location.pathname + '/item/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      category_id: costCat || categoryId,
+      item_name: document.getElementById(`cost_cat_new_${categoryId}`)?.selectedOptions[0]?.text || "Ny post",
+      item_description: "",
+      account_number: accountNumber,
+      unit,
+      quantity: qty,
+      unit_cost: cost,
+    })
+  });
+
+  if (res.ok) {
+    window.location.reload();
+  } else {
+    alert('Kunde inte lägga till raden.');
+  }
+}
+
+async function deleteCostItem(id) {
+  if (!confirm("Ta bort raden?")) return;
+  const res = await fetch(`/cost-estimate/item/${id}/delete`, { method: "POST" });
+  if (res.ok) {
+    window.location.reload();
+  }
+}
+
+async function updateCostItemAccount(id, accountNumber) {
+  const body = new URLSearchParams();
+  if (accountNumber) body.set('account_number', accountNumber);
+  const res = await fetch(`/cost-estimate/item/${id}/account`, {
+    method: "POST",
+    headers: { "X-Requested-With": "fetch", "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  if (res.ok) {
+    try { flashMessage("Konto sparat"); } catch(e) {}
+  } else {
+    alert("Kunde inte spara konto.");
+  }
+}
+
+async function cleanupCostEstimate() {
+  const res = await fetch(`/project/{{ project.id }}/cost-estimate/cleanup`, { method: "POST" });
+  if (res.ok) {
+    window.location.reload();
+  } else {
+    alert("Kunde inte ta bort rader med 0.");
+  }
+}
+
+async function restoreCostDefaults() {
+  const res = await fetch(`/project/{{ project.id }}/cost-estimate/restore`, { method: "POST" });
+  if (res.ok) {
+    window.location.reload();
+  } else {
+    alert("Kunde inte återställa standardrader.");
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}

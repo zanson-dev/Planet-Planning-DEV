@@ -1,0 +1,31 @@
+
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/auth.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+
+
+<div class="auth auth--inline">
+    <h1 class="auth__title">Logga in</h1>
+
+    {% if error %}
+    <div class="auth__error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/auth/login" class="auth__form">
+        <input name="username" placeholder="Användarnamn" class="auth__input" required>
+        <input name="password" type="password" placeholder="Lösenord" class="auth__input" required>
+        <button class="btn btn--primary btn--icon auth__btn" title="Logga in" aria-label="Logga in">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-login"></use></svg>
+            <span class="sr-only">Logga in</span>
+        </button>
+    </form>
+</div>
+
+{% endblock %}

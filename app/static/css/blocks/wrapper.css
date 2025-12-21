@@ -1,0 +1,24 @@
+/* BEM Block: wrapper */
+
+.wrapper {
+    max-width: 1250px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.wrapper--narrow {
+    max-width: 800px;
+}
+
+.wrapper--wide {
+    max-width: 1600px;
+}
+
+.wrapper--full {
+    max-width: none;
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+}

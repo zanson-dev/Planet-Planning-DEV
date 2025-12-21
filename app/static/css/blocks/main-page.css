@@ -1,0 +1,14 @@
+/* -------------------------------------------------------------
+   MAIN PAGE BLOCK (BEM)
+------------------------------------------------------------- */
+
+.main-page__title {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: var(--accent);
+}
+
+.main-page__subtitle {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}

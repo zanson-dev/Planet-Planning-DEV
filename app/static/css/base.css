@@ -1,0 +1,65 @@
+:root {
+    /* Darker overall palette */
+    --bg: #0f1d38;
+    --bg-header: #070d18;
+    --bg-alt: #162544;
+    --bg-hover: #273f78;
+    --border: #11161f;
+    --bg-modal: #05122d;
+
+    --text-main: #e6ecff;
+    --text-muted: #8ea2ce;
+    --text-field: #000;
+
+    /* Darker, less saturated blue accent */
+    --accent: #3a6fda;
+    --accent-soft: #315fc4;
+
+    --danger: #ff5577;
+    --success: #51d88a;
+
+    
+   
+    
+
+    --text-area-main: #b1a8a8;
+
+
+    font-family: "Inter", Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text-main);
+    margin: 0;
+}
+
+a {
+    color: var(--accent);
+}
+a:hover { color: var(--accent-soft); }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+:root[data-reduce-motion="1"] *,
+:root[data-reduce-motion="1"] *::before,
+:root[data-reduce-motion="1"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+:root[data-high-contrast="1"] {
+    --text-muted: #b9c7f0;
+}

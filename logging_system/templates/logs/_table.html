@@ -1,0 +1,54 @@
+{% if error %}
+  <div class="inv-flash" data-kind="error">Failed to load logs: {{ error }}</div>
+{% endif %}
+
+<div class="inv-table-wrap" style="margin-top: 12px;">
+  <table class="inv-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Time</th>
+        <th>User</th>
+        <th>Type</th>
+        <th>Route</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="muted">{{ r.event_id if kind != 'audit' else r.audit_id }}</td>
+          <td class="muted">{{ r.created_at }}</td>
+          <td class="muted">{{ r.actor_user_id or '' }}</td>
+          <td>
+            {% if kind == 'audit' %}
+              <span class="inv-badge inv-badge--draft">{{ r.action }}</span>
+            {% else %}
+              <span class="inv-badge inv-badge--draft">{{ r.event_type }}{% if r.level %} ({{ r.level }}){% endif %}</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ r.route or '' }}</td>
+          <td style="text-align:right;">
+            {% if kind == 'audit' %}
+              <a class="btn btn--secondary btn--small btn--icon" href="/logs/audit/{{ r.audit_id }}" title="Open" aria-label="Open">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-eye"></use></svg>
+                <span class="sr-only">Open</span>
+              </a>
+            {% else %}
+              <a class="btn btn--secondary btn--small btn--icon" href="/logs/event/{{ r.event_id }}" title="Open" aria-label="Open">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-eye"></use></svg>
+                <span class="sr-only">Open</span>
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        {% if kind == 'audit' %}
+          <tr><td colspan="6" class="inv-empty">No audit logs yet. Perform an invoice action or switch to event logs.</td></tr>
+        {% else %}
+          <tr><td colspan="6" class="inv-empty">No logs found for filters.</td></tr>
+        {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

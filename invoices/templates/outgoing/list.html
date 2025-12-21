@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <h2>Outgoing invoices</h2>
+      <a class="btn btn--primary btn--small" href="{{ url_for('outgoing_invoices.create_from_project_form') }}">Create from project</a>
+    </div>
+
+    <div class="inv-hint">
+      Mode: <strong>{{ invoice_mode }}</strong>
+    </div>
+
+    <div class="inv-table-wrap">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Project</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+            <tr>
+              <td>{{ inv.invoice_number or inv.invoice_id }}</td>
+              <td>{{ inv.project_id }}</td>
+              <td>{{ inv.customer_name }}</td>
+              <td><span class="inv-badge inv-badge--{{ inv.status }}">{{ inv.status }}</span></td>
+              <td>{{ "%.2f"|format(inv.total_gross or 0) }} {{ inv.currency }}</td>
+              <td><a class="btn btn--secondary btn--small" href="{{ url_for('outgoing_invoices.view_outgoing', invoice_id=inv.invoice_id) }}">Open</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="inv-empty">No outgoing invoices yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+

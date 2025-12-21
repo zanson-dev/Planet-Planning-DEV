@@ -1,0 +1,62 @@
+<header class="header">
+
+    <div class="wrapper header__inner flex flex--row flex--between flex--center">
+
+        <!-- LOGO -->
+        <div class="header__brand flex flex--row flex--center flex--gap-md">
+            <a href="/" class="header__brand ">
+                <img class="header__logo-img"
+                    alt="logo"
+                    src="/static/images/headerLogo.png">
+            </a>
+        </div>
+
+
+      
+            {% if not session.user %}
+            <a href="/auth/login" class="header__link header__link--login">Logga in</a>
+                
+            {% else %}
+              <!-- DESKTOP NAV -->
+        <nav class="header__nav header__nav--desktop flex flex--row flex--gap-lg">
+            <a href="/project" class="header__link">Projekt</a>
+            <a href="/time" class="header__link">Tid</a>
+            <a href="/team" class="header__link">Team</a>
+            <a href="/settings" class="header__link">Profil</a>
+
+            <a href="/auth/logout" class="header__link header__link--logout">Logga ut</a>
+            {% endif %}
+
+            
+        </nav>
+
+        <!-- MOBILE BUTTON -->
+        <button type="button" class="header__burger" title="Meny" aria-label="Meny" onclick="toggleHeaderMenu()">
+            <span class="header__burger-line"></span>
+            <span class="header__burger-line"></span>
+            <span class="header__burger-line"></span>
+        </button>
+
+    </div>
+
+    <!-- MOBILE MENU -->
+    <nav id="headerMobileMenu" class="header__nav header__nav--mobile">
+        <a href="/project" class="header__mobile-link">Projekt</a>
+        <a href="/time" class="header__mobile-link">Tid</a>
+        <a href="/team" class="header__mobile-link">Team</a>
+
+        {% if session.user %}
+            <a href="/auth/logout" class="header__mobile-link header__mobile-link--logout">Logga ut</a>
+        {% else %}
+            <a href="/auth/login" class="header__mobile-link header__mobile-link--login">Logga in</a>
+        {% endif %}
+    </nav>
+
+</header>
+
+<script>
+function toggleHeaderMenu() {
+    const m = document.getElementById("headerMobileMenu");
+    m.classList.toggle("header__nav--open");
+}
+</script>

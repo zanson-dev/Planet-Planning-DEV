@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <h2>Upload incoming invoice (PDF)</h2>
+      <a class="btn btn--secondary btn--small" href="{{ url_for('incoming_invoices.list_incoming') }}">Back</a>
+    </div>
+
+    <form class="inv-form" method="post" action="{{ url_for('incoming_invoices.upload_submit') }}" enctype="multipart/form-data">
+      <label class="inv-label">PDF file</label>
+      <input class="inv-input" type="file" name="pdf" accept="application/pdf" required>
+
+      <div class="inv-grid">
+        <div>
+          <label class="inv-label">Supplier name</label>
+          <input class="inv-input" name="supplier_name">
+        </div>
+        <div>
+          <label class="inv-label">Supplier email</label>
+          <input class="inv-input" name="supplier_email">
+        </div>
+        <div>
+          <label class="inv-label">Amount</label>
+          <input class="inv-input" name="amount" placeholder="0.00">
+        </div>
+        <div>
+          <label class="inv-label">Currency</label>
+          <input class="inv-input" name="currency" value="SEK">
+        </div>
+        <div>
+          <label class="inv-label">Due date</label>
+          <input class="inv-input" name="due_date" placeholder="YYYY-MM-DD">
+        </div>
+      </div>
+
+      <div class="inv-actions">
+        <button class="btn btn--primary" type="submit">Upload</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

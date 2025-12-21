@@ -1,0 +1,63 @@
+.forms {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.10);
+    border-radius: 12px;
+}
+
+.forms--tight {
+    padding: 10px;
+    gap: 10px;
+}
+
+.forms__row {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 560px;
+}
+
+.forms__label {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+}
+
+.forms__hint {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.forms__input {
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 560px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    color: var(--text-main);
+    outline: none;
+}
+
+.forms__input:focus {
+    border-color: rgba(72, 128, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(72, 128, 255, 0.18);
+}
+
+.forms__input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.forms__input[disabled] {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Native <select> dropdown menus often use light backgrounds; ensure option text stays readable. */
+select.forms__input option {
+    background: #ffffff;
+    color: #111111;
+}

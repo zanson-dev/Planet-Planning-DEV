@@ -1,0 +1,47 @@
+{% extends "views/project_list.html.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+<div class="project-list">
+    <div class="wrapper">
+        <h2 class="project-list-page__title">{{ project.name }}</h2>
+        <div class="project-list-page__actions">
+            <a class="btn btn--primary btn--icon" href="/project" title="Tillbaka" aria-label="Tillbaka">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Tillbaka</span>
+            </a>
+            <button class="btn btn--secondary btn--icon" type="button" onclick="openProjectEditModal({{ project | tojson }})" title="Redigera" aria-label="Redigera">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-edit"></use></svg>
+                <span class="sr-only">Redigera</span>
+            </button>
+            <button class="btn btn--danger btn--icon" type="button" onclick="deleteProject({{ project.id }})" title="Ta bort" aria-label="Ta bort">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                <span class="sr-only">Ta bort</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="section flex flex--col flex--gap-lg">
+        <div class="project-card">
+            <h3>Beskrivning</h3>
+            {% if project.description %}
+                <p>{{ project.description }}</p>
+            {% else %}
+                <p class="muted">Ingen beskrivning angiven.</p>
+            {% endif %}
+            <p class="muted">Skapad: {{ project.start_date or "—" }} | Uppdaterad: {{ project.end_date or "—" }}</p>
+        </div>
+    </section>
+</div>
+
+{% include "modals/project/edit.html" %}
+
+{% block scripts %}
+<script src="/static/js/modal_project.js"></script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GANTT-schema</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/theme-darkblue.css">
+    <!-- Frappe Gantt -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.umd.js"></script>
+    <!-- Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/theme-darkblue.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body>
+{% include "header.html" %}
+<div class="page_wrapper">
+    <section class="Headline_Section">
+        <div>
+            <strong><a href="/" class="back-link">⬅ Tillbaka till projekt</a></strong>
+                <div>
+                    <h2>📅 Schema</h2>
+                    <p class="subheader">Planera tidslinjen för projektet. Dra i staplarna eller klicka för att redigera.</p>
+                </div>
+        </div>
+    </section>
+<div class="group_wrapper">
+{% if showDash %}
+ <section class="dashboard">
+        <div class="dash-wrapper">
+            <div class="status-box">
+                <div class="status-pill">
+                    <span class="status-label">Totala tasks</span>
+                    <span class="status-value">{{ tasks_raw|length }}</span>
+                </div>
+                <div class="status-pill">
+                    <span class="status-label">Klart</span>
+                    <span class="status-value">{{ done_count }}</span>
+                </div>
+                <div class="status-pill">
+                    <span class="status-label">Pågående</span>
+                    <span class="status-value">{{ progress_count }}</span>
+                </div>
+                <div class="status-pill">
+                    <span class="status-label">Ej startat</span>
+                    <span class="status-value">{{ not_started }}</span>
+                </div>
+                <div class="status-pill status-danger">
+                    <span class="status-label">Försenade</span>
+                    <span class="status-value">{{ delayed }}</span>
+                </div>
+            </div> 
+        </div>
+    </section>
+{% else %}
+<section class="small_dash">
+    <div class="number_shower_container">
+        <span class="task_counter">Totalt:{{tasks_raw|length }}</span>
+    </div>
+</section>   
+{% endif %}
+    <section id="Date_section" class="gantt-filtering narrow-container task-wrapper">
+        <div class="date-input-wrapper">
+            <span class="calendar-icon" onclick="openCalendarModal()">📅</span>
+        </div>
+    </section>
+    <section id="Button_section" class="page_wrapper">
+    <div class="btn-organiser">
+        <div class="top-actions">
+            <button onmouseover="{tooltip}" class="btn-tools xx-large-font btn-success" onclick="openEditModal()">+</button>
+            <button onmouseover="{tooltip}" class="btn-tools  btn-secondary" onclick="downloadPNG()">PNG</button>
+            <button onmouseover="{tooltip}" class="btn-tools  btn-secondary" onclick="downloadPDF()">PDF</button>
+        </div>
+    </section>
+    <section id="Slider_section" class="slider_section ">
+            
+
+                <div class="tTable">
+                    <div>
+                    <p class="targetT">Change between <strong>Day,Week or Month</strong> display.</p>
+                    <div class="rowContainer">
+                        <button value="D" id="1" class="targetItem active"><p class="trText">D</p></button>
+                        <button value="W" id="2" class="targetItem" ><p class="trText">W</p></button>
+                        <button value="M" id="3" class="targetItem" ><p class="trText">M</p></button>
+                    
+
+                    </div>
+                  
+                    
+                        <input 
+                            id="targetSlider"
+                            type="range" 
+                            min="0" 
+                            max="2" 
+                            value="0" 
+                            class="slider" 
+                            width="1000px"
+                            onchange="setActiveGanttTarget(this.value)">
+                        <span class="sliderOverlay"></span>
+                    </div>
+                </div>
+
+
+ 
+
+        
+    </section>
+    </div>
+    <!-- Dashboard -->
+   
+</div>
+
+    
+
+    <!-- Gantt -->
+    <div class="gantt-wrapper">
+        <div id="gantt"></div>
+    </div>
+
+    <div class="task-legend">
+        {% for t in tasks_raw %}
+        {% if t[5] %}
+        <div class="legend-item">
+            <span class="legend-color" style="background-color: #4880ff;"></span>
+            <span>{{ t[5] }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Tooltip -->
+<div id="tooltip" class="task-tooltip"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h3 class="modal-header">✏️ Redigera task</h3>
+        <div class="modal-sub" id="editModalSubtitle"></div>
+
+        <form method="POST" id="editForm">
+            <input type="hidden" name="edit_task" id="edit_task_id">
+
+            <label>Titel</label>
+            <input name="edit_title" id="edit_title" required>
+
+            <div class="modal-row">
+                <div style="flex:1;">
+                    <label>Startdatum</label>
+                    <input type="date" name="edit_start" id="edit_start" required>
+                </div>
+                <div style="flex:1;">
+                    <label>Slutdatum</label>
+                    <input type="date" name="edit_end" id="edit_end" required>
+                </div>
+            </div>
+
+            <div class="modal-row">
+                <div style="flex:1;">
+                    <label>Progress (%)</label>
+                    <input type="number" name="edit_progress" id="edit_progress" min="0" max="100">
+                </div>
+                <div style="flex:1;">
+                    <label>Färg</label>
+                    <input type="color" name="edit_color" id="edit_color">
+                </div>
+            </div>
+
+            <label>Ansvarig</label>
+            <input name="edit_assigned" id="edit_assigned">
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="deleteFromModal()">Ta bort</button>
+                <div>
+                    <button type="button" class="btn btn-secondary modal-close" onclick="closeEditModal()">Avbryt</button>
+                    <button class="btn btn-success">Spara</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Calendar Modal -->
+<div id="calendarModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="date-input-wrapper">
+                <h3>📅</h3>
+                <input type="text" id="dateRange" name="date_range" placeholder="Välj datumintervall">
+                <button class="modal-close" onclick="closeCalendarModal()">✖</button>
+            </div>
+
+        </div>
+
+        <div id="modalCalendar"></div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeCalendarModal()">Stäng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Task panel 
+<div id="addPanel">
+    <h3>➕ Ny task</h3>
+    <p>Lägg till en aktivitet i tidsplanen.</p>
+    <form method="POST">
+        <input type="hidden" name="new_task" value="1">
+
+        Titel:
+        <input name="title" required>
+
+        Ansvarig:
+        <input name="assigned_to">
+
+        Start:
+        <input type="date" name="start_date" required>
+
+        Slut:
+        <input type="date" name="end_date" required>
+
+        Progress:
+        <input type="number" name="progress" min="0" max="100" value="0">
+
+        Färg:
+        <input type="color" name="color" value="#4880ff">
+
+        Beroende (task-ID):
+        <input type="number" name="depends_on" min="1">
+
+        <button class="btn btn-success" style="width:100%;justify-content:center;margin-top:4px;">Lägg till</button>
+        <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:6px;" onclick="closeAddPanel()">Stäng</button>
+    </form>
+</div>-->
+
+<script>
+    var tasks = [];
+    // In production, this line should be: var tasks = {{ tasks | tojson | safe }};
+
+    // Initialize date picker
+flatpickr("#dateRange", {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    allowInput: true,
+    animate: true,
+});
+
+
+ var gantt = new Gantt("#gantt", tasks, {
+        view_mode: 'Day',
+        date_format: 'YYYY-MM-DD',
+        on_click: function(task) {
+            openEditModal(task);
+        },
+        on_date_change: function(task, start, end) {
+            fetch("", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id: task.id,
+                    start: start,
+                    end: end
+                })
+            });
+        },
+        custom_popup_html: task => {
+            return `
+                <div style="padding:8px;font-size:12px;">
+                    <b>${task.name}</b><br>
+                    ${task.start} → ${task.end}<br>
+                    Ansvarig: ${task.assigned_to || "-"}<br>
+                    Progress: ${task.progress} %
+                </div>
+            `;
+        }
+    });
+
+    // View mode buttons
+    document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            gantt.change_view_mode(btn.dataset.mode);
+        });
+    });
+
+function setActiveGanttTarget(currentTarget) {
+    // currentTarget is a string from the range input (0..2) — convert to number index
+    const idx = Number(currentTarget);
+    const items = document.querySelectorAll(".targetItem");
+    items.forEach((el, i) => {
+        if (i === idx) {
+            el.classList.add("active");
+        } else {
+            el.classList.remove("active");
+        }
+    });
+}
+
+var showDash = false
+
+    
+  
+    // Tooltip (simple)
+    var tooltip = document.getElementById("tooltip");
+        document.addEventListener("mousemove", (e) => {
+        tooltip.style.left = e.pageX + 15 + "px";
+        tooltip.style.top = e.pageY + 15 + "px";
+    });
+
+    // Add panel open/close
+    function openAddPanel() {
+        document.getElementById("addPanel").classList.add("open");
+    }
+    function closeAddPanel() {
+        document.getElementById("addPanel").classList.remove("open");
+    }
+
+    // Edit modal open/close
+    function openEditModal(task) {
+        document.getElementById("edit_task_id").value = task.id;
+        document.getElementById("edit_title").value = task.name;
+        document.getElementById("edit_start").value = task.start;
+        document.getElementById("edit_end").value = task.end;
+        document.getElementById("edit_progress").value = task.progress;
+        document.getElementById("edit_color").value = task.custom_class || "#4880ff";
+        document.getElementById("edit_assigned").value = task.assigned_to || "";
+        document.getElementById("editModalSubtitle").innerText = `ID ${task.id} • ${task.start} → ${task.end}`;
+
+        document.getElementById("editModal").style.display = "flex";
+    }
+    function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+    }
+
+    // Delete from modal
+    function deleteFromModal() {
+        if (!confirm("Vill du verkligen ta bort denna task?")) return;
+        const id = document.getElementById("edit_task_id").value;
+
+        // skapa och posta ett form för delete_task
+        const f = document.createElement("form");
+        f.method = "POST";
+        const inp = document.createElement("input");
+        inp.type = "hidden";
+        inp.name = "delete_task";
+        inp.value = id;
+        f.appendChild(inp);
+        document.body.appendChild(f);
+        f.submit();
+    }
+
+    // Export PNG
+    function downloadPNG() {
+        html2canvas(document.getElementById("gantt")).then(canvas => {
+            let link = document.createElement("a");
+            link.download = "gantt.png";
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+
+    // Export PDF
+function downloadPDF() {
+        html2canvas(document.getElementById("gantt")).then(canvas => {
+            const imgData = canvas.toDataURL("image/png");
+            const pdf = new window.jspdf.jsPDF("l", "mm", "a4");
+            let width = pdf.internal.pageSize.getWidth();
+            let height = canvas.height * (width / canvas.width);
+            pdf.addImage(imgData, "PNG", 0, 0, width, height);
+            pdf.save("gantt.pdf");
+        });
+    }
+
+let modalPicker = flatpickr("#modalCalendar", {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    onChange: function(selectedDates, dateStr) {
+        document.getElementById("dateRange").value = dateStr;
+    }
+});
+
+function openCalendarModal() {
+    document.getElementById("calendarModal").style.display = "flex";
+}
+
+function closeCalendarModal() {
+    document.getElementById("calendarModal").style.display = "none";
+}
+
+document.getElementById("dateRange").addEventListener("focus", openCalendarModal);
+
+</script>
+
+</body>
+</html>

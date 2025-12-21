@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ (navigation.settings.app_title if navigation.settings and navigation.settings.app_title else "Workspace") }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tiles.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell" data-scaffold-shell>
+      {% include "partials/sidebar.html" %}
+      {% include "partials/workspace.html" %}
+    </div>
+
+    <script>
+      window.__SCAFFOLD_NAVIGATION__ = {{ navigation | tojson }};
+      window.__SCAFFOLD_CURRENT_PATH__ = {{ request.path | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/utils_state.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tiles.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+  </body>
+</html>
+

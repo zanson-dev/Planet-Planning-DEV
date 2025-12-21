@@ -1,0 +1,27 @@
+.task-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.task-status--not_started {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+}
+
+.task-status--in_progress {
+    background: var(--accent-soft);
+    color: #fff;
+}
+
+.task-status--delayed {
+    background: var(--danger);
+    color: #fff;
+}
+
+.task-status--done {
+    background: var(--success);
+    color: #000;
+}

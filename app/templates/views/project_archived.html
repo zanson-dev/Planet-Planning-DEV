@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<div class="project-list">
+  <div class="wrapper project-list__header" style="max-width: 1080px; width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center;">
+    <h2 class="project-list-page__title">Arkiverade projekt</h2>
+    <div class="project-list-page__actions"></div>
+  </div>
+
+  <section class="section flex flex--col flex--center flex--gap-lg">
+    <div class="project-list__grid" style="width: 100%;">
+      <table class="project-table">
+        <thead>
+          <tr>
+            <th>Namn</th>
+            <th>Beskrivning</th>
+            <th>Skapad</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in projects or [] %}
+            <tr class="project-row">
+              <td class="project-table__name">
+                <a class="link-button" href="/project/{{ p.project_id }}/details">
+                  {{ p.project }}
+                </a>
+              </td>
+              <td>{{ p.description or "" }}</td>
+              <td>{{ p.create_date or "" }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="3" style="opacity: .8;">Inga arkiverade projekt.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+

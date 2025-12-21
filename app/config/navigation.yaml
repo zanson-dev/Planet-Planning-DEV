@@ -1,0 +1,132 @@
+settings:
+  app_title: "Kalkyl"
+  max_panels: 4
+  default_route: /dashboard
+
+sidebar:
+  - id: dashboard
+    label: Dashboard
+    icon: layout-dashboard
+    route: /dashboard
+    fragment: dashboard.html
+    allow_multi_panel: false
+    roles: ["USER","ADMIN"]
+
+
+
+  - id: projects
+    label: Projects
+    icon: folder
+    badge: project_total_count
+    allow_multi_panel: true
+    roles: ["USER","ADMIN"]
+    children:
+      - id: active_projects
+        label: Active
+        icon: folder
+        route: /projects/active
+        fragment: project_list.html
+        badge: project_active_count
+        allow_multi_panel: true
+
+      - id: project_economy_overview
+        label: Economy overview
+        icon: calculator
+        route: /projects/active/economy
+        fragment: project_economy_overview.html
+        roles: ["ADMIN","MANAGER"]
+        allow_multi_panel: true
+
+      - id: archived_projects
+        label: Archived
+        icon: folder
+        route: /projects/archived
+        fragment: project_archived.html
+        badge: project_archived_count
+        allow_multi_panel: true
+
+  - id: invoices
+    label: Invoices
+    icon: folder
+    roles: ["USER","ADMIN"]
+    children:
+      - id: outgoing_invoices
+        label: Outgoing
+        icon: folder
+        route: /invoices/outgoing
+        roles: ["USER","ADMIN"]
+
+      - id: incoming_invoices
+        label: Incoming
+        icon: folder
+        route: /invoices/incoming
+        roles: ["USER","ADMIN"]
+
+  - id: time
+    label: Time
+    icon: clock
+    route: /time
+    fragment: time.html
+    roles: ["USER","ADMIN"]
+    allow_multi_panel: false
+
+  - id: team
+    label: Team
+    icon: users
+    route: /team
+    fragment: team.html
+    roles: ["USER","ADMIN"]
+    allow_multi_panel: false
+
+  - id: profile
+    label: Configuration
+    icon: settings
+    route: /settings
+    fragment: settings.html
+    roles: ["USER","ADMIN"]
+    allow_multi_panel: false
+    parent_navigates: true
+    children:
+      - id: economy_settings
+        label: Economy
+        icon: folder
+        route: /settings/economy
+        roles: ["ADMIN"]
+
+      - id: user_settings
+        label: Installningar
+        icon: folder
+        route: /settings/user_settings
+        roles: ["ADMIN"]
+
+      - id: admin
+        label: User Settings
+        icon: shield
+        roles: ["ADMIN"]
+        children:
+          - id: users
+            label: Users
+            icon: users
+            route: /admin/users
+            fragment: admin_users.html
+            roles: ["ADMIN"]
+
+          - id: roles
+            label: Roles
+            icon: users
+            route: /admin/roles
+            fragment: roles.html
+            roles: ["ADMIN"]
+
+          - id: perms
+            label: Permissions
+            icon: key
+            route: /admin/perms
+            # fragment omitted on purpose -> will be auto-generated
+            roles: ["ADMIN"]
+
+          - id: logs
+            label: Logs
+            icon: list
+            route: /logs
+            roles: ["ADMIN"]

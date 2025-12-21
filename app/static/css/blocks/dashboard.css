@@ -1,0 +1,26 @@
+/* -------------------------------------------------------------
+   DASHBOARD BLOCK (BEM)
+------------------------------------------------------------- */
+
+.dashboard__title {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: var(--accent);
+}
+
+.dashboard__message {
+    margin-bottom: 20px;
+    color: var(--text-muted);
+}
+
+.dashboard__project-list {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    margin-bottom: 30px;
+}
+
+.dashboard__new-btn {
+    display: inline-block;
+    margin-top: 10px;
+}

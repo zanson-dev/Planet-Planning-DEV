@@ -1,0 +1,150 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Avvikelse</p>
+            <h2 class="logbook__title">{{ deviation.title }}</h2>
+            <p class="logbook__subtitle">{{ project.project }}</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/deviations" title="Tillbaka" aria-label="Tillbaka">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Tillbaka</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/time" title="Tid" aria-label="Tid">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-clock"></use></svg>
+                <span class="sr-only">Tid</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/details" title="Projekt" aria-label="Projekt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Projekt</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Information</p>
+                <h3 class="logbook-card__title">Detaljer</h3>
+            </div>
+            {% if deviation.impact %}
+            <span class="logbook-card__pill logbook-card__pill--alt">{{ deviation.impact }}</span>
+            {% endif %}
+        </div>
+        <div class="logbook__grid">
+            <div>
+                <p class="logbook__eyebrow">Skapad</p>
+                <p>{{ deviation.created_at.split(" ")[0] if deviation.created_at else "-" }}</p>
+            </div>
+            <div>
+                <p class="logbook__eyebrow">Skapad av</p>
+                <p>{{ deviation.creator_name or "Okänd" }}</p>
+            </div>
+            <div>
+                <p class="logbook__eyebrow">Projekt</p>
+                <p>{{ project.project }}</p>
+            </div>
+        </div>
+        <div>
+            <p class="logbook__eyebrow">Beskrivning</p>
+            <p>{{ deviation.description or "Ingen beskrivning tillagd." }}</p>
+        </div>
+    </section>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Tid</p>
+                <h3 class="logbook-card__title">Registrerad tid för avvikelsen</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Användare</span>
+                <span>Aktivitet</span>
+                <span class="logbook-table__right">Timmar</span>
+                <span>Anteckning</span>
+            </div>
+            {% for e in time_entries %}
+            <div class="logbook-table__row">
+                <span>{{ e.entry_date }}</span>
+                <span>{{ e.user_name or "Okänd" }}</span>
+                <span>{{ e.task_name or "Ej satt" }}</span>
+                <span class="logbook-table__right">{{ "%.2f"|format(e.hours) }}</span>
+                <span>{{ e.notes or "-" }}</span>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Ingen tid registrerad på denna avvikelse ännu.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Anteckningar</p>
+                <h3 class="logbook-card__title">Lägg till detaljer</h3>
+            </div>
+        </div>
+        <form id="deviationNoteForm" class="logbook-form">
+            <label class="logbook-form__field">
+                <span>Ny anteckning</span>
+                <textarea name="note" rows="2" required></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara anteckning" aria-label="Spara anteckning">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara anteckning</span>
+                </button>
+                <div id="deviationNoteNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+        <div id="deviationNotes" class="logbook-diary logbook-diary--rows">
+            {% for n in notes %}
+            <div class="logbook-note" data-note-id="{{ n.note_id }}">
+                <div class="logbook-note__meta">
+                    <span>{{ n.created_at.split(" ")[0] if n.created_at else "" }}</span>
+                    <span>{{ n.creator_name or "Okänd" }}</span>
+                </div>
+                <div class="logbook-note__text">{{ n.note }}</div>
+                <div class="logbook-table__actions">
+                    <button type="button" class="btn btn--ghost btn--danger btn--small btn--icon logbook-note__delete" data-note-delete="{{ n.note_id }}" title="Ta bort" aria-label="Ta bort">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                        <span class="sr-only">Ta bort</span>
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga anteckningar tillagda ännu.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="project_deviation_detail">
+  {{ {"projectId": project.id, "deviationId": deviation.deviation_id} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.DEVIATION_DETAIL = {
+    projectId: {{ project.id }},
+    deviationId: {{ deviation.deviation_id }},
+};
+</script>
+<script src="/static/js/project_deviation_detail.js"></script>
+{% endblock %}

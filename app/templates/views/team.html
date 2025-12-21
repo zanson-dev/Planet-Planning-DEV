@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section">
+      <h2>Team</h2>
+      <p style="opacity:.8; margin-top: 6px;">Skapa och hantera team.</p>
+    </header>
+
+    <section class="layout-section">
+      <form method="post" action="/team/add" class="forms">
+        <div class="forms__row">
+          <label class="forms__label" for="team_name">Teamnamn</label>
+          <input class="forms__input" id="team_name" name="team_name" type="text" required>
+        </div>
+        <div class="forms__row">
+          <label class="forms__label" for="description">Beskrivning</label>
+          <input class="forms__input" id="description" name="description" type="text">
+        </div>
+        <div class="forms__row">
+          <label class="forms__label" for="area_id">Area ID</label>
+          <input class="forms__input" id="area_id" name="area_id" type="number" min="1">
+        </div>
+        <div class="forms__row">
+          <button class="btn btn--primary btn--small" type="submit">Skapa team</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="layout-section">
+      <table class="overview-table" style="width:100%;">
+        <thead>
+          <tr class="overview-row overview-row--header">
+            <th class="overview-table__cell">Namn</th>
+            <th class="overview-table__cell">Beskrivning</th>
+            <th class="overview-table__cell">Skapad</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teams or [] %}
+          <tr class="overview-row">
+            <td class="overview-table__cell">{{ t.team_name }}</td>
+            <td class="overview-table__cell">{{ t.description or "" }}</td>
+            <td class="overview-table__cell">{{ t.created_date or "" }}</td>
+          </tr>
+          {% else %}
+          <tr class="overview-row">
+            <td class="overview-table__cell" colspan="3" style="opacity:.8;">Inga team ännu.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</section>
+{% endblock %}
+

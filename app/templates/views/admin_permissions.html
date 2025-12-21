@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/admin-perms.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="layout-page admin-perms">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section admin-perms__header">
+      <div>
+        <h2>Permissions</h2>
+        <p class="admin-perms__subtitle">Hantera beh&#246;righeter och grupper.</p>
+      </div>
+    </header>
+
+    <section class="layout-section admin-perms__grid">
+      <aside class="admin-perms__sidebar" aria-label="Permission groups">
+        <div class="admin-perms__search">
+          <input class="forms__input" type="search" placeholder="Search groups" data-ap-group-search>
+        </div>
+        <div class="admin-perms__groups" data-ap-groups></div>
+      </aside>
+
+      <main class="admin-perms__main" aria-label="Permissions list">
+        <div class="admin-perms__toolbar">
+          <div class="admin-perms__toolbar-left">
+            <div class="admin-perms__active" data-ap-active-label>All permissions</div>
+          </div>
+          <div class="admin-perms__toolbar-right">
+            <input class="forms__input admin-perms__perm-search" type="search" placeholder="Search permissions" data-ap-perm-search>
+          </div>
+        </div>
+
+        <div class="admin-perms__table" role="table" aria-label="Permissions">
+          <div class="admin-perms__thead" role="rowgroup">
+            <div class="admin-perms__tr admin-perms__tr--head" role="row">
+              <div class="admin-perms__th" role="columnheader">Name</div>
+              <div class="admin-perms__th" role="columnheader">Description</div>
+              <div class="admin-perms__th" role="columnheader">Group</div>
+            </div>
+          </div>
+          <div class="admin-perms__tbody" role="rowgroup" data-ap-perms></div>
+        </div>
+      </main>
+    </section>
+  </div>
+</section>
+
+<script type="application/json" data-scaffold-context="admin-perms">
+  {{ {"groups": groups, "permissions": permissions} | tojson }}
+</script>
+{% endblock %}
+

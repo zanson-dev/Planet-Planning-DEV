@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/calc-page.css">
+<link rel="stylesheet" href="/static/css/blocks/calc-summary.css">
+<link rel="stylesheet" href="/static/css/blocks/calc-table.css">
+<link rel="stylesheet" href="/static/css/blocks/calc-row.css">
+<link rel="stylesheet" href="/static/css/blocks/calc-result.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+
+<div class="calc-page">
+
+    <h2 class="calc-page__title">📐 Kalkyl för projektet</h2>
+
+    <p class="calc-page__subtitle">
+        Beräkningar och sammanställning baserat på projektets tasks.
+    </p>
+
+    <!-- SUMMARY METRICS -->
+    <div class="calc-summary">
+
+        <div class="calc-summary__item">
+            <span class="calc-summary__label">Totala timmar</span>
+            <span class="calc-summary__value">{{ summary.total_hours }}</span>
+        </div>
+
+        <div class="calc-summary__item">
+            <span class="calc-summary__label">Arbetskostnad</span>
+            <span class="calc-summary__value">{{ summary.total_cost }} kr</span>
+        </div>
+
+        <div class="calc-summary__item">
+            <span class="calc-summary__label">Materialkostnad</span>
+            <span class="calc-summary__value">{{ summary.material_cost }} kr</span>
+        </div>
+
+        <div class="calc-summary__item calc-summary__item--highlight">
+            <span class="calc-summary__label">Total kostnad</span>
+            <span class="calc-summary__value">{{ summary.grand_total }} kr</span>
+        </div>
+
+    </div>
+
+    <!-- DETAILED TABLE -->
+    <div class="calc-table">
+
+        <!-- HEADER -->
+        <div class="calc-table__header">
+            <div class="calc-table__col calc-table__col--wide">Task</div>
+            <div class="calc-table__col">Timmar</div>
+            <div class="calc-table__col">á-pris</div>
+            <div class="calc-table__col">Material</div>
+            <div class="calc-table__col">Totalt</div>
+        </div>
+
+        <!-- ROWS -->
+        {% for row in calc_rows %}
+        <div class="calc-row">
+
+            <div class="calc-row__name">{{ row.name }}</div>
+            <div class="calc-row__hours">{{ row.hours }}</div>
+            <div class="calc-row__rate">{{ row.rate }} kr</div>
+            <div class="calc-row__material">{{ row.material }} kr</div>
+            <div class="calc-row__total">{{ row.total }} kr</div>
+
+        </div>
+        {% endfor %}
+
+        <!-- FINAL SUM -->
+        <div class="calc-result">
+            <div class="calc-result__label">Slutsumma</div>
+            <div class="calc-result__value">{{ summary.grand_total }} kr</div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

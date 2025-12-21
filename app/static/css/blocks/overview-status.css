@@ -1,0 +1,26 @@
+/* -------------------------------------------------------------
+   OVERVIEW STATUS (badges)
+------------------------------------------------------------- */
+
+.overview-status {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: inline-block;
+    text-align: center;
+}
+
+.overview-status--ok {
+    background: var(--success);
+    color: #000;
+}
+
+.overview-status--late {
+    background: var(--danger);
+    color: #fff;
+}
+
+.overview-status--waiting {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+}

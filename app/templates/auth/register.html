@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/auth.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth">
+
+    <h2 class="auth__title">📝 Skapa konto</h2>
+
+    {% if error %}
+        <div class="auth__alert auth__alert--error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST" class="auth__form">
+
+        <label class="auth__label">Användarnamn</label>
+        <input class="auth__input" name="username" required>
+
+        <label class="auth__label">Email</label>
+        <input class="auth__input" name="email_address" required>
+
+        <label class="auth__label">Lösenord</label>
+        <input type="password" class="auth__input" name="password" required>
+
+        <button class="btn btn--primary btn--icon auth__button" title="Registrera" aria-label="Registrera">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-register"></use></svg>
+            <span class="sr-only">Registrera</span>
+        </button>
+    </form>
+
+    <a href="/auth/login" class="auth__link">Har du redan ett konto?</a>
+
+</div>
+
+{% endblock %}

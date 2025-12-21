@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Issues</p>
+            <h2 class="logbook__title">{{ project.project }}</h2>
+            <p class="logbook__subtitle">Hantera issues för projektet.</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/time" title="Tid" aria-label="Tid">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-clock"></use></svg>
+                <span class="sr-only">Tid</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project" title="Projekt" aria-label="Projekt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Projekt</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Nytt ärende</p>
+                <h3 class="logbook-card__title">Lägg till issue</h3>
+            </div>
+        </div>
+        <form id="issueForm" class="logbook-form">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Titel</span>
+                    <input name="issue_title" required>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Datum</span>
+                    <input type="date" name="issue_date">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="issue_status">
+                        <option value="">Välj</option>
+                        <option value="open">Open</option>
+                        <option value="in_progress">In progress</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Beskrivning</span>
+                <textarea name="issue_description" rows="3"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara issue" aria-label="Spara issue">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara issue</span>
+                </button>
+                <div id="issueNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Titel</span>
+                <span>Ägare</span>
+                <span>Status</span>
+                <span>Beskrivning</span>
+                <span></span>
+            </div>
+            {% for i in issues %}
+            <div class="logbook-table__row" data-issue="{{ i.issue_id }}">
+                <span>{{ i.issue_date }}</span>
+                <span>{{ i.issue_title }}</span>
+                <span>{{ i.owner_name or "Okänd" }}</span>
+                <span>{{ i.issue_status or "-" }}</span>
+                <span>{{ i.issue_description }}</span>
+                <button type="button" class="btn btn--ghost btn--danger btn--small btn--icon logbook-table__delete" data-issue-delete="{{ i.issue_id }}" title="Ta bort" aria-label="Ta bort">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                    <span class="sr-only">Ta bort</span>
+                </button>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga issues registrerade.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="project_issues">
+  {{ {"projectId": project.id} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.PROJECT_ISSUE_DATA = {
+    projectId: {{ project.id }},
+};
+</script>
+<script src="/static/js/project_issues.js"></script>
+{% endblock %}

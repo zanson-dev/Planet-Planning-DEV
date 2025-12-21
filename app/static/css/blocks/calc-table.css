@@ -1,0 +1,17 @@
+.calc-table {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.calc-table__header {
+    background: var(--bg-hover);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    font-weight: 700;
+}
+
+.calc-table__col--wide {
+    font-weight: 700;
+}

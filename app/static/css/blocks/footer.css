@@ -1,0 +1,55 @@
+/* ====================================================
+   FOOTER — BEM BLOCK
+==================================================== */
+
+.footer {
+    background: var(--bg-alt, #18202f);
+    border-top: 1px solid var(--border, #2a3549);
+    padding: 20px 0;
+    margin-top: 40px;
+    margin-bottom: 24px;
+}
+
+.footer__inner {
+    min-height: 50px;
+}
+
+.footer__text {
+    color: var(--text-muted, #b8c2d5);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer__right {
+    display: flex;
+}
+
+.footer__link {
+    color: var(--text-main, #e6ecff);
+    text-decoration: none;
+    font-size: 15px;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+}
+
+.footer__link:hover {
+    opacity: 1;
+}
+
+.footer__link--logout {
+    color: var(--danger, #d95757);
+}
+
+.footer__link--login {
+    color: var(--accent, #55aaff);
+}
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+
+    .footer__inner {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+}

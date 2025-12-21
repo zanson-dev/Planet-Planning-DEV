@@ -1,0 +1,39 @@
+/* -------------------------------------------------------------
+   PROJECT CARD BLOCK (BEM)
+------------------------------------------------------------- */
+
+.project-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 10px;
+
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+
+  
+}
+
+.project-card:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+.project-card__title {
+    margin: 0;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+
+.project-card__description {
+    color: var(--text-muted);
+    margin: 6px 0 10px 0;
+    font-size: 14px;
+}
+
+.project-card__created {
+    margin-top: auto;
+    font-size: 12px;
+    opacity: .6;
+}

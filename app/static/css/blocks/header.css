@@ -1,0 +1,114 @@
+/* ======================================
+    HEADER BEM BLOCK
+====================================== */
+
+.header {
+    background: var(--bg-header, #18202f);
+    border-bottom: 1px solid var(--border, #2a3549);
+    padding: 24px 0;
+    
+}
+
+
+
+.header__inner {
+    height: 56px;
+}
+
+/* LOGO */
+.header__brand {
+    text-decoration: none;
+    color: var(--text-main, #fff);
+}
+
+.header__logo-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.header__logo-text {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* DESKTOP NAV */
+.header__nav--desktop {
+    display: flex;
+}
+
+.header__link {
+    text-decoration: none;
+    color: var(--text-main, #e6ecff);
+    font-size: 16px;
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+}
+
+.header__link:hover {
+    opacity: 1;
+}
+
+.header__link--logout {
+    color: var(--danger, #d95757);
+}
+
+.header__link--login {
+    color: var(--accent, #55aaff);
+}
+
+/* BURGER BUTTON */
+.header__burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.header__burger-line {
+    width: 26px;
+    height: 3px;
+    background: var(--text-main, #fff);
+    border-radius: 2px;
+}
+
+/* MOBILE MENU */
+.header__nav--mobile {
+    display: none;
+    flex-direction: column;
+    background: var(--bg-alt, #18202f);
+    padding: 12px 20px;
+}
+
+.header__nav--open {
+    display: flex;
+}
+
+.header__mobile-link {
+    padding: 10px 0;
+    color: var(--text-main, #e6ecff);
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.header__mobile-link--logout {
+    color: var(--danger, #d95757);
+}
+
+.header__mobile-link--login {
+    color: var(--accent, #55aaff);
+}
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+
+    .header__nav--desktop {
+        display: none;
+    }
+
+    .header__burger {
+        display: flex;
+    }
+}

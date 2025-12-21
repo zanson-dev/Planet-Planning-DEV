@@ -1,0 +1,16 @@
+/* Sections with consistent spacing */
+
+.section {
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+.section--tight {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.section--loose {
+    padding-top: 48px;
+    padding-bottom: 48px;
+}

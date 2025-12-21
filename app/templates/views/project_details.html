@@ -1,0 +1,324 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Projekt</p>
+            <h2 class="logbook__title">{{ project.project }}</h2>
+            <p class="logbook__subtitle">Redigera projektet och se issues/avvikelser.</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/schedule" title="Tidsplan" aria-label="Tidsplan">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                <span class="sr-only">Tidsplan</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="{{ url_for('project.project_economy_overview') }}" title="Economy overview" aria-label="Economy overview">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calculator"></use></svg>
+                <span class="sr-only">Economy overview</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Issues" aria-label="Issues">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-bug"></use></svg>
+                <span class="sr-only">Issues</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/deviations" title="Avvikelser" aria-label="Avvikelser">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-alert"></use></svg>
+                <span class="sr-only">Avvikelser</span>
+            </a>
+            {% set deviation_toggle_label = "Avmarkera avvikelse" if project.raw.diviation_exist else "Markera avvikelse" %}
+            <button class="btn btn--secondary btn--icon" id="deviationToggle" data-project="{{ project.id }}" data-marked="{{ '1' if project.raw.diviation_exist else '0' }}" title="{{ deviation_toggle_label }}" aria-label="{{ deviation_toggle_label }}">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-flag"></use></svg>
+                <span class="sr-only">{{ deviation_toggle_label }}</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Information</p>
+                <h3 class="logbook-card__title">Redigera projekt</h3>
+            </div>
+        </div>
+        <form id="projectDetailForm" class="logbook-form">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Namn</span>
+                    <input name="name" value="{{ project.name }}" required>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Färg</span>
+                    <input name="color" type="color" value="{{ project.color or '#4880ff' }}">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Kund</span>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap: wrap;">
+                        <select name="client_id" id="projectClientSelect" style="flex: 1; min-width: 220px;">
+                            <option value="">Laddar kunder...</option>
+                        </select>
+                        <button type="button" class="btn btn--secondary btn--small btn--icon" id="clientCreateBtn" title="Ny kund" aria-label="Ny kund">
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-user-add"></use></svg>
+                            <span class="sr-only">Ny kund</span>
+                        </button>
+                    </div>
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Beskrivning</span>
+                <textarea name="description" rows="3">{{ project.description }}</textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara ändringar" aria-label="Spara ändringar">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara ändringar</span>
+                </button>
+                <div id="projectNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+    </section>
+
+    {% if can_edit_invoice_approvers %}
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Invoices</p>
+                <h3 class="logbook-card__title">Approvers</h3>
+                <p class="muted" style="margin-top:6px;">Used for the 3-step incoming invoice verification flow.</p>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="{{ url_for('project.set_invoice_approvers', pid=project.id) }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Team leader</span>
+                    <select name="team_leader_user_id">
+                        <option value="">(not set)</option>
+                        {% for u in users or [] %}
+                          <option value="{{ u.user_id }}" {% if invoice_approvers and invoice_approvers.team_leader_user_id and invoice_approvers.team_leader_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Project manager</span>
+                    <select name="project_manager_user_id">
+                        <option value="">(not set)</option>
+                        {% for u in users or [] %}
+                          <option value="{{ u.user_id }}" {% if invoice_approvers and invoice_approvers.project_manager_user_id and invoice_approvers.project_manager_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Save" aria-label="Save">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Save</span>
+                </button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+
+    <div id="clientCreateModal" class="modal modal--hidden">
+        <div class="modal-dialog">
+            <button class="modal-close" type="button" id="clientCreateCloseBtn" title="Stäng" aria-label="Stäng">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                <span class="sr-only">Stäng</span>
+            </button>
+            <div>
+                <p class="logbook-card__eyebrow">Kund</p>
+                <h3 class="logbook-card__title">Skapa kund</h3>
+            </div>
+            <form id="clientCreateForm" class="logbook-form">
+                <div class="logbook-form__grid">
+                    <label class="logbook-form__field">
+                        <span>Namn</span>
+                        <input name="fullname" autocomplete="name" required>
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>E-post</span>
+                        <input name="email_address" type="email" autocomplete="email" required>
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Telefon</span>
+                        <input name="phone_number" autocomplete="tel">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Status</span>
+                        <select name="status">
+                            <option value="active" selected>Aktiv</option>
+                            <option value="inactive">Inaktiv</option>
+                        </select>
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Kundtyp</span>
+                        <input name="client_type" placeholder="t.ex. Privat / Företag">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Företag</span>
+                        <input name="company_name" placeholder="Företagsnamn">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Företagsstatus</span>
+                        <select name="company_status">
+                            <option value="" selected>-</option>
+                            <option value="active">Aktiv</option>
+                            <option value="inactive">Inaktiv</option>
+                        </select>
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Område</span>
+                        <select name="area_id" id="clientAreaSelect">
+                            <option value="" selected>-</option>
+                        </select>
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Kontaktperson namn</span>
+                        <input name="contact_name" autocomplete="name">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Kontaktperson e-post</span>
+                        <input name="contact_email" type="email" autocomplete="email">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Kontaktperson telefon</span>
+                        <input name="contact_phone" autocomplete="tel">
+                    </label>
+                </div>
+                <label class="logbook-form__field logbook-form__field--wide">
+                    <span>Noteringar</span>
+                    <textarea name="notes" rows="3"></textarea>
+                </label>
+                <div id="clientCreateNotice" class="logbook__notice" hidden></div>
+                <div class="logbook-form__actions">
+                    <button class="btn btn--secondary btn--icon" type="button" id="clientCreateCancelBtn" title="Avbryt" aria-label="Avbryt">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                        <span class="sr-only">Avbryt</span>
+                    </button>
+                    <button class="btn btn--primary btn--icon" type="submit" title="Skapa" aria-label="Skapa">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                        <span class="sr-only">Skapa</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Issues</p>
+                <h3 class="logbook-card__title">Senaste issues</h3>
+            </div>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Hantera issues" aria-label="Hantera issues">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-bug"></use></svg>
+                <span class="sr-only">Hantera issues</span>
+            </a>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Titel</span>
+                <span>Status</span>
+                <span>Ägare</span>
+            </div>
+            {% for i in issues[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ i.issue_date }}</span>
+                <span>{{ i.issue_title }}</span>
+                <span>{{ i.issue_status or "-" }}</span>
+                <span>{{ i.owner_name or "Okänd" }}</span>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga issues registrerade.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Dagbok</p>
+                <h3 class="logbook-card__title">Anteckningar</h3>
+            </div>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/diary" title="Öppna dagbok" aria-label="Öppna dagbok">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-book"></use></svg>
+                <span class="sr-only">Öppna dagbok</span>
+            </a>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Rubrik</span>
+                <span>Team</span>
+                <span>Detaljer</span>
+            </div>
+            {% for d in diary_entries[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ d.entry_date }}</span>
+                <span>{{ d.headline or "Anteckning" }}</span>
+                <span>{{ d.user_name or "Okänd" }}{% if d.crew_count %} - {{ d.crew_count }} pers{% endif %}</span>
+                <span>
+                    {% if d.progress_notes %}<strong>Progress:</strong> {{ d.progress_notes }}<br>{% endif %}
+                    {% if d.safety_notes %}<strong>Risk:</strong> {{ d.safety_notes }}<br>{% endif %}
+                    {% if d.blockers %}<strong>Hinder:</strong> {{ d.blockers }}{% endif %}
+                    {% if not d.progress_notes and not d.safety_notes and not d.blockers %}Ingen notering{% endif %}
+                </span>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga dagboksnoteringar.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Avvikelser</p>
+                <h3 class="logbook-card__title">Senaste avvikelser</h3>
+            </div>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/deviations" title="Hantera avvikelser" aria-label="Hantera avvikelser">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-alert"></use></svg>
+                <span class="sr-only">Hantera avvikelser</span>
+            </a>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Titel</span>
+                <span>Påverkan</span>
+            </div>
+            {% for d in deviations[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ d.created_at.split(" ")[0] if d.created_at else "" }}</span>
+                <span>{{ d.title }}</span>
+                <span>{{ d.impact or "-" }}</span>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga avvikelser registrerade.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="project_details">
+  {{ {"projectId": project.id, "clientId": project.client_id} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.PROJECT_DETAIL_DATA = {
+    projectId: {{ project.id }},
+    clientId: {{ project.client_id | tojson }}
+};
+</script>
+<script src="/static/js/project_details.js"></script>
+{% endblock %}

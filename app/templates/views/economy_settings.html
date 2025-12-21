@@ -1,0 +1,226 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/css/blocks/button.css">
+  <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+  <link rel="stylesheet" href="/static/css/blocks/section.css">
+  <link rel="stylesheet" href="/static/css/blocks/forms.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <section class="layout-page">
+    <div class="wrapper wrapper--full">
+      <header class="layout-section">
+        <h2>Economic settings</h2>
+        <p class="muted" style="margin-top:6px;">Configure accounts, defaults, and project-to-account mappings used when approving incoming invoices.</p>
+      </header>
+
+      <div class="inv-split">
+        <div class="inv-form">
+          <h3 class="inv-subtitle">Defaults</h3>
+          <form method="post" action="{{ url_for('economy.economy_defaults') }}">
+            <label class="inv-label">Default main account</label>
+            <select class="inv-input" name="default_main_account">
+              <option value="">None</option>
+              {% for a in accounts_active %}
+                <option value="{{ a.account_number }}" {% if acct_settings.default_main_account == a.account_number %}selected{% endif %}>
+                  {{ a.account_number }} — {{ a.name }}
+                </option>
+              {% endfor %}
+            </select>
+
+            <label class="inv-label">Default misc account</label>
+            <select class="inv-input" name="default_misc_account">
+              <option value="">None</option>
+              {% for a in accounts_active %}
+                <option value="{{ a.account_number }}" {% if acct_settings.default_misc_account == a.account_number %}selected{% endif %}>
+                  {{ a.account_number }} — {{ a.name }}
+                </option>
+              {% endfor %}
+            </select>
+
+            <div class="inv-actions" style="margin-top:10px;">
+              <button class="btn btn--primary btn--small" type="submit">Save defaults</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="inv-form">
+          <h3 class="inv-subtitle">Add / update account</h3>
+          <form method="post" action="{{ url_for('economy.economy_accounts_upsert') }}">
+            <div class="inv-grid">
+              <div>
+                <label class="inv-label">Account number</label>
+                <input class="inv-input" name="account_number" placeholder="1930" required>
+              </div>
+              <div>
+                <label class="inv-label">Kind</label>
+                <select class="inv-input" name="kind">
+                  <option value="main">main</option>
+                  <option value="misc">misc</option>
+                  <option value="project">project</option>
+                  <option value="other" selected>other</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="inv-label">Name</label>
+            <input class="inv-input" name="name" placeholder="Bank account" required>
+
+            <div class="inv-actions" style="margin-top:10px;">
+              <button class="btn btn--primary btn--small" type="submit">Save account</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="inv-form" style="margin-top:14px;">
+        <h3 class="inv-subtitle">Accounts</h3>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Active</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in accounts %}
+                <tr>
+                  <td>{{ a.account_number }}</td>
+                  <td>{{ a.name }}</td>
+                  <td>{{ a.kind }}</td>
+                  <td>{{ 'yes' if a.is_active else 'no' }}</td>
+                  <td>
+                    {% if a.is_active %}
+                      <form method="post" action="{{ url_for('economy.economy_account_archive', account_number=a.account_number) }}">
+                        <button class="btn btn--secondary btn--small" type="submit">Archive</button>
+                      </form>
+                    {% else %}
+                      <span class="muted">archived</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="inv-empty">No accounts configured.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inv-form" style="margin-top:14px;">
+        <h3 class="inv-subtitle">Project account mapping</h3>
+        <p class="inv-hint">New projects auto-create the next sequential project account number by default; override mappings here if needed.</p>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Mapped account</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in mappings %}
+                <tr>
+                  <td>#{{ m.project_id }} — {{ m.project_name }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('economy.economy_project_map', project_id=m.project_id) }}" style="display:flex; gap:8px; align-items:center;">
+                      <select class="inv-input" name="account_number" style="max-width: 420px;">
+                        <option value="">(no mapping)</option>
+                        {% for a in accounts_active %}
+                          <option value="{{ a.account_number }}" {% if m.account_number == a.account_number %}selected{% endif %}>
+                            {{ a.account_number }} — {{ a.name }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                      <button class="btn btn--primary btn--small" type="submit">Save</button>
+                    </form>
+                  </td>
+                  <td class="muted">{{ m.updated_at or '' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="inv-empty">No projects found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inv-form" style="margin-top:14px;">
+        <h3 class="inv-subtitle">Cost category account mapping</h3>
+        <p class="inv-hint">Used when splitting incoming invoices into subaccounts (cost categories).</p>
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Cost category</th>
+                <th>Budget category key</th>
+                <th>Mapped account</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in cost_category_mappings or [] %}
+                <tr>
+                  <td>{{ m.cost_category_name }}</td>
+                  <td class="muted">{{ m.budget_category_key or '' }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('economy.economy_cost_category_map', cost_category_id=m.cost_category_id) }}" style="display:flex; gap:8px; align-items:center;">
+                      <select class="inv-input" name="account_number" style="max-width: 420px;">
+                        <option value="">(no mapping)</option>
+                        {% for a in accounts_active %}
+                          <option value="{{ a.account_number }}" {% if m.account_number == a.account_number %}selected{% endif %}>
+                            {{ a.account_number }} — {{ a.name }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                      <button class="btn btn--primary btn--small" type="submit">Save</button>
+                    </form>
+                  </td>
+                  <td class="muted">{{ m.updated_at or '' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="inv-empty">No cost categories found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inv-form" style="margin-top:14px;">
+        <h3 class="inv-subtitle">Incoming invoice workflow</h3>
+        <p class="inv-hint">Incoming invoices are reviewed in 3 steps: Team leader → Project manager → CEO.</p>
+        <form method="post" action="{{ url_for('economy.economy_incoming_workflow_settings') }}">
+          <label class="inv-label">Project ID extraction regex</label>
+          <input class="inv-input" name="incoming_project_id_regex" value="{{ workflow_settings.incoming_project_id_regex or '' }}">
+          <div class="inv-hint">The first capture group must contain the numeric project id.</div>
+
+          <label class="inv-label" style="margin-top:10px;">CEO approver</label>
+          <select class="inv-input" name="incoming_ceo_user_id">
+            <option value="">(not set)</option>
+            {% for u in users or [] %}
+              <option value="{{ u.user_id }}" {% if workflow_settings.incoming_ceo_user_id and workflow_settings.incoming_ceo_user_id|string == u.user_id|string %}selected{% endif %}>
+                {{ u.username }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <div class="inv-actions" style="margin-top:10px;">
+            <button class="btn btn--primary btn--small" type="submit">Save workflow</button>
+          </div>
+        </form>
+        <div class="inv-hint" style="margin-top:10px;">
+          Project approvers (team leader / project manager) are configured per project in the Project details view.
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

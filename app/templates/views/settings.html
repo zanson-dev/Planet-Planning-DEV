@@ -1,0 +1,187 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/section.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/settings.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="layout-page settings" data-settings-page>
+  <div class="wrapper wrapper--full">
+    <header class="layout-section settings__header">
+      <div>
+        <h2>Settings</h2>
+        <p class="muted" style="margin-top: 6px;">Anpassa utseende, workspace och tillgänglighet.</p>
+      </div>
+      <div class="settings__header-actions">
+        <button type="button" class="btn btn--primary btn--small" data-action="save-now" disabled>Save</button>
+        <div class="settings__status" data-settings-status aria-live="polite"></div>
+      </div>
+    </header>
+
+    <div class="settings__grid">
+      <section class="settings__card">
+        <div class="settings__card-head">
+          <h3>Appearance</h3>
+          <p>Theme, accent color, and typography.</p>
+        </div>
+        <div class="forms">
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_theme">Theme preset</label>
+              <div class="settings__current" data-current="theme"></div>
+            </div>
+            <select id="st_theme" class="forms__input" data-setting="theme_preset">
+              <option value="">Default</option>
+              <option value="dark">Dark</option>
+              <option value="darker">Darker</option>
+            </select>
+          </div>
+
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_accent_text">Accent color</label>
+              <div class="settings__current" data-current="accent"></div>
+              <button type="button" class="btn btn--secondary btn--small" data-action="accent-reset">Default</button>
+            </div>
+            <div class="settings__color-row">
+              <input type="color" class="settings__color" data-setting-color="accent" aria-label="Accent color picker" />
+              <input id="st_accent_text" class="forms__input settings__color-text" data-setting="accent" placeholder="#3a6fda" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="forms__hint">Used for links, buttons, and focus rings.</div>
+          </div>
+
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_font_family">Font family</label>
+              <div class="settings__current" data-current="font_family"></div>
+            </div>
+            <select id="st_font_family" class="forms__input" data-setting="font_family">
+              <option value="">Default (Inter)</option>
+              <option value="system-ui">System UI</option>
+              <option value="Segoe UI">Segoe UI</option>
+              <option value="Inter">Inter</option>
+              <option value="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace">Monospace</option>
+            </select>
+          </div>
+
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_font_size">Base font size</label>
+              <div class="settings__current" data-current="font_size"></div>
+            </div>
+            <input id="st_font_size" class="forms__input" type="number" min="12" max="20" step="1" inputmode="numeric" data-setting="font_size_px" />
+            <div class="forms__hint">12–20px</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings__card">
+        <div class="settings__card-head">
+          <h3>Workspace</h3>
+          <p>Startup view and panel behavior.</p>
+        </div>
+        <div class="forms">
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_startup_route">Startup page</label>
+              <div class="settings__current" data-current="startup_route"></div>
+            </div>
+            <select id="st_startup_route" class="forms__input" data-setting="workspace_default_route">
+              <option value="">Default</option>
+            </select>
+            <div class="forms__hint">Applied on refresh.</div>
+          </div>
+
+          <div class="forms__row">
+            <div class="settings__row-head">
+              <label class="forms__label" for="st_max_panels">Max panels</label>
+              <div class="settings__current" data-current="max_panels"></div>
+            </div>
+            <input id="st_max_panels" class="forms__input" type="number" min="1" max="8" step="1" inputmode="numeric" data-setting="workspace_max_panels" />
+            <div class="forms__hint">1–8 panels. Applied on refresh.</div>
+          </div>
+
+          <div class="forms__row settings__actions">
+            <button type="button" class="btn btn--secondary btn--small" data-action="reset-workspace">Reset workspace layout</button>
+            <button type="button" class="btn btn--secondary btn--small" data-action="reset-sidebar">Reset sidebar state</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings__card">
+        <div class="settings__card-head">
+          <h3>Accessibility</h3>
+          <p>Motion and contrast preferences.</p>
+        </div>
+        <div class="forms">
+          <div class="settings__toggle">
+            <div>
+              <div class="settings__toggle-title">Reduce motion</div>
+              <div class="settings__toggle-hint">Minimize animations and transitions.</div>
+            </div>
+            <input type="checkbox" class="settings__checkbox" data-setting="reduce_motion" />
+          </div>
+
+          <div class="settings__toggle">
+            <div>
+              <div class="settings__toggle-title">High contrast</div>
+              <div class="settings__toggle-hint">Sharper borders and higher text contrast.</div>
+            </div>
+            <input type="checkbox" class="settings__checkbox" data-setting="high_contrast" />
+          </div>
+        </div>
+      </section>
+
+      <section class="settings__card">
+        <div class="settings__card-head">
+          <h3>Import / Export</h3>
+          <p>Move settings between devices.</p>
+        </div>
+        <div class="forms">
+          <div class="forms__row">
+            <label class="forms__label" for="st_json">Settings JSON</label>
+            <textarea id="st_json" class="forms__input settings__textarea" rows="7" placeholder="{...}" data-settings-json></textarea>
+            <div class="forms__hint">Only supported keys are applied.</div>
+          </div>
+
+          <div class="forms__row settings__actions">
+            <button type="button" class="btn btn--secondary btn--small" data-action="export-json">Export</button>
+            <button type="button" class="btn btn--primary btn--small" data-action="import-json">Import</button>
+            <button type="button" class="btn btn--secondary btn--small" data-action="reset-settings">Reset all settings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings__card">
+        <div class="settings__card-head">
+          <h3>Account</h3>
+          <p>Profile and session controls.</p>
+        </div>
+        <div class="forms">
+          {% if session.user %}
+          <div class="settings__account">
+            <div>
+              <div class="settings__account-name">{{ session.user.username or session.user.get("username") }}</div>
+              <div class="settings__account-meta">
+                ID: {{ session.user.user_id or session.user.get("user_id") or session.user.get("id") }}
+              </div>
+            </div>
+            <a class="btn btn--secondary btn--small" href="/auth/logout">Log out</a>
+          </div>
+          {% else %}
+          <a class="btn btn--primary btn--small" href="/auth/login">Log in</a>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

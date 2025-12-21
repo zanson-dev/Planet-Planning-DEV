@@ -1,0 +1,104 @@
+<div id="projectEditModal" class="modal modal--hidden">
+
+    <div class="modal__dialog project-edit project-edit--wide">
+
+        <!-- close -->
+        <button class="editProject" type="button" title="Stäng" aria-label="Stäng" onclick="closeProjectEditModal()">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+            <span class="sr-only">Stäng</span>
+        </button>
+
+        <h2 class="project-edit__title">Redigera projekt</h2>
+        <p class="project-edit__subtitle">
+            Ändrar: <strong id="modal-project-name">{{ project.project }}</strong>
+        </p>
+
+        <div class="project-tabs">
+            <button type="button" class="project-tab active" data-tab="info" title="Info" aria-label="Info" onclick="switchProjectTab('info')">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-info"></use></svg>
+                <span class="sr-only">Info</span>
+            </button>
+            <button type="button" class="project-tab" data-tab="edit" title="Redigera" aria-label="Redigera" onclick="switchProjectTab('edit')">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-edit"></use></svg>
+                <span class="sr-only">Redigera</span>
+            </button>
+            <button type="button" class="project-tab" data-tab="raw" title="Alla fält" aria-label="Alla fält" onclick="switchProjectTab('raw')">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-code"></use></svg>
+                <span class="sr-only">Alla fält</span>
+            </button>
+        </div>
+
+        {% if message %}
+        <div class="project-edit__message">
+            {{ message }}
+        </div>
+        {% endif %}
+
+        <!-- INFO TAB -->
+        <div class="project-tabpanel" data-tabpanel="info">
+            <div id="project-info-summary" class="project-edit__textarea project-edit__textarea--muted" style="white-space: pre-wrap; min-height: 180px;"></div>
+        </div>
+
+        <!-- EDIT TAB -->
+        <div class="project-tabpanel" data-tabpanel="edit" hidden>
+            <form id="projectEditForm" class="project-edit__form">
+                
+                <input type="hidden" id="edit_id" name="id" value="{{ project.id }}"/>
+
+                <!-- NAME -->
+                <div class="project-edit__field">
+                    <label class="project-edit__label">Projektnamn</label>
+                    <input id="edit_name" name="name" value="{{ project.name }}" class="project-edit__input" required />
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="project-edit__field">
+                    <label class="project-edit__label">Beskrivning</label>
+                    <textarea id="edit_description" name="description" class="project-edit__textarea">{{ project.description }}</textarea>
+                </div>
+
+                <!-- DATES -->
+                <div class="project-edit__row">
+                    <div class="project-edit__column">
+                        <label class="project-edit__label">Startdatum</label>
+                        <input id="edit_start" type="date" name="start" value="{{ project.start }}" class="project-edit__input"/>
+                    </div>
+
+                    <div class="project-edit__column">
+                        <label class="project-edit__label">Slutdatum</label>
+                        <input id="edit_end" type="date" name="end" value="{{ project.end }}" class="project-edit__input"/>
+                    </div>
+                </div>
+
+                <!-- COLOR -->
+                <div class="project-edit__field">
+                    <label class="project-edit__label">Farg</label>
+                    <input id="edit_color" type="color" name="color" value="{{ project.color or '#4880ff' }}" class="project-edit__color"/>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="project-edit__actions">
+                    <button type="button" class="btn btn--primary btn--icon" title="Spara" aria-label="Spara" onclick="submitEditProject()">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                        <span class="sr-only">Spara</span>
+                    </button>
+
+                    <button type="button" onclick="deleteProject(document.getElementById('edit_id').value)"
+                            class="btn btn--danger btn--icon" title="Ta bort" aria-label="Ta bort">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                        <span class="sr-only">Ta bort</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RAW TAB -->
+        <div class="project-tabpanel" data-tabpanel="raw" hidden>
+            <div class="project-edit__field">
+                <label class="project-edit__label">Alla fält (read-only)</label>
+                <div id="project-details-list" class="project-details-list"></div>
+            </div>
+        </div>
+    </div>
+
+</div>

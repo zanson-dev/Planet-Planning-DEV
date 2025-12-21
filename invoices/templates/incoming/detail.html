@@ -1,0 +1,406 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <div>
+        <h2>Incoming #{{ invoice.incoming_id }}</h2>
+        <div class="inv-meta">
+          <span class="inv-badge inv-badge--{{ invoice.status }}">{{ invoice.status }}</span>
+          {% if invoice.received_at %}<span>Received: {{ invoice.received_at }}</span>{% endif %}
+          {% if invoice.workflow %}
+            <span>Workflow: <strong>{{ invoice.workflow.state }}</strong> (step {{ invoice.workflow.current_step }}/3)</span>
+            <span>Assigned: {{ invoice.workflow.assigned_username or 'unassigned' }}</span>
+            {% if invoice.workflow.project_id %}
+              <span>Project: #{{ invoice.workflow.project_id }}</span>
+            {% elif invoice.workflow.detected_project_id %}
+              <span>Detected project: #{{ invoice.workflow.detected_project_id }}</span>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="inv-split">
+      <div>
+        {% set _locked = invoice.status in ['approved','rejected','archived'] %}
+        <div class="inv-actionbar" role="toolbar" aria-label="Incoming invoice actions">
+          <div class="inv-actionbar__group" aria-label="Actions">
+            <button class="btn btn--primary btn--icon btn--small" type="submit" form="incomingEditForm" title="Save" aria-label="Save">
+              <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+              <span class="sr-only">Save</span>
+            </button>
+
+            <form id="incomingApproveForm" method="post" action="{{ url_for('incoming_invoices.approve_incoming', incoming_id=invoice.incoming_id) }}">
+              <button class="btn btn--secondary btn--icon btn--small" type="submit" title="Approve step" aria-label="Approve step"
+                      {% if (not can_act) or _locked %}disabled{% endif %}>
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-check"></use></svg>
+                <span class="sr-only">Approve step</span>
+              </button>
+            </form>
+
+            <form method="post" action="{{ url_for('incoming_invoices.reject_incoming', incoming_id=invoice.incoming_id) }}">
+              <button class="btn btn--danger btn--icon btn--small" type="submit" title="Reject" aria-label="Reject"
+                      {% if (not can_act) or _locked %}disabled{% endif %}>
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                <span class="sr-only">Reject</span>
+              </button>
+            </form>
+
+            {% if is_admin %}
+              <form method="post" action="{{ url_for('incoming_invoices.archive_incoming', incoming_id=invoice.incoming_id) }}">
+                <button class="btn btn--secondary btn--icon btn--small" type="submit" title="Archive" aria-label="Archive">
+                  <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                  <span class="sr-only">Archive</span>
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <form id="incomingEditForm" method="post" action="{{ url_for('incoming_invoices.update_incoming', incoming_id=invoice.incoming_id) }}">
+          <div class="inv-grid">
+            <div>
+              <label class="inv-label">Supplier name</label>
+              <input class="inv-input" name="supplier_name" value="{{ invoice.supplier_name or '' }}">
+            </div>
+            <div>
+              <label class="inv-label">Supplier email</label>
+              <input class="inv-input" name="supplier_email" value="{{ invoice.supplier_email or '' }}">
+            </div>
+            <div>
+              <label class="inv-label">Amount</label>
+              <input class="inv-input" name="amount" value="{{ invoice.amount if invoice.amount is not none else '' }}">
+            </div>
+            <div>
+              <label class="inv-label">Currency</label>
+              <input class="inv-input" name="currency" value="{{ invoice.currency }}">
+            </div>
+            <div>
+              <label class="inv-label">Due date</label>
+              <input class="inv-input" name="due_date" value="{{ invoice.due_date or '' }}" placeholder="YYYY-MM-DD">
+            </div>
+          </div>
+        </form>
+
+        <div class="inv-form" style="margin-top: 12px;">
+          <h3 class="inv-subtitle">Accounting allocation</h3>
+          <div class="inv-grid">
+            <div>
+              <label class="inv-label">Project (optional)</label>
+              <select class="inv-input" name="project_id" form="incomingApproveForm">
+                <option value="">None / misc</option>
+                {% for p in projects or [] %}
+                  <option value="{{ p.project_id }}"
+                          {% if invoice.approved_project_id == p.project_id
+                                or ((invoice.approved_project_id is none or invoice.approved_project_id == '') and invoice.workflow and invoice.workflow.project_id == p.project_id) %}
+                            selected
+                          {% endif %}>
+                    #{{ p.project_id }} — {{ p.project }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end; justify-content:flex-end;">
+              <button class="btn btn--secondary btn--small btn--icon" type="button" data-inv-add-split title="Add split" aria-label="Add split">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                <span class="sr-only">Add split</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="inv-hint">
+            Split total must equal invoice amount{% if invoice.amount is not none %} ({{ "%.2f"|format(invoice.amount) }} {{ invoice.currency }}){% endif %}.
+            Defaults: main={{ acct_settings.default_main_account or 'none' }}, misc={{ acct_settings.default_misc_account or 'none' }}.
+          </div>
+
+          <div class="inv-table-wrap" data-inv-split-wrap data-inv-split-expected="{{ invoice.amount if invoice.amount is not none else '' }}">
+            <table class="inv-table inv-table--lines" id="incomingSplitTable">
+              <thead>
+                <tr>
+                  <th style="min-width:220px;">Category</th>
+                  <th style="min-width:220px;">Account</th>
+                  <th style="min-width:140px;">Amount</th>
+                  <th style="min-width:220px;">Note</th>
+                  <th style="width:60px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% set _rows = invoice.allocations if (invoice.allocations and invoice.allocations|length) else [None] %}
+                {% for al in _rows %}
+                  <tr>
+                    <td>
+                      <select class="inv-input" name="alloc_cost_category_id" form="incomingApproveForm" data-inv-split-category>
+                        <option value="">(none)</option>
+                        {% for cc in cost_categories or [] %}
+                          <option value="{{ cc.category_id }}" {% if al and al.cost_category_id and al.cost_category_id|string == cc.category_id|string %}selected{% endif %}>{{ cc.name }}</option>
+                        {% endfor %}
+                      </select>
+                    </td>
+                    <td>
+                      <select class="inv-input" name="alloc_account_number" form="incomingApproveForm" data-inv-split-account>
+                        <option value="">Auto (category / project / defaults)</option>
+                        {% for kind in ['main','misc','project','other'] %}
+                          {% set _items = (accounts or []) | selectattr('kind', 'equalto', kind) | list %}
+                          {% if _items and _items|length %}
+                            <optgroup label="{{ kind }}">
+                              {% for a in _items %}
+                                <option value="{{ a.account_number }}"
+                                        {% if (al and al.account_number == a.account_number)
+                                              or ((not al) and project_default_account and project_default_account == a.account_number) %}
+                                          selected
+                                        {% endif %}>
+                                  {{ a.account_number }} — {{ a.name }}
+                                </option>
+                              {% endfor %}
+                            </optgroup>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    </td>
+                    <td>
+                      <input class="inv-input" name="alloc_amount" form="incomingApproveForm"
+                             value="{% if al and al.amount is not none %}{{ al.amount }}{% elif (not al) and invoice.amount is not none %}{{ invoice.amount }}{% endif %}"
+                             data-inv-split-amount>
+                    </td>
+                    <td>
+                      <input class="inv-input" name="alloc_note" form="incomingApproveForm" value="{{ al.note if al and al.note else '' }}">
+                    </td>
+                    <td style="text-align:right;">
+                      <button class="btn btn--secondary btn--small btn--icon" type="button" data-inv-remove-split title="Remove" aria-label="Remove">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                        <span class="sr-only">Remove</span>
+                      </button>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="inv-hint" style="margin-top:8px;">
+              Total: <strong data-inv-split-total>0.00</strong> {{ invoice.currency }} |
+              Diff: <strong data-inv-split-diff>0.00</strong>
+            </div>
+          </div>
+
+          <label class="inv-label" style="margin-top:10px;">Approval note (optional)</label>
+          <input class="inv-input" name="approved_note" form="incomingApproveForm" value="{{ invoice.approved_note or '' }}" placeholder="e.g. office supplies">
+
+          {% if invoice.allocations and invoice.allocations|length %}
+            <h3 class="inv-subtitle">Active allocation</h3>
+            <div class="inv-table-wrap">
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th>Project</th>
+                    <th>Amount</th>
+                    <th>Note</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for al in invoice.allocations %}
+                    <tr>
+                      <td>{{ al.cost_category_name or '-' }}</td>
+                      <td>{{ al.account_number }}</td>
+                      <td>{{ al.project_name or '-' }}</td>
+                      <td>{% if al.amount is not none %}{{ "%.2f"|format(al.amount) }}{% endif %} {{ al.currency or invoice.currency }}</td>
+                      <td>{{ al.note or '' }}</td>
+                      <td>{{ al.created_at }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+
+        <script type="application/json" data-inv-cost-cat-map>{{ cost_cat_account_map | tojson }}</script>
+        <script type="application/json" data-inv-project-default-account>{{ {"account_number": project_default_account} | tojson }}</script>
+
+        <div class="inv-form" style="margin-top: 12px;">
+          <h3 class="inv-subtitle">Verification workflow</h3>
+          {% if invoice.workflow %}
+            <div class="inv-grid">
+              <div>
+                <label class="inv-label">Project</label>
+                <div class="inv-hint">
+                  {% if invoice.workflow.project_id %}
+                    #{{ invoice.workflow.project_id }} {{ invoice.workflow.project_name or '' }}
+                  {% elif invoice.workflow.detected_project_id %}
+                    #{{ invoice.workflow.detected_project_id }} <span class="muted">(detected, not assigned)</span>
+                  {% else %}
+                    <span class="muted">not detected</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div>
+                <label class="inv-label">Current</label>
+                <div class="inv-hint">
+                  {{ invoice.workflow.state }} • step {{ invoice.workflow.current_step }}/3 • {{ invoice.workflow.assigned_username or 'unassigned' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-hint">
+              Step 1: {{ invoice.workflow.team_leader_username or 'not set' }} •
+              Step 2: {{ invoice.workflow.project_manager_username or 'not set' }} •
+              Step 3: {{ invoice.workflow.ceo_username or 'not set' }}
+            </div>
+
+            {% if is_admin %}
+              <div class="inv-actions" style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+                <form method="post" action="{{ url_for('incoming_invoices.refresh_workflow', incoming_id=invoice.incoming_id) }}">
+                  <button class="btn btn--secondary btn--small" type="submit">Refresh (re-detect)</button>
+                </form>
+              </div>
+
+              <form class="inv-form" method="post" action="{{ url_for('incoming_invoices.override_workflow', incoming_id=invoice.incoming_id) }}" style="margin-top:10px;">
+                <h4 class="inv-subtitle" style="margin:0 0 8px 0;">Admin override</h4>
+                <div class="inv-grid">
+                  <div>
+                    <label class="inv-label">Project</label>
+                    <select class="inv-input" name="wf_project_id">
+                      <option value="">(none)</option>
+                      {% for p in projects or [] %}
+                        <option value="{{ p.project_id }}" {% if invoice.workflow.project_id == p.project_id %}selected{% endif %}>#{{ p.project_id }} — {{ p.project }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="inv-label">Current step</label>
+                    <select class="inv-input" name="wf_current_step">
+                      {% for s in [1,2,3] %}
+                        <option value="{{ s }}" {% if invoice.workflow.current_step == s %}selected{% endif %}>{{ s }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="inv-grid">
+                  <div>
+                    <label class="inv-label">Team leader</label>
+                    <select class="inv-input" name="wf_team_leader_user_id">
+                      <option value="">(not set)</option>
+                      {% for u in users or [] %}
+                        <option value="{{ u.user_id }}" {% if invoice.workflow.team_leader_user_id and invoice.workflow.team_leader_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="inv-label">Project manager</label>
+                    <select class="inv-input" name="wf_project_manager_user_id">
+                      <option value="">(not set)</option>
+                      {% for u in users or [] %}
+                        <option value="{{ u.user_id }}" {% if invoice.workflow.project_manager_user_id and invoice.workflow.project_manager_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="inv-label">CEO</label>
+                    <select class="inv-input" name="wf_ceo_user_id">
+                      <option value="">(not set)</option>
+                      {% for u in users or [] %}
+                        <option value="{{ u.user_id }}" {% if invoice.workflow.ceo_user_id and invoice.workflow.ceo_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="inv-grid">
+                  <div>
+                    <label class="inv-label">Assigned to</label>
+                    <select class="inv-input" name="wf_assigned_to_user_id">
+                      <option value="">(unassigned)</option>
+                      {% for u in users or [] %}
+                        <option value="{{ u.user_id }}" {% if invoice.workflow.assigned_to_user_id and invoice.workflow.assigned_to_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div style="display:flex; align-items:flex-end;">
+                    <button class="btn btn--primary btn--small" type="submit">Save override</button>
+                  </div>
+                </div>
+              </form>
+            {% endif %}
+
+            {% if invoice.review_events and invoice.review_events|length %}
+              <h3 class="inv-subtitle">Workflow history</h3>
+              <div class="inv-table-wrap">
+                <table class="inv-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Action</th>
+                      <th>Step</th>
+                      <th>Actor</th>
+                      <th>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for e in invoice.review_events %}
+                      <tr>
+                        <td>{{ e.created_at }}</td>
+                        <td>{{ e.action }}</td>
+                        <td>{{ e.step or '' }}</td>
+                        <td>{{ e.actor_username or '' }}</td>
+                        <td>{{ e.note or '' }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="inv-empty">No workflow configured for this invoice yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="inv-pdfbar" role="toolbar" aria-label="PDF actions">
+          <a class="btn btn--secondary btn--icon btn--small" href="{{ url_for('incoming_invoices.list_incoming') }}" title="Back" aria-label="Back">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+            <span class="sr-only">Back</span>
+          </a>
+          <a class="btn btn--secondary btn--icon btn--small" href="{{ url_for('invoice_files.incoming_current', incoming_id=invoice.incoming_id) }}" target="_blank" title="Open PDF" aria-label="Open PDF">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+            <span class="sr-only">Open PDF</span>
+          </a>
+          <a class="btn btn--secondary btn--icon btn--small" href="{{ url_for('invoice_files.incoming_download', incoming_id=invoice.incoming_id) }}" title="Download PDF" aria-label="Download PDF">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-down"></use></svg>
+            <span class="sr-only">Download PDF</span>
+          </a>
+        </div>
+        <h3 class="inv-subtitle">PDF preview</h3>
+        <iframe class="inv-pdf" src="{{ url_for('invoice_files.incoming_current', incoming_id=invoice.incoming_id) }}"></iframe>
+
+        <h3 class="inv-subtitle">Versions</h3>
+        {% if invoice.versions and invoice.versions|length %}
+          <div class="inv-version-picker" data-inv-version-picker data-invoice-id="{{ invoice.incoming_id }}">
+            <select class="inv-input" aria-label="Incoming invoice versions"
+                    onchange="this.nextElementSibling.href=this.value">
+              {% for v in invoice.versions %}
+                <option value="{{ url_for('invoice_files.incoming_version', incoming_id=invoice.incoming_id, version=v.version) }}">
+                  v{{ v.version }} — {{ v.created_at }}
+                </option>
+              {% endfor %}
+            </select>
+            <a class="btn btn--secondary btn--icon btn--small" target="_blank" title="Open version" aria-label="Open version"
+               href="{{ url_for('invoice_files.incoming_version', incoming_id=invoice.incoming_id, version=invoice.versions[0].version) }}">
+              <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+              <span class="sr-only">Open version</span>
+            </a>
+          </div>
+        {% else %}
+          <div class="inv-empty">No versions.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

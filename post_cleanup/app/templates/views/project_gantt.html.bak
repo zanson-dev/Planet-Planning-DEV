@@ -1,0 +1,260 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/modal.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-flex.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/gantt-board.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full gantt-page">
+
+    <div class="gantt-page__header">
+        <div>
+            <p class="gantt-page__eyebrow">Tidsplan</p>
+            <h2 class="gantt-page__title">{{ project.project }}</h2>
+            <p class="gantt-page__subtitle">{{ project.description or "Ingen beskrivning tillagd." }}</p>
+	        </div>
+	        <div class="gantt-page__actions">
+	            <a class="btn btn--secondary btn--icon" href="/project" title="Tillbaka" aria-label="Tillbaka">
+	                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+	                <span class="sr-only">Tillbaka</span>
+	            </a>
+	            <button class="btn btn--primary btn--icon" id="openTaskForm" type="button" title="Ny aktivitet" aria-label="Ny aktivitet">
+	                <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+	                <span class="sr-only">Ny aktivitet</span>
+	            </button>
+	        </div>
+	    </div>
+
+    <div class="gantt-summary" id="ganttSummary">
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Totalt</span>
+            <span class="gantt-summary__value" id="summary-total">{{ summary.total }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Klart</span>
+            <span class="gantt-summary__value" id="summary-done">{{ summary.done }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Pagaende</span>
+            <span class="gantt-summary__value" id="summary-progress">{{ summary.in_progress }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Ej startat</span>
+            <span class="gantt-summary__value" id="summary-not-started">{{ summary.not_started }}</span>
+        </div>
+        <div class="gantt-summary__card gantt-summary__card--alert">
+            <span class="gantt-summary__label">Forsenade</span>
+            <span class="gantt-summary__value" id="summary-delayed">{{ summary.delayed }}</span>
+        </div>
+    </div>
+
+    <section class="gantt-chart">
+        <div class="gantt-toolbar">
+            <div class="gantt-toolbar__left">
+                <h3 class="gantt-panel__title">Gantt-schema</h3>
+                <span class="gantt-toolbar__hint">Drag i staplarna for att flytta datum. Klick for att redigera.</span>
+	            </div>
+	            <div class="gantt-toolbar__modes">
+	                <button class="gantt-mode-btn active" data-mode="Day" type="button" title="Dag" aria-label="Dag">
+	                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+	                    <span class="sr-only">Dag</span>
+	                </button>
+	                <button class="gantt-mode-btn" data-mode="Week" type="button" title="Vecka" aria-label="Vecka">
+	                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar-start"></use></svg>
+	                    <span class="sr-only">Vecka</span>
+	                </button>
+	                <button class="gantt-mode-btn" data-mode="Month" type="button" title="Manad" aria-label="Manad">
+	                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar-end"></use></svg>
+	                    <span class="sr-only">Manad</span>
+	                </button>
+	            </div>
+	        </div>
+
+    <div class="gantt-canvasOrder">
+              <div class="gantt-order" id="ganttOrder">
+              <div class="gantt-order__header">
+                 <div class="gantt-order__dropdown">
+                     <button type="button" class="gantt-order__toggle-btn" id="ganttToggleMenuBtn" title="Kolumner" aria-label="Kolumner">
+                         <svg class="hi-icon" aria-hidden="true"><use href="#hi-columns"></use></svg>
+                         <span class="sr-only">Kolumner</span>
+                     </button>
+                     <div class="gantt-order__toggle-menu" id="ganttOrderToggles" hidden>
+                         <button type="button" data-col="row" class="gantt-order__toggle" title="Rad" aria-label="Rad">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-dashboard"></use></svg>
+                             <span class="sr-only">Rad</span>
+                         </button>
+                         <button type="button" data-col="title" class="gantt-order__toggle" title="Titel" aria-label="Titel">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-text"></use></svg>
+                             <span class="sr-only">Titel</span>
+                         </button>
+                         <button type="button" data-col="start" class="gantt-order__toggle" title="Start" aria-label="Start">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar-start"></use></svg>
+                             <span class="sr-only">Start</span>
+                         </button>
+                         <button type="button" data-col="end" class="gantt-order__toggle" title="Slut" aria-label="Slut">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar-end"></use></svg>
+                             <span class="sr-only">Slut</span>
+                         </button>
+                         <button type="button" data-col="dur" class="gantt-order__toggle" title="Dagar" aria-label="Dagar">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-timer"></use></svg>
+                             <span class="sr-only">Dagar</span>
+                         </button>
+                         <button type="button" data-col="prog" class="gantt-order__toggle" title="Progress" aria-label="Progress">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-progress"></use></svg>
+                             <span class="sr-only">Progress</span>
+                         </button>
+                         <button type="button" data-col="assignee" class="gantt-order__toggle" title="Ansvarig" aria-label="Ansvarig">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-user-group"></use></svg>
+                             <span class="sr-only">Ansvarig</span>
+                         </button>
+                         <button type="button" data-col="dep" class="gantt-order__toggle" title="Beroenden" aria-label="Beroenden">
+                             <svg class="hi-icon" aria-hidden="true"><use href="#hi-link"></use></svg>
+                             <span class="sr-only">Beroenden</span>
+                         </button>
+                     </div>
+                 </div>
+                 <div class="gantt-order__columns">
+                     <span class="gantt-order__col-label gantt-order__col-label--color"></span>
+                     <span class="gantt-order__col-label" data-col="row">#</span>
+                     <span class="gantt-order__col-label" data-col="title">Titel <span class="gantt-order__resize" data-col="title"></span></span>
+                     <span class="gantt-order__col-label" data-col="start">Start <span class="gantt-order__resize" data-col="start"></span></span>
+                     <span class="gantt-order__col-label" data-col="end">Slut <span class="gantt-order__resize" data-col="end"></span></span>
+                     <span class="gantt-order__col-label" data-col="dur">Days <span class="gantt-order__resize" data-col="dur"></span></span>
+                     <span class="gantt-order__col-label" data-col="prog">Prog <span class="gantt-order__resize" data-col="prog"></span></span>
+                     <span class="gantt-order__col-label" data-col="assignee">Ansvarig <span class="gantt-order__resize" data-col="assignee"></span></span>
+                     <span class="gantt-order__col-label" data-col="dep">Dep <span class="gantt-order__resize" data-col="dep"></span></span>
+                     <span class="gantt-order__col-label gantt-order__col-label--drag"></span>
+                 </div>
+                 </div>
+        <ul class="gantt-order__list" id="taskOrderList" ></ul>
+        <button type="button" class="gantt-order__add" id="ganttOrderAddBtn" title="Ny aktivitet" aria-label="Ny aktivitet">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+            <span class="sr-only">Ny aktivitet</span>
+        </button>
+        <div class="gantt-order__create" id="ganttOrderCreate" hidden>
+            <form class="gantt-order__form" id="ganttTaskForm">
+                <div class="gantt-order__grid">
+                    <input name="name" required placeholder="Titel">
+                    <input type="date" name="start" required>
+                    <input type="date" name="end" required>
+                    <input type="number" name="duration" min="1" placeholder="Dagar">
+                    <label class="gantt-order__checkbox">
+                        <input type="checkbox" id="create-skip-weekends" name="skip_weekends">
+                        <span>Helger</span>
+                    </label>
+                    <input type="number" name="progress" min="0" max="100" value="0" placeholder="%">
+                    <input name="assignee" placeholder="Ansvarig">
+                    <input type="color" name="color" value="#3b82f6" class="gantt-order__color">
+                    <input name="dependencies" placeholder="Beroenden">
+                    <button class="btn btn--primary btn--small btn--icon" type="submit" title="Lagg till" aria-label="Lagg till">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                        <span class="sr-only">Lagg till</span>
+                    </button>
+                </div>
+                <div class="gantt-order__notice gantt-notice" id="ganttNotice" hidden></div>
+            </form>
+        </div>
+        </div>
+        <div class="gantt-resizer" id="ganttResizer" title="Dra for att andra bredd"></div>
+
+      <div id="gantt" class="gantt-canvas">
+            <div class="gantt-empty">Lagg till minst en aktivitet for att se tidsplanen.</div>
+        </div>
+
+    </div>
+      
+        
+        
+    </section>
+
+</div>
+
+<div class="modal modal--hidden" id="ganttEditModal">
+    <div class="modal__dialog project-edit--wide">
+        <button class="modal-close" id="ganttEditClose" type="button" title="Stäng" aria-label="Stäng">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+            <span class="sr-only">Stäng</span>
+        </button>
+        <h3>Redigera aktivitet</h3>
+        <form id="editTaskForm" class="gantt-form">
+            <input type="hidden" name="id" id="edit-id">
+            <div class="gantt-form__grid">
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Titel</span>
+                    <input name="name" id="edit-name" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Start</span>
+                    <input type="date" name="start" id="edit-start" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Slut</span>
+                    <input type="date" name="end" id="edit-end" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Antal dagar</span>
+                    <input type="number" name="duration" id="edit-duration" min="1" placeholder="t.ex. 5">
+                </label>
+                <label class="gantt-form__field gantt-form__field--inline">
+                    <span class="gantt-form__label">Hoppa över helger</span>
+                    <input type="checkbox" id="edit-skip-weekends" name="skip_weekends">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Progress (%)</span>
+                    <input type="number" name="progress" id="edit-progress" min="0" max="100">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Ansvarig</span>
+                    <input name="assignee" id="edit-assignee">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Farg</span>
+                    <input type="color" name="color" id="edit-color" value="#3b82f6">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Beroenden</span>
+                    <input name="dependencies" id="edit-dependencies">
+                </label>
+            </div>
+            <div class="gantt-form__footer">
+                <div class="gantt-form__actions">
+                    <button class="btn btn--danger btn--icon" type="button" id="editTaskDelete" title="Ta bort" aria-label="Ta bort">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                        <span class="sr-only">Ta bort</span>
+                    </button>
+                    <div class="gantt-form__actions-gap"></div>
+                    <button class="btn btn--secondary btn--icon" type="button" id="editTaskCancel" title="Avbryt" aria-label="Avbryt">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                        <span class="sr-only">Avbryt</span>
+                    </button>
+                    <button class="btn btn--primary btn--icon" type="submit" title="Spara andringar" aria-label="Spara andringar">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                        <span class="sr-only">Spara andringar</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.GANTT_DATA = {
+    projectId: {{ project.id }},
+    projectName: {{ project.name | tojson }},
+    tasks: {{ tasks | tojson | safe }},
+    summary: {{ summary | tojson | safe }}
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.umd.js"></script>
+<script src="/static/js/gantt.js"></script>
+{% endblock %}

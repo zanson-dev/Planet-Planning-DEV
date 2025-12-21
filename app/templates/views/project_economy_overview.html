@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/css/blocks/button.css">
+  <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+  <link rel="stylesheet" href="/static/css/blocks/section.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <section class="layout-page">
+    <div class="wrapper wrapper--full">
+      <header class="layout-section" style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+        <div>
+          <h2>Project economy overview</h2>
+          <p class="muted" style="margin-top:6px;">Budget, cost estimate, outgoing invoices, and incoming invoice approvals per project.</p>
+        </div>
+        <a class="btn btn--secondary btn--icon" href="{{ url_for('project.list_projects') }}" title="Back" aria-label="Back">
+          <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+          <span class="sr-only">Back</span>
+        </a>
+      </header>
+
+      <div class="inv-split" style="grid-template-columns: 1fr 1fr; margin-bottom: 14px;">
+        <div class="inv-form">
+          <h3 class="inv-subtitle">Totals</h3>
+          <div class="inv-grid">
+            <div>
+              <div class="inv-hint">Projects</div>
+              <div><strong>{{ summary.projects }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Incoming pending</div>
+              <div><strong>{{ "%.2f"|format(summary.incoming_pending_total) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Budget total</div>
+              <div><strong>{{ "%.2f"|format(summary.budget_total) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Incoming approved</div>
+              <div><strong>{{ "%.2f"|format(summary.incoming_approved_total) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Cost estimate total</div>
+              <div><strong>{{ "%.2f"|format(summary.cost_estimate_total) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Outgoing invoices total</div>
+              <div><strong>{{ "%.2f"|format(summary.outgoing_total) }}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-form">
+          <h3 class="inv-subtitle">Invoice approvals</h3>
+          <div class="inv-hint">Incoming pending is calculated from workflow state. Incoming approved is based on active accounting allocations.</div>
+          <div class="inv-hint">Tip: open an invoice from `Invoices -> Incoming` to approve it and see the numbers update.</div>
+        </div>
+      </div>
+
+      <div class="inv-table-wrap">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Budget</th>
+              <th>Cost estimate</th>
+              <th>Outgoing (draft)</th>
+              <th>Outgoing (sent)</th>
+              <th>Outgoing (paid)</th>
+              <th>Incoming approved</th>
+              <th>Incoming pending</th>
+              <th>Left (budget - approved - pending)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in projects %}
+              {% set budget = (p.budget_total or 0) %}
+              {% set incoming_approved = (p.incoming_approved_total or 0) %}
+              {% set incoming_pending = (p.incoming_pending_total or 0) %}
+              {% set left = (budget - incoming_approved - incoming_pending) %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('project.view_project_details', pid=p.project_id) }}" class="muted" style="text-decoration:none;">
+                    #{{ p.project_id }} — {{ p.project_name }}
+                  </a>
+                </td>
+                <td>{{ "%.2f"|format(budget) }}</td>
+                <td>{{ "%.2f"|format(p.cost_estimate_total or 0) }}</td>
+                <td>{{ "%.2f"|format(p.outgoing_draft_total or 0) }}</td>
+                <td>{{ "%.2f"|format(p.outgoing_sent_total or 0) }}</td>
+                <td>{{ "%.2f"|format(p.outgoing_paid_total or 0) }}</td>
+                <td>{{ "%.2f"|format(incoming_approved) }}</td>
+                <td>
+                  {{ "%.2f"|format(incoming_pending) }}
+                  {% if p.incoming_pending_count %}
+                    <span class="muted">({{ p.incoming_pending_count }})</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if left < 0 %}
+                    <span class="inv-lock">{{ "%.2f"|format(left) }}</span>
+                  {% else %}
+                    {{ "%.2f"|format(left) }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="9" class="inv-empty">No active projects found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+

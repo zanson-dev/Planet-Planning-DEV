@@ -1,0 +1,38 @@
+/* Flexbox utilities */
+
+.flex {
+    display: flex;
+}
+
+.flex--row {
+    flex-direction: row;
+}
+
+.flex--col {
+    flex-direction: column;
+}
+
+.flex--center {
+    justify-content: center;
+    align-items: center;
+}
+
+.flex--between {
+    justify-content: space-between;
+}
+
+.flex--wrap {
+    flex-wrap: wrap;
+}
+
+.flex--gap-sm {
+    gap: 8px;
+}
+
+.flex--gap-md {
+    gap: 16px;
+}
+
+.flex--gap-lg {
+    gap: 32px;
+}

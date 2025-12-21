@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/admin-users.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="layout-page admin-users">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section">
+      <h2>Users</h2>
+      <p style="opacity:.8; margin-top: 6px;">Uppdatera anv&#228;ndare, roller och l&#246;senord.</p>
+    </header>
+
+    <section class="layout-section">
+      <table class="admin-users__table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users or [] %}
+          <tr
+            data-user-id="{{ u.user_id }}"
+            data-username="{{ u.username }}"
+            data-email="{{ u.email_address or '' }}"
+            data-role-ids="{{ u.role_ids or '' }}"
+            data-role-names="{{ (u.roles or '') }}"
+          >
+            <td data-label="User">
+              <div class="admin-users__user">
+                <button type="button" class="admin-users__field admin-users__user-name" data-au-field="username" data-user-id="{{ u.user_id }}">
+                  {{ u.username }}
+                </button>
+                <div class="admin-users__user-meta">#{{ u.user_id }}</div>
+              </div>
+            </td>
+            <td data-label="Email">
+              <button type="button" class="admin-users__field" data-au-field="email" data-user-id="{{ u.user_id }}">
+                {{ u.email_address or "—" }}
+              </button>
+            </td>
+            <td data-label="Roles">
+              <button type="button" class="admin-users__field admin-users__roles" data-au-field="roles" data-user-id="{{ u.user_id }}">
+                {{ u.roles or "—" }}
+              </button>
+            </td>
+            <td data-label="Actions" class="admin-users__actions">
+              <button type="button" class="btn btn--secondary btn--small" data-au-field="password" data-user-id="{{ u.user_id }}">
+                Set password
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="opacity:.8; padding: 14px;">No users found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</section>
+
+<script type="application/json" data-scaffold-context="admin-users">
+  {{ {"roles": roles} | tojson }}
+</script>
+{% endblock %}
+

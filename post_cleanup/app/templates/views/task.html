@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/task-page.css">
+<link rel="stylesheet" href="/static/css/blocks/task-details.css">
+<link rel="stylesheet" href="/static/css/blocks/task-field.css">
+<link rel="stylesheet" href="/static/css/blocks/task-actions.css">
+<link rel="stylesheet" href="/static/css/blocks/task-status.css">
+<link rel="stylesheet" href="/static/css/blocks/task-progress-bar.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+{% endblock %}
+
+{% block content %}
+
+<div class="task-page">
+
+    <h2 class="task-page__title">📝 Task: {{ task.name }}</h2>
+
+    <p class="task-page__subtitle">
+        Redigera detaljerna eller markera uppgiften som klar.
+    </p>
+
+    <!-- STATUS BADGE -->
+    <div class="task-status task-status--{{ task.status_class }}">
+        {{ task.status_label }}
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="task-progress-bar">
+        <div class="task-progress-bar__fill" style="width: {{ task.progress }};"></div>
+    </div>
+
+    <!-- TASK DETAILS -->
+    <form method="POST" class="task-details">
+
+        <!-- Title -->
+        <div class="task-field">
+            <label class="task-field__label">Titel</label>
+            <input class="task-field__input" name="name" value="{{ task.name }}" required>
+        </div>
+
+        <!-- Assigned -->
+        <div class="task-field">
+            <label class="task-field__label">Ansvarig</label>
+            <input class="task-field__input" name="assigned_to" value="{{ task.assigned_to }}">
+        </div>
+
+        <!-- Dates -->
+        <div class="task-field task-field--row">
+            <div class="task-field task-field--half">
+                <label class="task-field__label">Startdatum</label>
+                <input type="date" class="task-field__input" name="start" value="{{ task.start }}">
+            </div>
+            <div class="task-field task-field--half">
+                <label class="task-field__label">Slutdatum</label>
+                <input type="date" class="task-field__input" name="end" value="{{ task.end }}">
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="task-field">
+            <label class="task-field__label">Progress (%)</label>
+            <input type="number" class="task-field__input" name="progress" min="0" max="100" value="{{ task.progress }}">
+        </div>
+
+        <!-- Color -->
+        <div class="task-field">
+            <label class="task-field__label">Färg</label>
+            <input type="color" class="task-field__input--color" name="color" value="{{ task.color }}">
+        </div>
+
+        <!-- Actions -->
+        <div class="task-actions">
+
+            <button class="btn btn--primary btn--icon task-actions__btn" title="Spara" aria-label="Spara">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                <span class="sr-only">Spara</span>
+            </button>
+
+            {% if task.status != "done" %}
+            <button name="mark_done" value="1" class="btn btn--success btn--icon task-actions__btn" title="Markera som klar" aria-label="Markera som klar">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-check"></use></svg>
+                <span class="sr-only">Markera som klar</span>
+            </button>
+            {% endif %}
+
+            <button type="button" onclick="deleteTask()" class="btn btn--danger btn--icon task-actions__btn" title="Ta bort" aria-label="Ta bort">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                <span class="sr-only">Ta bort</span>
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+function deleteTask() {
+    if (!confirm("Vill du verkligen ta bort denna task?")) return;
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.innerHTML = `<input type="hidden" name="delete" value="1">`;
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+{% endblock %}

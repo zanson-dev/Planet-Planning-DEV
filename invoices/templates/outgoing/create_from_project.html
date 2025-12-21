@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <h2>Create outgoing invoice</h2>
+    </div>
+
+    <form class="inv-form" method="get" action="{{ url_for('outgoing_invoices.create_from_project_form') }}">
+      <label class="inv-label">Project</label>
+      <select class="inv-input" name="project_id" onchange="this.form.submit()">
+        <option value="">Select a project…</option>
+        {% for p in projects %}
+          <option value="{{ p.project_id }}" {% if project and project.project_id == p.project_id %}selected{% endif %}>
+            #{{ p.project_id }} — {{ p.project }}
+          </option>
+        {% endfor %}
+      </select>
+      <noscript><button class="btn btn--secondary btn--small" type="submit">Load</button></noscript>
+    </form>
+
+    {% if project %}
+      <form class="inv-form" method="post" action="{{ url_for('outgoing_invoices.create_from_project_submit') }}">
+        <input type="hidden" name="project_id" value="{{ project.project_id }}">
+
+        <div class="inv-grid">
+          <div>
+            <label class="inv-label">Customer name</label>
+            <input class="inv-input" name="customer_name" value="{{ project.name or '' }}">
+          </div>
+          <div>
+            <label class="inv-label">Customer email</label>
+            <input class="inv-input" name="customer_email" placeholder="billing@example.com">
+          </div>
+          <div>
+            <label class="inv-label">Currency</label>
+            <input class="inv-input" name="currency" value="SEK">
+          </div>
+          <div>
+            <label class="inv-label">VAT %</label>
+            <input class="inv-input" name="vat_rate" value="25">
+          </div>
+          <div>
+            <label class="inv-label">Discount %</label>
+            <input class="inv-input" name="discount_rate" value="0">
+          </div>
+          <div>
+            <label class="inv-label">Issue date</label>
+            <input class="inv-input" name="issue_date" value="{{ today }}" placeholder="YYYY-MM-DD">
+          </div>
+          <div>
+            <label class="inv-label">Due date</label>
+            <input class="inv-input" name="due_date" placeholder="YYYY-MM-DD">
+          </div>
+          <div>
+            <label class="inv-label">Hourly rate (for time entries)</label>
+            <input class="inv-input" name="hourly_rate" value="0">
+          </div>
+        </div>
+
+        <label class="inv-label">Notes</label>
+        <textarea class="inv-input inv-textarea" name="notes" rows="3"></textarea>
+
+        <div class="inv-split">
+          <div>
+            <h3 class="inv-subtitle">Tasks</h3>
+            <div class="inv-checklist">
+              {% for t in tasks %}
+                <label class="inv-check">
+                  <input type="checkbox" name="task_id" value="{{ t.id }}" checked>
+                  <span>{{ t.name }}</span>
+                </label>
+              {% else %}
+                <div class="inv-empty">No tasks.</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <h3 class="inv-subtitle">Time entries</h3>
+            <div class="inv-checklist">
+              {% for te in time_entries %}
+                <label class="inv-check">
+                  <input type="checkbox" name="time_entry_id" value="{{ te.id }}" checked>
+                  <span>{{ te.entry_date }} — {{ te.user_name }} — {{ te.hours }}h — {{ te.task_name }}</span>
+                </label>
+              {% else %}
+                <div class="inv-empty">No time entries.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-actions">
+          <button class="btn btn--primary" type="submit">Create invoice</button>
+          <a class="btn btn--secondary" href="{{ url_for('outgoing_invoices.list_outgoing') }}">Back</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+

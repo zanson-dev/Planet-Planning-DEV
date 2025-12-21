@@ -1,0 +1,35 @@
+/* Page-level structure */
+
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page__content {
+    flex: 1;
+}
+
+.page__footer {
+    padding: 20px;
+    text-align: center;
+    opacity: 0.6;
+    font-size: 14px;
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.layout__header {
+    background: var(--bg-alt, #18202f);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border, #283246);
+}
+
+.layout__content {
+    flex: 1;
+    padding-top: 20px;
+}

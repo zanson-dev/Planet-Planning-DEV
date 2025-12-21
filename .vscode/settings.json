@@ -1,0 +1,13 @@
+{
+    "python.analysis.extraPaths": [
+        "./app/database/migrations",
+        "./app/auth"
+    ],
+    "chatgpt.openOnStartup": true,
+    "python.testing.pytestArgs": [
+        "."
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "editor.fontFamily": "JetBrains Mono, Consolas, 'Courier New', monospace"
+}

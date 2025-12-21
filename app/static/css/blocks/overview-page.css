@@ -1,0 +1,14 @@
+/* -------------------------------------------------------------
+   OVERVIEW PAGE BLOCK (BEM)
+------------------------------------------------------------- */
+
+.overview-page__title {
+    font-size: 26px;
+    color: var(--accent);
+    margin-bottom: 10px;
+}
+
+.overview-page__subtitle {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}

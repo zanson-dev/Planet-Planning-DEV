@@ -1,0 +1,176 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  {% set locked = invoice.locked_at %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <div>
+        <h2>{{ invoice.invoice_number or ("Invoice #" ~ invoice.invoice_id) }}</h2>
+        <div class="inv-meta">
+          <span class="inv-badge inv-badge--{{ invoice.status }}">{{ invoice.status }}</span>
+          <span>Project: #{{ invoice.project_id }}</span>
+          {% if locked %}<span class="inv-lock">Locked</span>{% endif %}
+        </div>
+      </div>
+      <div class="inv-actions">
+        <a class="btn btn--secondary btn--icon btn--small" href="{{ url_for('outgoing_invoices.list_outgoing') }}" title="Back" aria-label="Back">
+          <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+          <span class="sr-only">Back</span>
+        </a>
+        <a class="btn btn--secondary btn--icon btn--small" data-inv-open-pdf href="{{ url_for('invoice_files.outgoing_current', invoice_id=invoice.invoice_id) }}" target="_blank" title="Open PDF" aria-label="Open PDF">
+          <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+          <span class="sr-only">Open PDF</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="inv-flash" data-inv-flash hidden></div>
+
+    <div class="inv-split">
+      <div>
+        <form id="invEditForm" method="post" data-inv-ajax-save action="{{ url_for('outgoing_invoices.update_outgoing', invoice_id=invoice.invoice_id) }}">
+          <div class="inv-grid">
+            <div>
+              <label class="inv-label">Customer name</label>
+              <input class="inv-input" name="customer_name" value="{{ invoice.customer_name }}" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">Customer email</label>
+              <input class="inv-input" name="customer_email" value="{{ invoice.customer_email or '' }}" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">Currency</label>
+              <input class="inv-input" name="currency" value="{{ invoice.currency }}" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">VAT %</label>
+              <input class="inv-input" name="vat_rate" value="{{ invoice.vat_rate }}" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">Discount %</label>
+              <input class="inv-input" name="discount_rate" value="{{ invoice.discount_rate }}" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">Issue date</label>
+              <input class="inv-input" name="issue_date" value="{{ invoice.issue_date or '' }}" placeholder="YYYY-MM-DD" {% if locked %}disabled{% endif %}>
+            </div>
+            <div>
+              <label class="inv-label">Due date</label>
+              <input class="inv-input" name="due_date" value="{{ invoice.due_date or '' }}" placeholder="YYYY-MM-DD" {% if locked %}disabled{% endif %}>
+            </div>
+          </div>
+
+          <label class="inv-label">Notes</label>
+          <textarea class="inv-input inv-textarea" name="notes" rows="3" {% if locked %}disabled{% endif %}>{{ invoice.notes or '' }}</textarea>
+
+          <h3 class="inv-subtitle">Lines</h3>
+
+          <div class="inv-actionbar" role="toolbar" aria-label="Invoice actions">
+            <div class="inv-actionbar__group" aria-label="Line actions">
+              <button class="btn btn--secondary btn--icon btn--small" type="button" data-inv-add-line title="Add line" aria-label="Add line" {% if locked %}disabled{% endif %}>
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                <span class="sr-only">Add line</span>
+              </button>
+
+              <button class="btn btn--primary btn--icon btn--small" type="submit" form="invEditForm" data-inv-save-btn title="Save (new version)" aria-label="Save (new version)" {% if locked %}disabled{% endif %}>
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                <span class="sr-only">Save (new version)</span>
+              </button>
+            </div>
+
+            <div class="inv-actionbar__group" aria-label="Invoice actions">
+              <a class="btn btn--secondary btn--icon btn--small" data-inv-open-pdf href="{{ url_for('invoice_files.outgoing_current', invoice_id=invoice.invoice_id) }}" target="_blank" title="Open PDF" aria-label="Open PDF">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+                <span class="sr-only">Open PDF</span>
+              </a>
+
+              {% if invoice_mode == 'dev' %}
+                <form method="post" action="{{ url_for('outgoing_invoices.simulate_send', invoice_id=invoice.invoice_id) }}">
+                  <button class="btn btn--secondary btn--icon btn--small" type="submit" title="Simulate send" aria-label="Simulate send">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-refresh"></use></svg>
+                    <span class="sr-only">Simulate send</span>
+                  </button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ url_for('outgoing_invoices.send_outgoing', invoice_id=invoice.invoice_id) }}">
+                  <button class="btn btn--secondary btn--icon btn--small" type="submit" title="Send (SMTP)" aria-label="Send (SMTP)" {% if locked %}disabled{% endif %}>
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+                    <span class="sr-only">Send (SMTP)</span>
+                  </button>
+                </form>
+              {% endif %}
+
+              <form method="post" action="{{ url_for('outgoing_invoices.mark_paid', invoice_id=invoice.invoice_id) }}">
+                <button class="btn btn--secondary btn--icon btn--small" type="submit" title="Mark as paid" aria-label="Mark as paid">
+                  <svg class="hi-icon" aria-hidden="true"><use href="#hi-wallet"></use></svg>
+                  <span class="sr-only">Mark as paid</span>
+                </button>
+              </form>
+
+              <form method="post" action="{{ url_for('outgoing_invoices.cancel', invoice_id=invoice.invoice_id) }}">
+                <button class="btn btn--danger btn--icon btn--small" type="submit" title="Cancel" aria-label="Cancel">
+                  <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                  <span class="sr-only">Cancel</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <table class="inv-table inv-table--lines" id="linesTable">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th style="width:90px">Qty</th>
+                <th style="width:90px">Unit</th>
+                <th style="width:120px">Unit price</th>
+                <th style="width:90px">Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ln in invoice.lines %}
+                <tr>
+                  <td>
+                    <input class="inv-input" name="line_description" value="{{ ln.description }}" {% if locked %}disabled{% endif %}>
+                    <input type="hidden" name="line_source_id" value="{{ ln.source_id or '' }}">
+                  </td>
+                  <td><input class="inv-input" name="line_quantity" value="{{ ln.quantity }}" {% if locked %}disabled{% endif %}></td>
+                  <td><input class="inv-input" name="line_unit" value="{{ ln.unit or '' }}" {% if locked %}disabled{% endif %}></td>
+                  <td><input class="inv-input" name="line_unit_price" value="{{ ln.unit_price }}" {% if locked %}disabled{% endif %}></td>
+                  <td><input class="inv-input" name="line_type" value="{{ ln.line_type }}" {% if locked %}disabled{% endif %}></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </form>
+      </div>
+
+      <div>
+        <h3 class="inv-subtitle">PDF preview</h3>
+        <iframe class="inv-pdf" data-inv-pdf-frame src="{{ url_for('invoice_files.outgoing_current', invoice_id=invoice.invoice_id) }}"></iframe>
+
+        <h3 class="inv-subtitle">Versions</h3>
+        {% if invoice.versions and invoice.versions|length %}
+          <div class="inv-version-picker" data-inv-version-picker data-invoice-id="{{ invoice.invoice_id }}">
+            <select class="inv-input" data-inv-version-select aria-label="Invoice versions">
+              {% for v in invoice.versions %}
+                <option value="{{ url_for('invoice_files.outgoing_version', invoice_id=invoice.invoice_id, version=v.version) }}">
+                  v{{ v.version }} — {{ v.created_at }}
+                </option>
+              {% endfor %}
+            </select>
+            <a class="btn btn--secondary btn--small" data-inv-open-version target="_blank"
+               href="{{ url_for('invoice_files.outgoing_version', invoice_id=invoice.invoice_id, version=invoice.versions[0].version) }}">
+              Open
+            </a>
+          </div>
+        {% else %}
+          <div class="inv-empty">No versions.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

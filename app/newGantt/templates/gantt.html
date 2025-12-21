@@ -1,0 +1,203 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/modal.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-flex.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/gantt-board.css">
+<link rel="stylesheet" href="/static/css/gantt-theme.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full gantt-page">
+
+    <div class="gantt-page__header">
+        <div>
+            <p class="gantt-page__eyebrow">Tidsplan</p>
+            <h2 class="gantt-page__title">{{ project.project }}</h2>
+            <p class="gantt-page__subtitle">{{ project.description or "Ingen beskrivning tillagd." }}</p>
+        </div>
+        <div class="gantt-page__actions">
+            <a class="btn btn--secondary" href="/project">Tillbaka</a>
+            <button class="btn btn--primary" id="openTaskForm">Ny aktivitet</button>
+        </div>
+    </div>
+
+    <div class="gantt-summary" id="ganttSummary">
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Totalt</span>
+            <span class="gantt-summary__value" id="summary-total">{{ summary.total }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Klart</span>
+            <span class="gantt-summary__value" id="summary-done">{{ summary.done }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Pagaende</span>
+            <span class="gantt-summary__value" id="summary-progress">{{ summary.in_progress }}</span>
+        </div>
+        <div class="gantt-summary__card">
+            <span class="gantt-summary__label">Ej startat</span>
+            <span class="gantt-summary__value" id="summary-not-started">{{ summary.not_started }}</span>
+        </div>
+        <div class="gantt-summary__card gantt-summary__card--alert">
+            <span class="gantt-summary__label">Forsenade</span>
+            <span class="gantt-summary__value" id="summary-delayed">{{ summary.delayed }}</span>
+        </div>
+    </div>
+
+    <section class="gantt-chart">
+        <div class="gantt-toolbar">
+            <div class="gantt-toolbar__left">
+                <h3 class="gantt-panel__title">Gantt-schema</h3>
+                <span class="gantt-toolbar__hint">
+                    Drag i staplarna for att flytta datum. Klick for att redigera.
+                </span>
+            </div>
+            <div class="gantt-toolbar__modes">
+                <button class="gantt-mode-btn active" data-mode="Day" type="button">Dag</button>
+                <button class="gantt-mode-btn" data-mode="Week" type="button">Vecka</button>
+                <button class="gantt-mode-btn" data-mode="Month" type="button">Manad</button>
+            </div>
+        </div>
+
+        <section class="gantt-wrapper">
+
+            <!-- VÄNSTER PANEL – TASK-TABELL -->
+            <div class="gantt-table">
+
+                <!-- Sticky header vänster -->
+                <div class="gantt-header-table">
+                    <span style="width: 28px;">#</span>
+                    <span style="flex: 1;">Titel</span>
+                    <span style="width: 110px;">Start</span>
+                    <span style="width: 110px;">Slut</span>
+                </div>
+
+                <div class="gantt-body-table">
+
+                    {% for group, group_tasks in grouped_tasks.items() %}
+                    <div class="gantt-category" data-group="{{ group }}">
+                        <div class="gantt-category-header open">
+                            {{ group }}
+                        </div>
+
+                        {% for t in group_tasks %}
+                        <div class="gantt-row"
+                            data-task-id="{{ t.id }}"
+                            data-group="{{ group }}">
+                            <span style="width: 28px;">{{ loop.index }}</span>
+                            <span style="flex: 1;">{{ t.name }}</span>
+                            <span style="width: 110px;">{{ t.start }}</span>
+                            <span style="width: 110px;">{{ t.end }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <!-- HÖGER PANEL – GANTT-CHART -->
+            <div class="gantt-chart">
+
+                <!-- Sticky header höger (timeline) -->
+                <div class="gantt-header-chart" id="ganttTimelineHeader">
+                    <!-- Fylls av gantt.js -->
+                </div>
+
+                <div class="gantt-body-chart" id="ganttTimelineBody">
+
+                    {% for group, group_tasks in grouped_tasks.items() %}
+                    <div class="gantt-category" data-group="{{ group }}">
+
+                        {% for t in group_tasks %}
+                        <div class="gantt-task-row"
+                            data-task-id="{{ t.id }}"
+                            data-group="{{ group }}">
+                            <!-- Grid-celler + bars fylls av gantt.js -->
+                        </div>
+                        {% endfor %}
+
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </section>
+
+</div>
+
+<div class="modal modal--hidden" id="ganttEditModal">
+    <div class="modal__dialog project-edit--wide">
+        <button class="modal-close" id="ganttEditClose" type="button">x</button>
+        <h3>Redigera aktivitet</h3>
+        <form id="editTaskForm" class="gantt-form">
+            <input type="hidden" name="id" id="edit-id">
+            <div class="gantt-form__grid">
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Titel</span>
+                    <input name="name" id="edit-name" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Start</span>
+                    <input type="date" name="start" id="edit-start" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Slut</span>
+                    <input type="date" name="end" id="edit-end" required>
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Antal dagar</span>
+                    <input type="number" name="duration" id="edit-duration" min="1" placeholder="t.ex. 5">
+                </label>
+                <label class="gantt-form__field gantt-form__field--inline">
+                    <span class="gantt-form__label">Hoppa över helger</span>
+                    <input type="checkbox" id="edit-skip-weekends" name="skip_weekends">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Progress (%)</span>
+                    <input type="number" name="progress" id="edit-progress" min="0" max="100">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Ansvarig</span>
+                    <input name="assignee" id="edit-assignee">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Farg</span>
+                    <input type="color" name="color" id="edit-color" value="#3b82f6">
+                </label>
+                <label class="gantt-form__field">
+                    <span class="gantt-form__label">Beroenden</span>
+                    <input name="dependencies" id="edit-dependencies">
+                </label>
+            </div>
+            <div class="gantt-form__footer">
+                <div class="gantt-form__actions">
+                    <button class="btn btn--danger" type="button" id="editTaskDelete">Ta bort</button>
+                    <div class="gantt-form__actions-gap"></div>
+                    <button class="btn btn--secondary" type="button" id="editTaskCancel">Avbryt</button>
+                    <button class="btn btn--primary" type="submit">Spara andringar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.GANTT_DATA = {
+    projectId: {{ project.id }},
+    projectName: {{ project.project | tojson }},
+    tasks: {{ tasks | tojson | safe }},
+    summary: {{ summary | tojson | safe }}
+};
+</script>
+<script src="/static/js/gantt.js"></script>
+{% endblock %}

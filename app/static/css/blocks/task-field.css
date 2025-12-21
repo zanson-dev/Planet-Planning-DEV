@@ -1,0 +1,37 @@
+.task-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.task-field__label {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.task-field__input,
+.task-field__textarea {
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+}
+
+.task-field__textarea {
+    min-height: 80px;
+}
+
+.task-field__input--color {
+    width: 70px;
+    height: 40px;
+    padding: 0;
+}
+
+.task-field--row {
+    display: flex;
+    gap: 20px;
+}
+
+.task-field--half {
+    flex: 1;
+}

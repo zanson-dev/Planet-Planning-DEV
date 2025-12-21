@@ -1,0 +1,52 @@
+<div id="projectCreateModal" class="modal modal--hidden">
+
+    <div class="modal-dialog project-edit">
+
+        <!-- Close button -->
+        <button type="button" class="modal-close" title="Stäng" aria-label="Stäng" onclick="closeProjectCreateModal()">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+            <span class="sr-only">Stäng</span>
+        </button>
+
+        <h2 class="project-edit__title"> Nytt projekt</h2>
+        <p class="project-edit__subtitle">Fyll i projektinformation.</p>
+
+        <form id="projectForm" class="project-edit__form">
+
+            <div class="project-edit__field">
+                <label class="project-edit__field--label">Projektnamn</label>
+                <input name="name" class="project-edit__field--input" required>
+            </div>
+
+            <div class="project-edit__field">
+                <label class="project-edit__field--label">Beskrivning</label>
+                <textarea name="description" class="project-edit__field--textarea"></textarea>
+            </div>
+
+            <div class="project-edit__field--row">
+                <div class="project-edit__field--column">
+                    <label class="project-edit__field--label">Startdatum</label>
+                    <input type="date" name="start_date" class="project-edit__field--input">
+                </div>
+                <div class="project-edit__field--column">
+                    <label class="project-edit__field--label">Slutdatum</label>
+                    <input type="date" name="end_date" class="project-edit__field--input">
+                </div>
+            </div>
+
+            <div class="project-edit__field">
+                <label class="project-edit__field--label">Färg</label>
+                <input type="color" name="color" class="project-edit__field--input-color" value="#4880ff">
+            </div>
+
+            <div class="project-edit__actions">
+                <button type="button" class="btn btn--primary btn--icon" title="Skapa projekt" aria-label="Skapa projekt" onclick="submitProjectForm()">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+                    <span class="sr-only">Skapa projekt</span>
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>

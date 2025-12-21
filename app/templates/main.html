@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/main-page.css">
+<link rel="stylesheet" href="/static/css/blocks/main-actions.css">
+<link rel="stylesheet" href="/static/css/blocks/main-section.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/auth.css">
+{% endblock %}
+
+{% block content %}
+<div class="main-page">
+    <h2 class="main-page__title">Valkommen!</h2>
+    <p class="main-page__subtitle">
+        Har hittar du genvagar till alla funktioner i systemet.
+    </p>
+
+    <div class="main-actions">
+        {% if session.user %}
+            <a href="/project" class="btn btn--primary btn--icon main-actions__btn" title="Projekt" aria-label="Projekt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Projekt</span>
+            </a>
+            <a href="/kalkyl" class="btn btn--secondary btn--icon main-actions__btn" title="Kalkyl" aria-label="Kalkyl">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calculator"></use></svg>
+                <span class="sr-only">Kalkyl</span>
+            </a>
+            <a href="/team" class="btn btn--secondary btn--icon main-actions__btn" title="Team" aria-label="Team">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-user-group"></use></svg>
+                <span class="sr-only">Team</span>
+            </a>
+        {% else %}
+            <a href="/auth/login" class="btn btn--primary btn--icon main-actions__btn" title="Logga in" aria-label="Logga in">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-login"></use></svg>
+                <span class="sr-only">Logga in</span>
+            </a>
+            <a href="/auth/register" class="btn btn--secondary btn--icon main-actions__btn" title="Skapa konto" aria-label="Skapa konto">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-register"></use></svg>
+                <span class="sr-only">Skapa konto</span>
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="main-se    ction">
+        <h3 class="main-section__title">Senaste projekt</h3>
+        <div class="main-section__content">
+            {% for p in recent_projects or [] %}
+            <div class="main-section__item">
+                <a href="/project/{{ p.id }}" class="main-section__link">
+                    {{ p.name }}
+                </a>
+                <span class="main-section__date">Senast andrad: {{ p.updated_at }}</span>
+            </div>
+            {% else %}
+            <p class="main-section__empty">Inga projekt att visa annu.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

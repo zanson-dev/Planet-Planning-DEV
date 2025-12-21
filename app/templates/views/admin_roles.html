@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/admin-roles.css">
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<section class="layout-page admin-roles">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section admin-roles__header">
+      <div>
+        <h2>Roles</h2>
+        <p class="admin-roles__subtitle">Skapa roller och tilldela beh&#246;righeter.</p>
+      </div>
+    </header>
+
+    <section class="layout-section admin-roles__grid">
+      <aside class="admin-roles__sidebar" aria-label="Roles list">
+        <div class="admin-roles__search">
+          <input class="forms__input" type="search" placeholder="Search roles" data-ar-search>
+        </div>
+        <div class="admin-roles__list" data-ar-role-list></div>
+      </aside>
+
+      <main class="admin-roles__main" aria-label="Role editor">
+        <div class="admin-roles__empty" data-ar-empty>
+          <h3>Select a role</h3>
+          <p>Click a role on the left to edit name, description and permissions.</p>
+        </div>
+
+        <div class="admin-roles__editor" data-ar-editor hidden>
+          <div class="admin-roles__card">
+            <div class="admin-roles__card-head">
+              <div>
+                <div class="admin-roles__kicker" data-ar-role-id></div>
+                <div class="admin-roles__title" data-ar-role-title></div>
+              </div>
+              <div class="admin-roles__actions">
+                <button type="button" class="btn btn--secondary btn--small" data-ar-reload>Reload</button>
+                <button type="button" class="btn btn--primary btn--small" data-ar-save-role>Save role</button>
+              </div>
+            </div>
+
+            <div class="admin-roles__form forms forms--tight">
+              <div class="forms__row">
+                <label class="forms__label">Role name</label>
+                <input class="forms__input" type="text" data-ar-name>
+              </div>
+              <div class="forms__row">
+                <label class="forms__label">Description</label>
+                <input class="forms__input" type="text" data-ar-desc placeholder="Optional">
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-roles__card">
+            <div class="admin-roles__card-head">
+              <div>
+                <div class="admin-roles__title">Permissions</div>
+                <div class="admin-roles__hint">Toggle permissions then click Save permissions.</div>
+              </div>
+              <div class="admin-roles__actions">
+                <button type="button" class="btn btn--primary btn--small" data-ar-save-perms>Save permissions</button>
+              </div>
+            </div>
+
+            <div class="admin-roles__perms">
+              <div class="admin-roles__perm-search">
+                <input class="forms__input" type="search" placeholder="Search permissions" data-ar-perm-search>
+              </div>
+              <div class="admin-roles__perm-groups" data-ar-perm-groups></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+</section>
+
+<script type="application/json" data-scaffold-context="admin-roles">
+  {{ {
+    "roles": roles,
+    "groups": groups,
+    "permissions": permissions,
+    "role_permission_map": role_permission_map
+  } | tojson }}
+</script>
+{% endblock %}

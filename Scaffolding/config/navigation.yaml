@@ -1,0 +1,47 @@
+settings:
+  app_title: "Scaffolding Workspace"
+  max_panels: 4
+  default_route: /dashboard
+
+sidebar:
+  - id: dashboard
+    label: Dashboard
+    icon: layout-dashboard
+    route: /dashboard
+    fragment: dashboard.html
+
+  - id: projects
+    label: Projects
+    icon: folder
+    badge: 3
+    children:
+      - id: active_projects
+        label: Active
+        icon: folder-open
+        route: /projects/active
+        fragment: projects_active.html
+      - id: archived_projects
+        label: Archived
+        icon: archive
+        route: /projects/archived
+        fragment: projects_archived.html
+
+  - id: gantt
+    label: Gantt
+    icon: timeline
+    route: /gantt
+    fragment: gantt.html
+    allow_multi_panel: true
+
+  - id: roles
+    label: Roles & Permissions
+    icon: shield
+    route: /roles
+    fragment: roles.html
+
+  - id: settings
+    label: Settings
+    icon: settings
+    route: /settings
+    fragment: settings.html
+

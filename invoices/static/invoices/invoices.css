@@ -1,0 +1,54 @@
+.inv-page {margin: 0 auto; padding: 16px; }
+.inv-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.inv-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.inv-meta { display:flex; gap:10px; flex-wrap:wrap; color: var(--text-muted); font-size: 13px; }
+.inv-lock { color: var(--danger); }
+.inv-hint { margin: 10px 0 16px; color: var(--text-muted); }
+.inv-form { background: var(--bg-alt); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 14px; }
+.inv-grid { display:grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px; }
+.inv-label { display:block; margin: 10px 0 6px; color: var(--text-muted); font-size: 13px; }
+.inv-input { width: 100%; box-sizing:border-box; padding: 10px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.12); color: var(--text-main); }
+.inv-textarea { resize: vertical; }
+.inv-input option,
+.inv-input optgroup {
+  background: var(--bg-alt);
+  color: var(--text-main);
+}
+.inv-split { display:grid; grid-template-columns: 0.65fr .95fr; gap: 14px; }
+.inv-subtitle { margin: 16px 0 8px; font-size: 14px; color: var(--text-main); }
+.inv-table-wrap { overflow:auto; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; }
+.inv-table { width:100%; border-collapse: collapse; background: rgba(0,0,0,.08); }
+.inv-table th, .inv-table td { text-align:left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+.inv-table th { font-size: 12px; color: var(--text-muted); background: rgba(0,0,0,.10); }
+.inv-table--lines td { padding: 8px; }
+.inv-table--lines .inv-input { padding: 8px; }
+.inv-empty { padding: 14px; color: var(--text-muted); text-align:center; }
+.inv-badge { display:inline-flex; align-items:center; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid rgba(255,255,255,.12); }
+.inv-badge--draft { background: rgba(255,255,255,.06); }
+.inv-badge--sent { background: rgba(58,111,218,.20); border-color: rgba(58,111,218,.35); }
+.inv-badge--paid { background: rgba(81,216,138,.20); border-color: rgba(81,216,138,.35); }
+.inv-badge--cancelled, .inv-badge--rejected { background: rgba(255,85,119,.16); border-color: rgba(255,85,119,.30); }
+.inv-badge--received { background: rgba(255,255,255,.06); }
+.inv-badge--pending { background: rgba(255,255,255,.06); }
+.inv-badge--approved, .inv-badge--archived { background: rgba(81,216,138,.12); border-color: rgba(81,216,138,.25); }
+.inv-pdf { width: 100%; height: 680px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: #fff; }
+.inv-versions { display:flex; flex-direction: column; gap: 8px; }
+.inv-version { display:block; padding: 10px 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; color: var(--text-main); text-decoration:none; background: rgba(0,0,0,.08); }
+.inv-version:hover { border-color: rgba(255,255,255,.18); background: rgba(0,0,0,.14); }
+.inv-actionbar { display:flex; justify-content:space-between; align-items:center; gap: 10px; padding: 8px; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; background: rgba(0,0,0,.08); margin: 10px 0; }
+.inv-actionbar__group { display:flex; gap: 8px; align-items:center; flex-wrap: wrap; }
+.inv-actionbar .btn--danger { color: #fff; }
+.inv-pdfbar { display:flex; gap: 8px; align-items:center; justify-content:flex-end; margin: 6px 0 10px; }
+.inv-version-picker { display:flex; gap: 10px; align-items:center; }
+.inv-version-picker .inv-input { min-width: 240px; }
+.inv-checklist { display:flex; flex-direction:column; gap:8px; }
+.inv-check { display:flex; gap:10px; align-items:flex-start; color: var(--text-main); font-size: 13px; }
+.inv-check input { margin-top: 2px; }
+.inv-flash { margin: 10px 0 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.10); color: var(--text-main); }
+.inv-flash[data-kind="success"] { border-color: rgba(81,216,138,.35); background: rgba(81,216,138,.12); }
+.inv-flash[data-kind="error"] { border-color: rgba(255,85,119,.30); background: rgba(255,85,119,.12); }
+
+@media (max-width: 980px) {
+  .inv-split { grid-template-columns: 1fr; }
+  .inv-grid { grid-template-columns: 1fr; }
+}

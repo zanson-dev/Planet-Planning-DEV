@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <title>
+      {{ (navigation.settings.app_title if navigation.settings and navigation.settings.app_title else app_name or "Kalkyl") }}
+      {% if title %} – {{ title }}{% endif %}
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {# Keep existing global styles so current views render correctly inside panels #}
+    {% set bem_blocks = [
+      "toolbar",
+      "modal",
+      "wrapper",
+      "layout-flex",
+      "layout-grid",
+      "layout-page",
+      "layout-section",
+      "text-fields",
+      "header",
+      "gradient-background",
+      "section",
+      "layout-spacing",
+      "utils",
+      "project-list",
+      "project-edit",
+      "logbook",
+      "overview-page",
+      "overview-table",
+      "overview-row",
+      "overview-status",
+      "task-page",
+      "task-details",
+      "task-actions",
+      "task-field",
+      "task-progress-bar",
+      "task-status",
+      "gantt-board",
+      "main-page",
+      "main-actions",
+      "main-section",
+      "auth",
+      "forms"
+    ] %}
+
+    {% for block in bem_blocks %}
+      <link rel="stylesheet" href="/static/css/blocks/{{ block }}.css" />
+    {% endfor %}
+    <link rel="stylesheet" href="/static/css/blocks/button.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+
+    {# Scaffolding UI #}
+    <link rel="stylesheet" href="/static/css/scaffold/sidebar.css" />
+    <link rel="stylesheet" href="/static/css/scaffold/tiles.css" />
+
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+  </head>
+  <body class="layout scaffold-shell">
+    {% include "additions/hugeicons_sprite.html" %}
+
+    <div class="app-shell" data-scaffold-shell>
+      {% include "partials/scaffold_sidebar.html" %}
+      {% include "partials/scaffold_workspace.html" %}
+    </div>
+
+    <script>
+      window.__SCAFFOLD_NAVIGATION__ = {{ navigation | tojson }};
+      {% set _full = request.full_path %}
+      {% if _full.endswith('?') %}{% set _full = _full[:-1] %}{% endif %}
+      window.__SCAFFOLD_CURRENT_PATH__ = {{ _full | tojson }};
+    </script>
+
+    <script src="/static/js/settings.js"></script>
+    <script>window.__APP_LOGGER__ = {{ app_logger_ui | tojson }};</script>
+    <script src="/static/logging/logger.js"></script>
+    <script src="/static/js/scaffold/utils_state.js"></script>
+    <script src="/static/js/scaffold/tiles.js"></script>
+    <script src="/static/js/scaffold/sidebar.js"></script>
+
+    {# Existing app scripts (now used inside scaffold panels) #}
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/modal_project.js"></script>
+    <script src="/static/js/project_details.js"></script>
+    <script src="/static/js/project_deviations.js"></script>
+    <script src="/static/js/project_deviation_detail.js"></script>
+    <script src="/static/js/project_diary.js"></script>
+    <script src="/static/js/project_issues.js"></script>
+    <script src="/static/js/project_logbook.js"></script>
+    <script src="/static/js/project_time.js"></script>
+    <script src="/static/js/project_cost_estimate.js"></script>
+    <script src="/static/js/time_entries.js"></script>
+    <script src="/static/js/time_overview.js"></script>
+    <script src="/static/js/admin_users_inline.js"></script>
+    <script src="/static/js/admin_roles.js"></script>
+    <script src="/static/js/admin_permissions.js"></script>
+    <script src="/static/invoices/invoices.js"></script>
+  </body>
+</html>

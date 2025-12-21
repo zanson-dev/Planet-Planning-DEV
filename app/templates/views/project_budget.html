@@ -1,0 +1,246 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<style>
+  .budget-card { background: var(--bg-card, #0b1220); border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); max-width: 1080px; margin: 0 auto; border: 1px solid rgba(255,255,255,0.06); }
+  .budget-summary { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+  .summary-tile { padding: 16px; border-radius: 14px; background: var(--bg-card, #111827); border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 24px rgba(0,0,0,0.25); color: #f9fafb; }
+  .summary-tile--alt { background: var(--bg-card, #111827); }
+  .summary-label { font-size: 13px; letter-spacing: 0.02em; color: rgba(255,255,255,0.72); text-transform: uppercase; font-weight: 700; }
+  .summary-value { font-size: 26px; font-weight: 700; color: #ffffff; }
+  .summary-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .budget-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .budget-field { display: flex; flex-direction: column; gap: 4px; color: rgba(255,255,255,0.8); }
+  .budget-label { font-weight: 600; color: rgba(255,255,255,0.7); font-size: 13px; }
+  .budget-value { background: #111827; border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; min-height: 40px; color: #f9fafb; }
+  .category-grid { width: 100%; border-collapse: collapse; margin-top: 16px; color: #f9fafb; }
+  .category-grid th, .category-grid td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+  .category-grid input { width: 110px; background: #0b1220; border: 1px solid rgba(255,255,255,0.1); color: #f9fafb; border-radius: 8px; padding: 6px 8px; }
+  .muted { color: rgba(255,255,255,0.65); }
+  .budget-create-intro { font-size: 12px; font-weight: 600; margin: 8px 0 12px; color: rgba(255,255,255,0.75); }
+  .budget-create .project-edit__input, .budget-create .project-edit__textarea { font-size: 15px; background: #0b1220; border: 1px solid rgba(255,255,255,0.1); color: #f9fafb; }
+  .inline-label { cursor: pointer; display: inline-block; min-height: 20px; min-width: 110px; }
+  .inline-input { width: 100%; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list" style="margin-bottom: 48px;">
+    <div class="wrapper project-list__header" style="max-width: calc(1080px + 48px); width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center; padding: 0; box-sizing: border-box;">
+        <h3 class="project-list-page__title">Budget för {{ project.name }}</h3>
+        <div class="project-list-page__actions" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;">
+            <a class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" href="/project" title="Tillbaka" aria-label="Tillbaka">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Tillbaka</span>
+            </a>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn btn--primary btn--small btn--icon" type="button" style="padding:8px 12px;font-size:12px; white-space: nowrap;" onclick='openProjectEditModal({{ project | tojson | safe }})' title="Redigera projekt" aria-label="Redigera projekt">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-edit"></use></svg>
+                    <span class="sr-only">Redigera projekt</span>
+                </button>
+                {% if budget %}
+                <button form="budget-item-form" class="btn btn--primary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" title="Spara budget" aria-label="Spara budget">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara budget</span>
+                </button>
+                <button type="button" class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" onclick="restoreBudgetDefaults()" title="Återställ default" aria-label="Återställ default">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-refresh"></use></svg>
+                    <span class="sr-only">Återställ default</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="budget-card">
+        {% if budget %}
+        {% set budget_total = budget.total_amount or 0 %}
+        {% set allocated = summary.total or 0 %}
+        {% set remaining = (budget_total | float) - (allocated | float) %}
+        <div class="budget-summary">
+            <div class="summary-tile">
+                <div class="summary-label">Total budget</div>
+                <div class="summary-value">{{ "{:,.0f}".format(budget_total|float) }} {{ budget.currency }}</div>
+                <div class="summary-sub">Planerad ram</div>
+            </div>
+            <div class="summary-tile summary-tile--alt">
+                <div class="summary-label">Allokerat</div>
+                <div class="summary-value">{{ "{:,.0f}".format(allocated|float) }} {{ budget.currency }}</div>
+                <div class="summary-sub">Summa av budgetposter</div>
+            </div>
+            <div class="summary-tile summary-tile--alt">
+                <div class="summary-label">Återstår</div>
+                <div class="summary-value">{{ "{:,.0f}".format(remaining|float) }} {{ budget.currency }}</div>
+                <div class="summary-sub">Kvar att fördela</div>
+            </div>
+            <div class="summary-tile">
+                <div class="summary-label">Antal poster</div>
+                <div class="summary-value">{{ summary.count }}</div>
+                <div class="summary-sub">Registrerade rader</div>
+            </div>
+        </div>
+
+        <form id="budget-item-form" action="/project/{{ project.id }}/budget/item" method="POST">
+            <table class="category-grid">
+                <thead>
+                    <tr>
+                        <th>Budgetkategori</th>
+                        <th>Beskrivning</th>
+                        <th>Budget</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in categories %}
+                    {% set item = items_by_cat.get(c.category_id) %}
+                    {% set budget_cat_total = budget_totals_by_cat.get(c.category_id, 0) %}
+                    {% if item or budget_cat_total %}
+                    <tr>
+                        <td>
+                            {{ c.name }}
+                            <input type="hidden" name="budget_category_id_{{ c.category_id }}" value="{{ c.category_id }}">
+                        </td>
+                        <td>
+                            <span class="muted">{{ c.description or "—" }}</span>
+                        </td>
+                        <td>
+                            <span class="inline-label muted" data-target="unit_cost_{{ c.category_id }}">{{ "{:,.0f}".format((item.unit_cost if item else budget_cat_total)|float) }}</span>
+                            <input name="unit_cost_{{ c.category_id }}" type="number" step="0.01" class="project-edit__input inline-input" value="{{ (item.unit_cost if item else budget_cat_total)|float }}">
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                    <tr>
+                        <td colspan="3" style="text-align:right;">
+                            <button type="button" class="btn btn--secondary btn--small btn--icon" onclick="restoreBudgetDefaults()" title="Visa alla kategorier" aria-label="Visa alla kategorier">
+                                <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+                                <span class="sr-only">Visa alla kategorier</span>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+
+        {% else %}
+        <p class="budget-create-intro">Ingen budget kopplad. Klicka för att skapa en ny.</p>
+        <button class="btn btn--primary btn--icon" type="button" style="margin-top:10px;" onclick="openBudgetCreateModal()" title="Ny budget" aria-label="Ny budget">
+            <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
+            <span class="sr-only">Ny budget</span>
+        </button>
+
+        <div class="modal modal--hidden" id="budgetCreateModal">
+            <div class="modal__dialog">
+                <button class="modal-close" type="button" onclick="closeBudgetCreateModal()" title="Stäng" aria-label="Stäng">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                    <span class="sr-only">Stäng</span>
+                </button>
+                <h3>Ny budget</h3>
+                <form id="budgetCreateForm" action="/project/{{ project.id }}/budget/create" method="POST" class="project-edit__form budget-create" style="margin-top:8px;">
+                    <div class="budget-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <div class="budget-field">
+                            <label class="budget-label">Totalbelopp</label>
+                            <input name="total_amount" type="number" min="0" class="project-edit__input" required placeholder="t.ex. 500000">
+                        </div>
+                        <div class="budget-field">
+                            <label class="budget-label">Förväntad vinst (%)</label>
+                            <input name="expected_profit" type="number" step="0.1" min="0" class="project-edit__input" value="2">
+                        </div>
+                    </div>
+                    <input type="hidden" name="currency" value="SEK">
+                    <div class="project-edit__actions" style="margin-top: 12px; display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn btn--secondary btn--icon" onclick="closeBudgetCreateModal()" title="Avbryt" aria-label="Avbryt">
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
+                            <span class="sr-only">Avbryt</span>
+                        </button>
+                        <button class="btn btn--primary btn--icon" type="submit" title="Spara budget" aria-label="Spara budget">
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                            <span class="sr-only">Spara budget</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% block scripts %}
+<script src="/static/js/modal_project.js"></script>
+<script>
+document.querySelectorAll('.inline-label').forEach(function(lbl) {
+  lbl.addEventListener('click', function() {
+    const targetName = lbl.dataset.target;
+    const input = document.querySelector(`input[name="${targetName}"]`);
+    if (input) {
+      // hide other inputs and show their labels
+      document.querySelectorAll('.inline-input').forEach(function(inp) {
+        if (inp !== input) inp.style.display = 'none';
+      });
+      document.querySelectorAll('.inline-label').forEach(function(otherLbl) {
+        if (otherLbl !== lbl) otherLbl.style.display = 'inline-block';
+      });
+      lbl.style.display = 'none';
+      input.style.display = 'block';
+      input.focus();
+    }
+  });
+});
+
+// Close input on ESC or blur
+document.querySelectorAll('.inline-input').forEach(function(input) {
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      input.style.display = 'none';
+      const lbl = document.querySelector(`.inline-label[data-target="${input.name}"]`);
+      if (lbl) lbl.style.display = 'inline-block';
+    }
+  });
+  input.addEventListener('blur', function() {
+    input.style.display = 'none';
+    const lbl = document.querySelector(`.inline-label[data-target="${input.name}"]`);
+    if (lbl) lbl.style.display = 'inline-block';
+  });
+});
+
+async function cleanupBudget() {
+  const res = await fetch(`/project/{{ project.id }}/budget/cleanup`, { method: "POST" });
+  if (res.ok) {
+    window.location.reload();
+  } else {
+    alert("Kunde inte ta bort rader med 0.");
+  }
+}
+
+async function restoreBudgetDefaults() {
+  const res = await fetch(`/project/{{ project.id }}/budget/restore`, { method: "POST" });
+  if (res.ok) {
+    window.location.reload();
+  } else {
+    alert("Kunde inte återställa standardrader.");
+  }
+}
+
+function openBudgetCreateModal() {
+  document.getElementById("budgetCreateModal").classList.remove("modal--hidden");
+  const form = document.getElementById("budgetCreateForm");
+  if (form) {
+    const totalInput = form.querySelector('input[name="total_amount"]');
+    const profitInput = form.querySelector('input[name="expected_profit"]');
+    if (totalInput) totalInput.focus();
+    if (profitInput && !profitInput.value) profitInput.value = 2;
+  }
+}
+function closeBudgetCreateModal() {
+  document.getElementById("budgetCreateModal").classList.add("modal--hidden");
+}
+
+{% if not budget %}
+document.addEventListener("DOMContentLoaded", () => {
+  openBudgetCreateModal();
+});
+{% endif %}
+</script>
+{% endblock %}
+{% endblock %}

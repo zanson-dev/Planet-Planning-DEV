@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+  <div class="inv-page">
+    <div class="inv-header">
+      <h2>Incoming invoices</h2>
+      <div class="inv-actions">
+        <a class="btn btn--secondary btn--small" href="{{ url_for('incoming_invoices.upload_form') }}">Upload PDF</a>
+        {% if invoice_mode == 'dev' %}
+          <form method="post" action="{{ url_for('incoming_invoices.simulate_incoming') }}">
+            <button class="btn btn--primary btn--small" type="submit">Simulate</button>
+          </form>
+        {% elif invoice_mode == 'prod' %}
+          <form method="post" action="{{ url_for('incoming_invoices.poll_inbox') }}">
+            <button class="btn btn--primary btn--small" type="submit">Poll inbox (IMAP)</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="inv-hint">
+      Mode: <strong>{{ invoice_mode }}</strong>
+    </div>
+    {% if poll_stats %}
+      <div class="inv-hint">
+        Inbox poll: {{ poll_stats.messages }} messages, {{ poll_stats.pdf_saved }} PDFs saved, {{ poll_stats.non_pdf_skipped }} skipped.
+      </div>
+    {% endif %}
+
+    <div class="inv-table-wrap">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Supplier</th>
+            <th>Project</th>
+            <th>Workflow</th>
+            <th>Status</th>
+            <th>Amount</th>
+            <th>Due</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+            <tr>
+              <td>{{ inv.incoming_id }}</td>
+              <td>{{ inv.supplier_name or '-' }}</td>
+              <td>
+                {% if inv.wf_project_id %}
+                  #{{ inv.wf_project_id }}
+                {% elif inv.wf_detected_project_id %}
+                  #{{ inv.wf_detected_project_id }} <span class="muted">(detected)</span>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>
+                {% if inv.wf_state %}
+                  <span class="inv-badge inv-badge--{{ inv.wf_state }}">{{ inv.wf_state }}</span>
+                {% else %}
+                  <span class="muted">no workflow</span>
+                {% endif %}
+                {% if inv.wf_current_step %}
+                  <span class="muted">step {{ inv.wf_current_step }}/3</span>
+                {% endif %}
+                {% if inv.wf_assigned_username %}
+                  <span class="muted">• {{ inv.wf_assigned_username }}</span>
+                {% elif inv.wf_state %}
+                  <span class="muted">• unassigned</span>
+                {% endif %}
+              </td>
+              <td><span class="inv-badge inv-badge--{{ inv.status }}">{{ inv.status }}</span></td>
+              <td>{% if inv.amount is not none %}{{ "%.2f"|format(inv.amount) }}{% endif %} {{ inv.currency }}</td>
+              <td>{{ inv.due_date or '-' }}</td>
+              <td><a class="btn btn--secondary btn--small" href="{{ url_for('incoming_invoices.view_incoming', incoming_id=inv.incoming_id) }}">Open</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="inv-empty">No incoming invoices yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

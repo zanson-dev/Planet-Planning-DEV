@@ -1,0 +1,106 @@
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity .2s ease;
+}
+
+.modal--hidden {
+        display: none;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.modal__dialog,
+.modal-dialog {
+    background: var(--bg-modal, #fff);
+    color: var(--text-main, #0f172a);
+    padding: 24px;
+    border-radius: 12px;
+    width: 95%;
+    max-width: 760px;
+    position: relative;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.project-edit--wide {
+    max-width: 900px;
+}
+
+.modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: var(--text-main, #0f172a);
+        cursor: pointer;
+    }
+
+.modal__dialog .editProject,
+.modal__dialog .modal-close {
+    width: auto;
+    padding: 6px 10px;
+    line-height: 1;
+    background: none;
+    border: none;
+    color: var(--text-main, #0f172a);
+    cursor: pointer;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.project-tabs {
+    display: inline-flex;
+    gap: 8px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+}
+
+.project-tab {
+    border: 1px solid #e5e7eb;
+    background: #f7f8fa;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #0f172a;
+}
+
+.project-tab.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+}
+
+.project-edit__textarea--muted {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    padding: 12px;
+    border-radius: 8px;
+    color: #0f172a;
+}
+
+.project-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.project-detail-row .project-edit__input--readonly {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+}
+

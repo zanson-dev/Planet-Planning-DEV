@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding: 16px 0;">
+    <div>
+      <h2 style="margin:0;">Log detail</h2>
+      <p class="inv-hint" style="margin:4px 0 0;">{{ kind }} #{{ row.event_id if kind != 'audit' else row.audit_id }}</p>
+    </div>
+    <a class="btn btn--secondary btn--small btn--icon" href="/logs?kind={{ kind }}" title="Back" aria-label="Back">
+      <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+      <span class="sr-only">Back</span>
+    </a>
+  </div>
+
+  {% if error %}
+    <div class="inv-flash" data-kind="error">Failed to load log: {{ error }}</div>
+  {% else %}
+    <pre style="background:#0b1220; color:#d1e1ff; padding:12px; border-radius:10px; overflow:auto; max-height: 70vh;">{{ row | tojson(indent=2) }}</pre>
+  {% endif %}
+</div>
+{% endblock %}

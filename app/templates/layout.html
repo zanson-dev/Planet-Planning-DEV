@@ -1,0 +1,126 @@
+
+{% if request.headers.get("X-Scaffold-Fragment") == "1" %}
+  <div class="layout__content space-blue">
+    {{ self.styles() }}
+    {{ self.back_button() }}
+    {{ self.content() }}
+  </div>
+{% else %}
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    {% set bem_blocks = [
+    "toolbar",
+    "modal",
+    "wrapper",
+    "layout-flex",
+    "layout-grid",
+    "layout-page",
+    "layout-section",
+    "text-fields",
+    "header",
+    "gradient-background",
+    "section"
+]   %}
+
+    {% if bem_blocks %}
+    {% for block in bem_blocks %}
+        <link rel="stylesheet" href="/static/css/blocks/{{ block }}.css">
+    {% endfor %}
+    {% endif %}
+    <link rel="stylesheet" href="/static/css/blocks/button.css">
+    <link rel="stylesheet" href="/static/css/base.css" >
+    <meta charset="UTF-8">
+    <title>{{ app_name }}{% if title %} – {{ title }}{% endif %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    <!-- PAGE-SPECIFIC CSS (auto conditional) -->
+    {% block styles %}{% endblock %}
+
+    <style>
+        .layout__back {
+            display: flex;
+            justify-content: center;
+            padding: 8px 16px 0;
+        }
+        .layout__back-inner {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .layout__back .btn {
+            margin-top: 0;
+        }
+        .layout__back--hidden {
+            display: none;
+        }
+    </style>
+
+    <!-- External libs -->
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+
+</head>
+<body class="layout">
+    {% include "additions/hugeicons_sprite.html" %}
+
+    <!-- header     -->
+    
+    {% include "additions/header.html" %}
+
+    <main class="layout__content space-blue">
+        {% block back_button %}
+            <div class="layout__back">
+                <div class="wrapper wrapper--full layout__back-inner">
+                    <button id="layoutBackBtn" type="button" class="btn btn--secondary btn--small btn--icon" title="Tillbaka" aria-label="Tillbaka" onclick="window.history.back()">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                        <span class="sr-only">Tillbaka</span>
+                    </button>
+                </div>
+            </div>
+        {% endblock %}
+        {% block content %}{% endblock %}
+    </main>
+    <!-- footer -->
+     {% include "additions/footer.html" %}
+
+    <script>
+    (function() {
+        const backBtn = document.getElementById("layoutBackBtn");
+        if (!backBtn) return;
+        let target = document.querySelector(".logbook__actions");
+
+        // If there's a logbook header but no actions container, create one so the button sits with other actions.
+        if (!target) {
+            const header = document.querySelector(".logbook__header");
+            if (header) {
+                target = document.createElement("div");
+                target.className = "logbook__actions";
+                header.appendChild(target);
+            }
+        }
+
+        // Other page-level action containers
+        target = target ||
+            document.querySelector(".project-list-page__actions") ||
+            document.querySelector(".header__actions") ||
+            null;
+
+        if (target) {
+            target.prepend(backBtn);
+            const backWrap = document.querySelector(".layout__back");
+            if (backWrap) backWrap.classList.add("layout__back--hidden");
+        }
+    })();
+    </script>
+
+    <script src="/static/js/settings.js"></script>
+    <script>window.__APP_LOGGER__ = {{ app_logger_ui | tojson }};</script>
+    <script src="/static/logging/logger.js"></script>
+    <script src="/static/invoices/invoices.js"></script>
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
+{% endif %}

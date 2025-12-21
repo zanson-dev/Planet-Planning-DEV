@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Tid</p>
+            <h2 class="logbook__title">Tidregistrering</h2>
+            <p class="logbook__subtitle">Registrera tid och koppla den till valfritt projekt.</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project" title="Projekt" aria-label="Projekt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Projekt</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/time/overview" title="Översikt" aria-label="Översikt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-dashboard"></use></svg>
+                <span class="sr-only">Översikt</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Ny registrering</p>
+                <h3 class="logbook-card__title">Lagg till timmar</h3>
+            </div>
+        </div>
+        <form id="globalTimeForm" class="logbook-form logbook-form--split">
+            <div class="logbook-form__fields">
+                <label class="logbook-form__field">
+                    <span>Projekt</span>
+                    <select name="project_id" id="time-project" required>
+                        <option value="">Valj projekt</option>
+                        {% for p in projects %}
+                            <option value="{{ p.id }}">{{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Datum</span>
+                    <input type="date" name="entry_date" required>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Timmar</span>
+                    <input type="number" step="0.25" min="0" name="hours" required placeholder="t.ex. 8">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Aktivitet</span>
+                    <select name="task_id" id="time-task">
+                        <option value="">Ingen koppling</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Avvikelse</span>
+                    <select name="deviation_id" id="time-deviation">
+                        <option value="">Ingen avvikelse</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field logbook-form__field--wide">
+                    <span>Anteckning</span>
+                    <input name="notes" placeholder="Beskrivning av arbetet">
+                </label>
+            </div>
+            <div class="logbook-form__calendar-wrapper">
+                <div class="logbook-calendar logbook-calendar--inline" id="timeCalendar" aria-label="Kalender for tid">
+                    <div class="logbook-calendar__header">
+                        <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Föregående" aria-label="Föregående" data-cal-prev>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                            <span class="sr-only">Föregående</span>
+                        </button>
+                        <div class="logbook-calendar__title" id="timeCalendarTitle">Valj datum</div>
+                        <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Nästa" aria-label="Nästa" data-cal-next>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+                            <span class="sr-only">Nästa</span>
+                        </button>
+                    </div>
+                    <div class="logbook-calendar__weekdays" id="timeCalendarWeekdays"></div>
+                    <div class="logbook-calendar__grid" id="timeCalendarGrid"></div>
+                    <div class="logbook-calendar__footer">
+                        <button type="button" class="btn btn--secondary btn--small btn--icon" title="Idag" aria-label="Idag" data-cal-today>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                            <span class="sr-only">Idag</span>
+                        </button>
+                        <span class="logbook-calendar__selected" id="timeCalendarSelected"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara tid" aria-label="Spara tid">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara tid</span>
+                </button>
+                <div id="timeNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+
+        <div class="logbook-table logbook-table--6">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Projekt</span>
+                <span>Avvikelse</span>
+                <span>Aktivitet</span>
+                <span class="logbook-table__right">Timmar</span>
+                <span></span>
+            </div>
+            {% for e in time_entries %}
+            <div class="logbook-table__row" data-time-entry="{{ e.id }}" data-project-id="{{ e.project_id }}">
+                <span>{{ e.entry_date }}</span>
+                <span>{{ e.project_name or ("Projekt " ~ e.project_id) }}</span>
+                <span>{{ e.deviation_title or "Ingen" }}</span>
+                <span>{{ e.task_name or "Ej satt" }}</span>
+                <span class="logbook-table__right">{{ "%.2f"|format(e.hours) }}</span>
+                <button type="button" class="btn btn--danger btn--ghost btn--small btn--icon logbook-table__delete" data-time-delete="{{ e.id }}" title="Ta bort" aria-label="Ta bort">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                    <span class="sr-only">Ta bort</span>
+                </button>
+                <div class="logbook-table__notes">
+                    {{ e.notes or "Ingen anteckning" }}
+                </div>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga timmar registrerade annu.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="time_entries">
+  {{ {"projects": projects, "entries": time_entries} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.TIME_DATA = {
+    projects: {{ projects | tojson | safe }},
+    entries: {{ time_entries | tojson | safe }},
+};
+</script>
+<script src="/static/js/time_entries.js"></script>
+{% endblock %}

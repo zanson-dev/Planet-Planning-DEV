@@ -1,0 +1,754 @@
+/* ================================
+   GLOBAL MÖRKBLÅ APP-THEME
+   ================================ */
+
+:root {
+    --bg: #0f1624;           /* Huvudbakgrund */
+    --bg-alt: #171f2f;       /* Cards / paneler */
+    --bg-hover: #1d2537;
+    --border: #2a3650;
+
+    --text-main: #e6ecff;    /* Primär text */
+    --text-muted: #9db1d6;   /* Sekundär text */
+
+    --accent: #4ea4ff;
+    --accent-hover: #3a88d7;
+
+    --success: #44d08a;
+    --success-hover: #39b776;
+
+    --danger: #ff4f6a;
+    --danger-hover: #d43f55;
+
+    --table-header: #1a2336;
+    --table-row: #131b29;
+
+    --input-bg: #131b29;
+    --input-border: #2c3956;
+    --input-focus: #4ea4ff;
+
+    --gantt-bg: #171f2f;
+    --gantt-grid: #27314a;
+    --gantt-bar: #4ea4ff;
+    --gantt-progress: #3a88d7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    margin: 0;
+    padding: 30px;
+}
+
+/* ------------------------------
+   GLOBAL CONTAINER / PAGE BLOCKS
+--------------------------------- */
+
+.container, .page, .content-block {
+    background: var(--bg-alt);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 1400px;
+    margin: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+.narrow-container{
+    max-width: 960px;
+}
+
+/* ------------------------------
+   HEADERS
+--------------------------------- */
+
+h1, h2, h3, h4 {
+    color: var(--text-main);
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+p {
+    color: var(--text-muted);
+    margin: 0 0 10px 0;
+}
+
+/* ------------------------------
+   LINKS
+--------------------------------- */
+a, a:visited {
+    color: var(--accent);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* ------------------------------
+   BUTTONS
+--------------------------------- */
+
+button, .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    font-size: 14px;
+}
+button:hover {
+    background: var(--accent-hover);
+}
+
+.btn-success {
+    background: var(--success);
+}
+.btn-success:hover {
+    background: var(--success-hover);
+}
+
+.btn-danger {
+    background: var(--danger);
+}
+.btn-danger:hover {
+    background: var(--danger-hover);
+}
+
+.btn-secondary {
+    background: #2c3956;
+}
+.btn-secondary:hover {
+    background: #344467;
+}
+
+/* ------------------------------
+   INPUTS / FORMS
+--------------------------------- */
+
+input, select, textarea {
+    background: var(--input-bg);
+    color: var(--text-main);
+    border: 1px solid var(--input-border);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--input-focus);
+    box-shadow: 0 0 0 2px rgba(78,164,255,0.3);
+}
+
+/* ------------------------------
+   TABLES
+--------------------------------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--text-main);
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+td {
+    padding: 10px;
+    background: var(--table-row);
+    border-bottom: 1px solid var(--border);
+}
+
+tr:hover td {
+    background: var(--bg-hover);
+}
+
+/* ------------------------------
+   MODALS
+--------------------------------- */
+
+.modal-overlay {
+    background: rgba(0,0,0,0.65);
+}
+
+.modal {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* ------------------------------
+   SLIDE-IN PANEL
+--------------------------------- */
+
+#addPanel {
+    background: var(--bg-alt);
+    border-left: 1px solid var(--border);
+}
+
+#addPanel input, #addPanel select {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+}
+
+/* ------------------------------
+   GANTT CUSTOMIZATION
+--------------------------------- */
+
+.gantt-wrapper {
+    background: var(--gantt-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: auto;
+}
+
+.gantt .grid-header line,
+.gantt .grid-row line {
+    stroke: var(--gantt-grid) !important;
+}
+
+.gantt .bar {
+    fill: var(--gantt-bar) !important;
+    rx: 6px;
+    ry: 6px;
+}
+.gantt .bar-progress {
+    fill: var(--gantt-progress) !important;
+}
+
+.gantt .header, 
+.gantt .header-row,
+.gantt .header-days,
+.gantt .tick {
+    fill: var(--text-muted) !important;
+}
+
+.project_navigation {
+    margin: 5px;
+    button {
+        background-color: transparent;
+    }
+}
+
+.proj {
+    left: 0;
+    margin: 5px;
+    padding: 0;
+    li {
+        color:white;
+        padding:12px;
+        background-color:#1e2c49 ;
+        margin-bottom:8px;
+        border-radius:6px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    };
+    ul {
+        list-style:none; padding:0;
+    }
+}
+.priority-low { color:green; }
+.priority-medium { color:orange; }
+.priority-high { color:red; font-weight:bold; }
+
+/* ------------------------------
+   TOOLTIP
+--------------------------------- */
+
+.task-tooltip {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* ==========================
+   GLOBAL HEADERBAR
+   ========================== */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 99999;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b1220; /* ännu mörkare blå */
+    left: 0;
+    top: 0;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    margin-bottom: 50px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    height: 100px;
+    width: 100px;
+    border-radius: 6px;
+    object-fit: cover;
+
+}
+
+.app-title {
+    font-size: 18px;
+    color: var(--text-main);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* NAVIGATION */
+.topbar-nav {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-item {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.15s ease;
+    padding: 6px 0;
+}
+.nav-item:hover {
+    color: var(--accent);
+}
+
+/* PROFILE BUTTON */
+.profile-btn {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+.profile-btn:hover {
+    background: var(--bg-hover);
+}
+
+.divider {
+    height: 1px;
+   
+}
+.new_project_section {
+    margin-top: 25px;
+    color:white;
+    display: grid;
+    justify-content: left;
+}
+.new_project_section p, input, select, option {
+    color: white;
+}
+
+.new_project_section input {
+    width: 100%;
+}
+.row_section {
+    justify-content: left;
+    align-items: center;
+    gap: 25px;
+    display: flex;
+}
+.col_section {
+    left: 0;
+
+    width: 100%;
+}
+
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+label { font-weight:bold; }
+
+.btn_section {
+    display: flex;
+    justify-self: left;
+    align-items: center;
+}
+
+button {
+    background-color: #0b1220;  
+}
+button:hover {
+    background-color: #2e4572;
+    border: 1px solid var(#0b1220);
+    border-radius: 8px;
+    scale: 110%;
+}
+
+/* ================================
+   CREATE PROJECT MODAL
+   ================================ */
+
+.modal-overlay {
+    position: fixed;
+    display: none;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.modal {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 420px;
+    max-width: 90%;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    animation: fadeInModal .25s ease-out;
+}
+
+@keyframes fadeInModal {
+    from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.modal-close:hover {
+    color: var(--danger);
+}
+
+.modal-form label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+.modal-form input,
+.modal-form select {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* ============================
+   GANTT OVERVIEW
+   ============================ */
+
+.overview-gantt {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.overview-row {
+    background: var(--bg-alt);
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.overview-row:hover {
+    background: var(--bg-hover);
+    transform: translateX(6px);
+}
+
+.overview-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.proj-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text-main);
+}
+.proj-date {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.overview-bar-container {
+    width: 40%;
+    height: 14px;
+    background: #101520;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.overview-bar {
+    height: 100%;
+    width: calc(var(--progress));
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+.overview-bar.delayed {
+    background: var(--danger);
+}
+
+/* ============================
+   GANTT OVERVIEW SECTION TITLES
+   ============================ */
+.section-title {
+    margin-top: 40px;
+    margin-bottom: 12px;
+    color: var(--accent);
+    font-size: 20px;
+    border-left: 4px solid var(--accent);
+    padding-left: 10px;
+}
+
+.empty {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-left: 6px;
+}
+
+/* rows reused */
+.overview-row {
+    background: var(--bg-alt);
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.overview-row:hover {
+    background: var(--bg-hover);
+    transform: translateX(6px);
+}
+
+.overview-bar.empty {
+    background: rgba(255,255,255,0.07);
+}
+
+.overview-bar.delayed {
+    background: var(--danger);
+}
+
+    .gantt-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+           
+            z-index:1;
+        }
+
+        #gantt {
+            min-width: 1200px;
+        }
+
+        .task-legend {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+        }
+        .legend-item {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            padding:4px 8px;
+            border-radius:999px;
+           
+        }
+        .legend-color {
+            width:10px; height:10px;
+            border-radius:50%;
+            border:1px solid #ccc;
+        }
+
+        .task-tooltip {
+            position:fixed;
+            padding:8px 10px;
+            
+            border:1px solid var(--border);
+            border-radius:6px;
+            box-shadow:0 3px 15px rgba(0,0,0,0.15);
+            display:none;
+            z-index:10;
+            font-size:12px;
+        }
+
+        /* Modal (Edit) */
+        .modal-overlay {
+            position:fixed;
+            left:0; top:0;
+            width:100%; height:100%;
+            background:rgba(0,0,0,0.55);
+            display:none;
+            justify-content:center;
+            align-items:center;
+            z-index:999999; /* MAX */
+        }
+        .modal {
+            z-index: 100;
+            background:white;
+            width:95%;
+            max-width:460px;
+            padding:22px 22px 18px;
+            border-radius:12px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.2);
+            animation: pop .25s ease;
+        }
+        @keyframes pop {
+            from { opacity:0; transform:scale(0.9);}
+            to { opacity:1; transform:scale(1);}
+        }
+        .modal h3 {
+            margin-top:0;
+            margin-bottom:8px;
+        }
+        .modal-sub {
+            font-size:12px;
+            color:var(--text-muted);
+            margin-bottom:10px;
+        }
+        .modal-row {
+            display:flex;
+            gap:8px;
+        }
+        .modal label {
+            font-size:12px;
+            font-weight:600;
+            color:var(--text-muted);
+        }
+        .modal input, .modal select {
+            width:100%;
+            padding:8px 9px;
+            margin-top:3px;
+            margin-bottom:10px;
+            border-radius:6px;
+            border:1px solid #ccd2e0;
+            font-size:13px;
+        }
+        .modal-footer {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:6px;
+        }
+
+        /* Add panel */
+        #addPanel {
+            position:fixed;
+            top:0; right:-420px;
+            width:360px;
+            max-width:80%;
+            height:100%;
+            
+            box-shadow:-6px 0 25px rgba(0,0,0,0.15);
+            padding:22px;
+            transition:right .3s ease;
+            z-index:900;
+        }
+        #addPanel.open {
+            right:0;
+        }
+        #addPanel h3 { margin-top:0; margin-bottom:8px; }
+        #addPanel p {
+            margin-top:0;
+            margin-bottom:14px;
+            font-size:12px;
+            color:var(--text-muted);
+        }
+        #addPanel input, #addPanel select {
+            width:100%; padding:8px 10px; margin-bottom:12px;
+            border-radius:6px; border:1px solid #ccd2e0;
+            font-size:13px;
+        }
+
+        /* Responsivitet */
+        @media (max-width: 900px) {
+            body { padding:10px; }
+            .container { padding:16px; }
+            .top-bar { flex-direction:column; align-items:flex-start; gap:8px; }
+            .top-actions { width:100%; flex-wrap:wrap; }
+            .gantt-wrapper { margin:0 -4px; }
+        }
+
+
+/* ==========================
+   RESPONSIV HEADER
+   ========================== */
+
+@media (max-width: 900px) {
+    .topbar-nav {
+        display: none; /* vi lägger till menyknapp snart */
+    }
+
+    .app-title {
+        font-size: 16px;
+    }
+
+    .logo {
+        height: 32px;
+        width: 32px;
+    }
+}
+
+/* ------------------------------
+   RESPONSIVE
+--------------------------------- */
+
+@media (max-width: 900px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+}

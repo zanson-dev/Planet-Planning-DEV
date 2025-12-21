@@ -1,0 +1,188 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Projekt</p>
+            <h2 class="logbook__title">{{ project.project }}</h2>
+            <p class="logbook__subtitle">{{ project.description or "Ingen beskrivning tillagd." }}</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project" title="Tillbaka" aria-label="Tillbaka">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Tillbaka</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/schedule" title="Tidsplan" aria-label="Tidsplan">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                <span class="sr-only">Tidsplan</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/time" title="Tid" aria-label="Tid">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-clock"></use></svg>
+                <span class="sr-only">Tid</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Dagbok</p>
+                <h3 class="logbook-card__title">Dagliga anteckningar</h3>
+            </div>
+            <span class="logbook-card__pill logbook-card__pill--alt">Status</span>
+        </div>
+
+        <form id="diaryForm" class="logbook-form logbook-form--split">
+            <div class="logbook-form__calendar-wrapper">
+                <div class="logbook-calendar" id="diaryCalendar" aria-label="Kalender for dagbok">
+                    <input type="hidden" name="entry_date" id="diary-date" value="{{ (diary_entries[0].entry_date if diary_entries else "") }}">
+                    <div class="logbook-calendar__header">
+                        <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Föregående" aria-label="Föregående" data-cal-prev>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                            <span class="sr-only">Föregående</span>
+                        </button>
+                        <div class="logbook-calendar__title" id="diaryCalendarTitle">Valj datum</div>
+                        <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Nästa" aria-label="Nästa" data-cal-next>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+                            <span class="sr-only">Nästa</span>
+                        </button>
+                    </div>
+                    <div class="logbook-calendar__weekdays" id="diaryCalendarWeekdays"></div>
+                    <div class="logbook-calendar__grid" id="diaryCalendarGrid"></div>
+                    <div class="logbook-calendar__footer">
+                        <button type="button" class="btn btn--secondary btn--small btn--icon" title="Idag" aria-label="Idag" data-cal-today>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                            <span class="sr-only">Idag</span>
+                        </button>
+                        <span class="logbook-calendar__selected" id="diaryCalendarSelected"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="logbook-form__body">
+                <div class="logbook-form__fields">
+                    <label class="logbook-form__field">
+                        <span>Rubrik</span>
+                        <input name="headline" placeholder="Kort rubrik">
+                    </label>
+                    <label class="logbook-form__field">
+                        <span>Antal i teamet</span>
+                        <input type="number" name="crew_count" min="0" placeholder="t.ex. 8">
+                    </label>
+                    <label class="logbook-form__field logbook-form__field--wide">
+                        <span>Bilder</span>
+                        <input type="file" id="diary-images" name="images" accept="image/*" multiple>
+                        <div id="diary-image-list" class="diary-image-list"></div>
+                    </label>
+                </div>
+                <div class="logbook-form__textareas">
+                    <label class="logbook-form__field logbook-form__field--compact">
+                        <span>Progress</span>
+                        <textarea name="progress_notes" rows="2" placeholder="Vad blev gjort?"></textarea>
+                    </label>
+                    <label class="logbook-form__field logbook-form__field--compact">
+                        <span>Risk/Sakerhet</span>
+                        <textarea name="safety_notes" rows="2" placeholder="Sakerhetsnoteringar"></textarea>
+                    </label>
+                    <label class="logbook-form__field logbook-form__field--compact">
+                        <span>Hinder</span>
+                        <textarea name="blockers" rows="2" placeholder="Hinder eller avvikelser"></textarea>
+                    </label>
+                </div>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Lägg till anteckning" aria-label="Lägg till anteckning">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-note-add"></use></svg>
+                    <span class="sr-only">Lägg till anteckning</span>
+                </button>
+                <div id="diaryNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+
+        <div class="logbook-diary logbook-diary--rows">
+            {% if diary_entries %}
+            <div class="logbook-diary__header-row">
+                <span>Datum</span>
+                <span>Rubrik</span>
+                <span>Team</span>
+                <span>Anteckningar</span>
+                <span>Bilder</span>
+                <span></span>
+            </div>
+            {% for d in diary_entries %}
+            <div class="logbook-diary__row" data-diary="{{ d.id }}" data-entry-date="{{ d.entry_date }}">
+                <span class="logbook-diary__cell">{{ d.entry_date }}</span>
+                <span class="logbook-diary__cell">{{ d.headline or "Anteckning" }}</span>
+                <span class="logbook-diary__cell">{{ d.user_name or "Okand" }}{% if d.crew_count %} - {{ d.crew_count }} pers{% endif %}</span>
+                <div class="logbook-diary__cell logbook-diary__cell--notes">
+                    {% if d.progress_notes %}
+                        <div><strong>Progress:</strong> {{ d.progress_notes }}</div>
+                    {% endif %}
+                    {% if d.safety_notes %}
+                        <div><strong>Sakerhet:</strong> {{ d.safety_notes }}</div>
+                    {% endif %}
+                    {% if d.blockers %}
+                        <div><strong>Hinder:</strong> {{ d.blockers }}</div>
+                    {% endif %}
+                    {% if not d.progress_notes and not d.safety_notes and not d.blockers %}
+                        <div class="logbook__empty">Inga detaljer sparade.</div>
+                    {% endif %}
+                </div>
+                <div class="logbook-diary__cell logbook-diary__cell--images">
+                    {% if d.images %}
+                    <div class="diary-carousel" data-diary-carousel="{{ d.id }}">
+                        <button type="button" class="diary-carousel__btn btn--icon" title="Föregående bild" aria-label="Föregående bild" data-carousel-prev>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                            <span class="sr-only">Föregående bild</span>
+                        </button>
+                        <div class="diary-carousel__viewport">
+                            {% for img in d.images %}
+                        <img src="{{ img.url }}" alt="Diary image" class="diary-carousel__img" onerror="this.style.display='none'">
+                        {% endfor %}
+                    </div>
+                        <button type="button" class="diary-carousel__btn btn--icon" title="Nästa bild" aria-label="Nästa bild" data-carousel-next>
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+                            <span class="sr-only">Nästa bild</span>
+                        </button>
+                    </div>
+                    {% else %}
+                    <span class="logbook__empty">Inga bilder</span>
+                    {% endif %}
+                </div>
+                <button type="button" class="btn btn--ghost btn--danger btn--small btn--icon logbook-diary__delete" data-diary-delete="{{ d.id }}" title="Ta bort" aria-label="Ta bort">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                    <span class="sr-only">Ta bort</span>
+                </button>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="logbook__empty">Inga dagboksnoteringar annu.</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="project_diary">
+  {{ {"projectId": project.id, "projectName": project.project, "diaryEntries": diary_entries} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.LOGBOOK_DATA = {
+    projectId: {{ project.id }},
+    projectName: {{ project.project | tojson }},
+    diaryEntries: {{ diary_entries | tojson | safe }},
+};
+</script>
+<script src="/static/js/project_diary.js"></script>
+{% endblock %}

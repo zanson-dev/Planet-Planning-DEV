@@ -1,0 +1,96 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Tid</p>
+            <h2 class="logbook__title">Oversikt</h2>
+            <p class="logbook__subtitle">Samlad vy over registrerad tid per projekt och dag.</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/time" title="Registrera" aria-label="Registrera">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-clock"></use></svg>
+                <span class="sr-only">Registrera</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Tid</p>
+                <h3 class="logbook-card__title">Alla registreringar</h3>
+            </div>
+        </div>
+
+        <div class="logbook-calendar logbook-calendar--inline" id="timeCalendar" aria-label="Kalender for tid">
+            <div class="logbook-calendar__header">
+                <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Föregående" aria-label="Föregående" data-cal-prev>
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                    <span class="sr-only">Föregående</span>
+                </button>
+                <div class="logbook-calendar__title" id="timeCalendarTitle">Valj datum</div>
+                <button type="button" class="btn btn--ghost btn--small btn--icon logbook-calendar__nav" title="Nästa" aria-label="Nästa" data-cal-next>
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-right"></use></svg>
+                    <span class="sr-only">Nästa</span>
+                </button>
+            </div>
+            <div class="logbook-calendar__weekdays" id="timeCalendarWeekdays"></div>
+            <div class="logbook-calendar__grid" id="timeCalendarGrid"></div>
+            <div class="logbook-calendar__footer">
+                <button type="button" class="btn btn--secondary btn--small btn--icon" title="Idag" aria-label="Idag" data-cal-today>
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                    <span class="sr-only">Idag</span>
+                </button>
+                <span class="logbook-calendar__selected" id="timeCalendarSelected"></span>
+            </div>
+        </div>
+
+        <div class="logbook-table logbook-table--6">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Projekt</span>
+                <span>Avvikelse</span>
+                <span>Anvandare</span>
+                <span class="logbook-table__right">Timmar</span>
+                <span>Anteckning</span>
+            </div>
+            {% for e in time_entries %}
+            <div class="logbook-table__row">
+                <span>{{ e.entry_date }}</span>
+                <span>{{ e.project_name or ("Projekt " ~ e.project_id) }}</span>
+                <span>{{ e.deviation_title or "Ingen" }}</span>
+                <span>{{ e.user_name or "Okand" }}</span>
+                <span class="logbook-table__right">{{ "%.2f"|format(e.hours) }}</span>
+                <span>{{ e.notes or "-" }}</span>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga tidregistreringar funna.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="time_overview">
+  {{ {"entries": time_entries} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.TIME_OVERVIEW = {
+    entries: {{ time_entries | tojson | safe }},
+};
+</script>
+<script src="/static/js/time_overview.js"></script>
+{% endblock %}

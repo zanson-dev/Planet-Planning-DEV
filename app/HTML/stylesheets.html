@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        
+    {{        
+        import StyleLoader, fetchOnAndOneStyles from '../script/css.js';
+
+        const styleLoader = new StyleLoader(fetchOnAndOneStyles());
+        const docs = styleLoader.loadStyles();
+    }}
+    {%for doc in docs %}
+    <link rel="stylesheet" href="{{ doc.path }}">
+    {% endfor %}
+    </head>
+
+
+</html>

@@ -1,0 +1,29 @@
+<div class="overview-table__row overview-row">
+
+    <div class="overview-row__name">
+        <a href="/project/{{ project.id }}" class="overview-row__link">
+            {{ project.name }}
+        </a>
+    </div>
+
+    <div class="overview-row__start">
+        {{ project.start }}
+    </div>
+
+    <div class="overview-row__end">
+        {{ project.end }}
+    </div>
+
+    <div class="overview-row__progress">
+        {{ project.progress }}%
+    </div>
+
+    <div class="overview-row__status">
+
+        <span class="overview-status overview-status--{{ project.status_class }}">
+            {{ project.status_label }}
+        </span>
+
+    </div>
+
+</div>

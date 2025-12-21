@@ -1,0 +1,9 @@
+requests
+beautifulsoup4
+pandas
+flask
+sqlite-utils
+flask-socketio
+pyyaml
+reportlab
+pypdf

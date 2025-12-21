@@ -1,0 +1,19 @@
+.calc-result {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-hover);
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.calc-result__label {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.calc-result__value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+}

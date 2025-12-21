@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook">
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">Avvikelser</p>
+            <h2 class="logbook__title">{{ project.project }}</h2>
+            <p class="logbook__subtitle">Arbeten utanför ursprungligt avtal.</p>
+        </div>
+        <div class="logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/details" title="Projekt" aria-label="Projekt">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Projekt</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Issues" aria-label="Issues">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-bug"></use></svg>
+                <span class="sr-only">Issues</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Ny avvikelse</p>
+                <h3 class="logbook-card__title">Lägg till arbete</h3>
+            </div>
+        </div>
+        <form id="deviationForm" class="logbook-form">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Titel</span>
+                    <input name="title" required>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Påverkan</span>
+                    <input name="impact" placeholder="T.ex. extra kostnad/tid">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Beskrivning</span>
+                <textarea name="description" rows="3"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara avvikelse" aria-label="Spara avvikelse">
+                    <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
+                    <span class="sr-only">Spara avvikelse</span>
+                </button>
+                <div id="deviationNotice" class="logbook__notice" hidden></div>
+            </div>
+        </form>
+
+        <div class="logbook-table logbook-table--6">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Titel</span>
+                <span>Påverkan</span>
+                <span>Skapad av</span>
+                <span>Beskrivning</span>
+                <span></span>
+            </div>
+            {% for d in deviations %}
+            <div class="logbook-table__row" data-deviation="{{ d.deviation_id }}">
+                <span>{{ d.created_at.split(" ")[0] if d.created_at else "" }}</span>
+                <span>{{ d.title }}</span>
+                <span>{{ d.impact or "-" }}</span>
+                <span>{{ d.creator_name or "Okänd" }}</span>
+                <span>{{ d.description or "-" }}</span>
+                <div class="logbook-table__actions">
+                    <a class="btn btn--secondary btn--small btn--icon logbook-table__delete" href="/project/{{ project.id }}/deviations/{{ d.deviation_id }}" title="Detaljer" aria-label="Detaljer">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-view"></use></svg>
+                        <span class="sr-only">Detaljer</span>
+                    </a>
+                    <button type="button" class="btn btn--ghost btn--danger btn--small btn--icon logbook-table__delete" data-deviation-delete="{{ d.deviation_id }}" title="Ta bort" aria-label="Ta bort">
+                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
+                        <span class="sr-only">Ta bort</span>
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <p class="logbook__empty">Inga avvikelser registrerade.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script type="application/json" data-scaffold-context="project_deviations">
+  {{ {"projectId": project.id} | tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.PROJECT_DEVIATION_DATA = {
+    projectId: {{ project.id }},
+};
+</script>
+<script src="/static/js/project_deviations.js"></script>
+{% endblock %}

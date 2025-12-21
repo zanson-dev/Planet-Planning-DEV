@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/invoices/invoices.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding: 16px 0;">
+    <div>
+      <h2 style="margin:0;">Logs</h2>
+      <p class="inv-hint" style="margin:4px 0 0;">Admin-only. Sanitized metadata only.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn btn--secondary btn--small btn--icon" href="/logs/export?kind={{ kind }}" title="Export JSON" aria-label="Export JSON">
+        <svg class="hi-icon" aria-hidden="true"><use href="#hi-download"></use></svg>
+        <span class="sr-only">Export JSON</span>
+      </a>
+      <a class="btn btn--secondary btn--small btn--icon" href="/logs/export?kind={{ kind }}&format=csv" title="Export CSV" aria-label="Export CSV">
+        <svg class="hi-icon" aria-hidden="true"><use href="#hi-download"></use></svg>
+        <span class="sr-only">Export CSV</span>
+      </a>
+    </div>
+  </div>
+
+  {% if error %}
+    <div class="inv-flash" data-kind="error">Failed to load logs: {{ error }}</div>
+  {% endif %}
+
+  <form method="get" action="/logs" id="logFilters" class="inv-form" style="padding: 12px;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <label class="logbook-form__field" style="min-width: 140px;">
+        <span>Kind</span>
+        <select name="kind" id="logsKind">
+          <option value="event" {% if kind != 'audit' %}selected{% endif %}>event</option>
+          <option value="audit" {% if kind == 'audit' %}selected{% endif %}>audit</option>
+        </select>
+      </label>
+      <label class="logbook-form__field" style="min-width: 200px;">
+        <span>Since (ISO)</span>
+        <input name="since" value="{{ q.get('since','') }}" placeholder="YYYY-MM-DDTHH:MM:SS">
+      </label>
+      <label class="logbook-form__field" style="min-width: 200px;">
+        <span>Until (ISO)</span>
+        <input name="until" value="{{ q.get('until','') }}" placeholder="YYYY-MM-DDTHH:MM:SS">
+      </label>
+      <label class="logbook-form__field" style="min-width: 120px;">
+        <span>User ID</span>
+        <input name="user_id" value="{{ q.get('user_id','') }}" placeholder="42">
+      </label>
+      <div data-kind="audit" style="display:{% if kind == 'audit' %}contents{% else %}none{% endif %};">
+        <label class="logbook-form__field" style="min-width: 200px;">
+          <span>Entity type</span>
+          <input name="entity_type" value="{{ q.get('entity_type','') }}" placeholder="invoice:incoming">
+        </label>
+        <label class="logbook-form__field" style="min-width: 120px;">
+          <span>Entity id</span>
+          <input name="entity_id" value="{{ q.get('entity_id','') }}" placeholder="123">
+        </label>
+        <label class="logbook-form__field" style="min-width: 160px;">
+          <span>Action</span>
+          <input name="action" value="{{ q.get('action','') }}" placeholder="incoming.approved">
+        </label>
+      </div>
+      <div data-kind="event" style="display:{% if kind != 'audit' %}contents{% else %}none{% endif %};">
+        <label class="logbook-form__field" style="min-width: 160px;">
+          <span>Event type</span>
+          <input name="event_type" value="{{ q.get('event_type','') }}" placeholder="api_request">
+        </label>
+        <label class="logbook-form__field" style="min-width: 120px;">
+          <span>Level</span>
+          <input name="level" value="{{ q.get('level','') }}" placeholder="info">
+        </label>
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn btn--primary btn--small btn--icon" type="submit" title="Filter" aria-label="Filter">
+          <svg class="hi-icon" aria-hidden="true"><use href="#hi-filter"></use></svg>
+          <span class="sr-only">Filter</span>
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div id="logsResults">
+    {% include "logs/_table.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById("logFilters");
+  const results = document.getElementById("logsResults");
+  const kindSelect = document.getElementById("logsKind");
+  if (!form || !results || !kindSelect) return;
+
+  const auditBlocks = form.querySelectorAll('[data-kind="audit"]');
+  const eventBlocks = form.querySelectorAll('[data-kind="event"]');
+
+  const updateKindVisibility = () => {
+    const kind = kindSelect.value || "event";
+    auditBlocks.forEach((el) => { el.style.display = (kind === "audit") ? "contents" : "none"; });
+    eventBlocks.forEach((el) => { el.style.display = (kind === "event") ? "contents" : "none"; });
+  };
+
+  let timer = null;
+  let controller = null;
+  const debounce = (fn, wait) => {
+    clearTimeout(timer);
+    timer = setTimeout(fn, wait);
+  };
+
+  const fetchResults = () => {
+    const paramsFull = new URLSearchParams(new FormData(form));
+    const paramsFetch = new URLSearchParams(paramsFull);
+    paramsFetch.set("partial", "1");
+
+    const urlFetch = "/logs?" + paramsFetch.toString();
+    const urlHistory = "/logs?" + paramsFull.toString();
+
+    if (controller) controller.abort();
+    controller = new AbortController();
+
+    fetch(urlFetch, {
+      headers: { "X-Requested-With": "fetch" },
+      signal: controller.signal,
+    })
+      .then((r) => r.text())
+      .then((html) => {
+        results.innerHTML = html;
+        try { window.history.replaceState({}, "", urlHistory); } catch {}
+      })
+      .catch(() => {});
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    updateKindVisibility();
+    fetchResults();
+  });
+
+  form.addEventListener("input", () => {
+    updateKindVisibility();
+    debounce(fetchResults, 250);
+  });
+
+  form.addEventListener("change", () => {
+    updateKindVisibility();
+    debounce(fetchResults, 150);
+  });
+
+  updateKindVisibility();
+})();
+</script>
+{% endblock %}
