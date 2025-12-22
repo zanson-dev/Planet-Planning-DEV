@@ -1,4 +1,13 @@
 {
+
     "python.analysis.extraPaths": [
     "./venv/Lib/site-packages"
-]}
+]
+,
+
+  "deno.enable": true,
+  "deno.unstable": false
+
+
+
+}

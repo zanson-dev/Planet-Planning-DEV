@@ -6,7 +6,7 @@ def _metrics_helper(ctx):
 
 
 def _build_safe_query(ctx):
-    return ctx["helpers"]["build_safe_query"]
+    return ctx["helpers"]["build_safe_query"](ctx)
 
 
 def _kpi_number(ctx, options):
@@ -184,3 +184,4 @@ WIDGETS = [
         "permissions_needed": [],
     },
 ]
+

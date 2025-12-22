@@ -33,5 +33,6 @@
     "scm.diffDecorationsGutterWidth": 3,
     "editor.renderRichScreenReaderContent": true,
     "diffEditor.wordWrap": "off",
-    "editor.wrapOnEscapedLineFeeds": false
+    "editor.wrapOnEscapedLineFeeds": false,
+    "deno.enable": true
 }

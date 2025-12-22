@@ -2,8 +2,13 @@ import os  # [ADDED]
 
 DB_NAME = "planet_planner.sqlite"
 DB_PATH = "/database/"
+
 SECRET_KEY = "1235sE88sdjlle2135569213550"
 DEBUG = True
+
+# Server settings
+SERVER_GATE = 8000
+SERVER_PATH = "127.0.0.1"
 
 # Application settings
 DEBUG = True

@@ -51,11 +51,11 @@ class LocalLLMClient:
     """Local-only LLM client used by PPP."""
 
     def __init__(self) -> None:
-        self.endpoint = os.getenv("PPP_LLM_ENDPOINT", "http://127.0.0.1:11434/api/chat").strip()
-        self.model = os.getenv("PPP_LLM_MODEL", "llama3").strip()
-        self.format = os.getenv("PPP_LLM_FORMAT", "ollama").strip().lower()
+        self.endpoint = os.getenv("LLM_ENDPOINT", "http://127.0.0.1:11434/api/chat").strip()
+        self.model = os.getenv("LLM_MODEL", "llama3").strip()
+        self.format = os.getenv("LLM_FORMAT", "ollama").strip().lower()
         try:
-            self.timeout = int(os.getenv("PPP_LLM_TIMEOUT_SEC", "15"))
+            self.timeout = int(os.getenv("LLM_TIMEOUT_SEC", "15"))
         except Exception:
             self.timeout = 15
 

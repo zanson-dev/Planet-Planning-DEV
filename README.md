@@ -23,7 +23,7 @@ python run.py
 Or use the Windows helper:
 
 ```powershell
-app\start.bat
+shell\start.bat
 ```
 
 The app defaults to a local SQLite database in `app/database/planet_planner.sqlite` (created on first run).
@@ -192,7 +192,7 @@ Nothing was deleted; anything moved here can be restored by moving it back to it
 ### Summary
 
 - **Goal:** Reduce clutter and confusion by moving provably unused/legacy/backup artifacts out of the runtime tree.
-- **Safety:** Server entrypoint is `app/start.bat` (it runs from `app/`), so only items not used by the running Flask app were moved.
+- **Safety:** Server entrypoint is `shell/start.bat` (it runs from repo root), so only items not used by the running Flask app were moved.
 - **Note:** `post_cleanup/app/scaffold/blueprints.py` is a **backup copy** of a refactored file (the live file remains in place).
 
 ### Moved Items

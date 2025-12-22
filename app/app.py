@@ -29,7 +29,7 @@ import yaml
 
 
 
-from config import DB_FILE
+from config import DB_FILE, SERVER_GATE
 from scripts.validateYAML import validate_nav
 
 import time

@@ -5,14 +5,15 @@
             "name": "wsl_init",
             "type": "node",
             "request": "launch",
-            "cwd": "wsl_attach_self${cwd}",
-            "preLaunchTask": "wsl_build_program"
+            //"cwd": "wsl_attach_self${cwd}",
+            //"preLaunchTask": "wsl_build_program"
         },
         {
             "name": "wsl_attach",
             "type": "node",
             "request": "attach",
-            "args": "${command: 'wsl.exe --cd ${workspaceFolder} -- bash -lc \"./attach.sh\"'}"
+            "cwd": "${command: 'wsl.exe --cd ${workspaceFolder} -- bash -lc \"./attach.sh\"'}",
+            "preLaunchTask": "test"
         },
         {
             "name": "wsl_start_debug",
