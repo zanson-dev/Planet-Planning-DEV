@@ -1,29 +1,7 @@
 name: CI/CD Workflow - Deploy to WSL on PR/Push
-
-run-name: Deploy to WSL on PR/Push, if relevant files changed
-
-concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
-
-
-permissions:
-  contents: read
-  id-token: write
-
 on:
   workflow_dispatch:
-  branch_protection_rule:
-    runs-on:
-    group: ${{ github.workflow }}-${{ github.ref }}
 
-jobs:
-  init:
-    runs-on: ubuntu-latest
-   
-    name: BASH
-      script |
-          echo badassss
           
       
         
