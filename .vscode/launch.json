@@ -2,23 +2,24 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "PowerShell Launch Script",
-            "type": "PowerShell",
+            "name": "wsl_init",
+            "type": "node",
             "request": "launch",
-            "script": "${workspaceFolder}/start.bat",
-            "cwd": "${cwd}",
-            "internalConsoleOptions": "neverOpen",
-            "args": [
-                "-debug"
-            ],
-            "postDebugTask": "terminateBatch"
+            "cwd": "wsl_attach_self${cwd}",
+            "preLaunchTask": "wsl_build_program"
         },
         {
-            "name": "PowerShell Attach to Process",
-            "type": "PowerShell",
+            "name": "wsl_attach",
+            "type": "node",
             "request": "attach",
-            "processId": "${command:PickProcess}"
+            "args": "${command: 'wsl.exe --cd ${workspaceFolder} -- bash -lc \"./attach.sh\"'}"
+        },
+        {
+            "name": "wsl_start_debug",
+            "type": "node",
+            "request": "launch",
+            "args": ["wsl.exe --cd ${workspaceFolder} -- bash -lc './start.sh -debug'"],
+            "preLaunchTask": "WSL CI Check"
         }
     ]
 }
-x

@@ -1,0 +1,86 @@
+name: Deploy Pipeline
+
+on:
+  workflow_call:
+    inputs:
+      WSL_CHECKS:
+        description: "Enable WSL checks"
+        required: false
+        default: "false"
+        type: string
+      PY_CHECKS:
+        description: "Enable Python checks"
+        required: false
+        default: "false"
+        type: string
+      LLM_CHECKS:
+        description: "Enable LLM checks"
+        required: false
+        default: "false"
+        type: string
+      WSL_INIT_APPS:
+        description: "Initialize apps in WSL"
+        required: false
+        default: "false"
+        type: string
+      PPP_CI_ONLY:
+        description: "Run CI only"
+        required: false
+        default: "false"
+        type: string
+
+jobs:
+  stage:
+    name: Stage
+    runs-on: ubuntu-latest
+    environment: stage
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Stage checks
+        run: |
+          set -euo pipefail
+          echo "Stage checks start"
+          echo "WSL_CHECKS=${{ inputs.WSL_CHECKS }}"
+          echo "PY_CHECKS=${{ inputs.PY_CHECKS }}"
+          echo "LLM_CHECKS=${{ inputs.LLM_CHECKS }}"
+          echo "WSL_INIT_APPS=${{ inputs.WSL_INIT_APPS }}"
+          echo "PPP_CI_ONLY=${{ inputs.PPP_CI_ONLY }}"
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    environment: test
+    needs: stage
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Test checks
+        run: |
+          set -euo pipefail
+          echo "Test checks start"
+
+  prod:
+    name: Prod
+    runs-on: ubuntu-latest
+    environment: prod
+    needs: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prod checks
+        run: |
+          set -euo pipefail
+          echo "Prod checks start"
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: prod
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          echo "Deploy start"

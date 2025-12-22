@@ -40,3 +40,5 @@ Table widgets use a strict allowlist defined in `app/services/widgets_service.py
 
 ## Seed Data
 Use `DashboardsService.seed_defaults(user_id)` to create the sample dashboards and widgets.
+You can run the helper script:
+`python app/scripts/seed_dashboards.py --user-id 1`

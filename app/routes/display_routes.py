@@ -57,6 +57,8 @@ def dashboard_display(route_slug):
             pin_error=pin_error,
         )
 
+    session[f"display_pin_ok:{route_slug}"] = True
+
     dashboard = DashboardsService(g.db).get_dashboard(dashboard_id)
     widgets = WidgetsService(g.db).list_widgets(dashboard_id, include_hidden=False)
     return render_template(

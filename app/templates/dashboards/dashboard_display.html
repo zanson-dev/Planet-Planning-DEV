@@ -41,6 +41,9 @@
 <script type="application/json" data-scaffold-context="dashboard">{{ dashboard | tojson }}</script>
 {% endif %}
 <script type="application/json" data-scaffold-context="widgets">{{ widgets | tojson }}</script>
+{% if display_route %}
+<script type="application/json" data-scaffold-context="display-route">{{ display_route | tojson }}</script>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

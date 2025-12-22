@@ -14,10 +14,10 @@
   }
 
   function cacheKey(widget) {
-    return `${widget.widget_id}:${hashOptions(widget.options)}`;
+    return `${widget.widget_id}:${hashOptions(widget.options)}:${widget.refresh_seconds || 60}`;
   }
 
-  async function fetchWidget(widget, dashboardId, context) {
+  async function fetchWidget(widget, dashboardId, context, displaySlug) {
     const key = cacheKey(widget);
     const entry = cache.get(key) || {};
     if (entry.controller) {
@@ -36,6 +36,7 @@
         widget_id: widget.widget_id,
         dashboard_id: dashboardId,
         context: context || {},
+        display_slug: displaySlug || null,
       }),
       signal: controller.signal,
     });
@@ -66,10 +67,10 @@
       return entry.payload;
     }
     if (entry && entry.payload && staleWhileRevalidate) {
-      fetchWidget(widget, dashboardId, opts && opts.context).catch(() => null);
+      fetchWidget(widget, dashboardId, opts && opts.context, opts && opts.displaySlug).catch(() => null);
       return entry.payload;
     }
-    return fetchWidget(widget, dashboardId, opts && opts.context);
+    return fetchWidget(widget, dashboardId, opts && opts.context, opts && opts.displaySlug);
   }
 
   window.WidgetData = {

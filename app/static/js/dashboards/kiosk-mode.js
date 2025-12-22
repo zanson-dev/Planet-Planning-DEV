@@ -5,8 +5,9 @@
   const Renderers = window.WidgetRenderers;
   const Data = window.WidgetData;
 
-  const dashboard = Ctx.readContext("dashboard", {});
-  const widgets = Ctx.readContext("widgets", []);
+  const dashboard = Ctx.readContext(document, "dashboard", {});
+  const widgets = Ctx.readContext(document, "widgets", []);
+  const displayRoute = Ctx.readContext(document, "display-route", {});
   const grid = document.getElementById("kioskGrid");
   const timeEl = document.getElementById("kioskTime");
 
@@ -32,6 +33,7 @@
     Data.loadWidget(widget, dashboard.dashboard_id, {
       context: { view: "kiosk" },
       staleWhileRevalidate,
+      displaySlug: displayRoute.route_slug,
     })
       .then((payload) => Renderers.renderWidget(card, payload, widget))
       .catch(() => {

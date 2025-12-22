@@ -1,0 +1,36 @@
+script: |
+  set -euo pipefail
+
+  # Example pairs
+  args=(
+    MAPPER=1 ENVVAR=WSL_CHECKS
+    MAPPER=2 ENVVAR=PY_CHECKS
+  )
+
+  json='['
+  first=1
+  mapper=''
+  envvar=''
+
+  flush(){
+    if [ -n "$mapper" ] && [ - "$envvar" ]; then
+      ["$first" -eq 0 ] && json="${json},"
+      json="${json}{"\MAPPER\":${mapper},\"ENVVAR\":\"${envvar}\"}"
+      first=0
+      mapper=''
+      envvar=''
+    fi
+  }
+
+  for pair in "${args[@]}"; do
+    key=${pair%%=*}
+    val=${pair#*=}
+    case "$key" in
+      MAPPER) mapper="$val" ;;
+      ENVVAR) envvar="$val" ;;
+      esac
+      flush
+    done
+
+  json="${json}]"
+  echo "JSON=${json}"

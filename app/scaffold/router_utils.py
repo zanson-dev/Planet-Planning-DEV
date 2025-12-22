@@ -4,6 +4,7 @@ EXEMPT_PREFIXES = (
         "/api/",
         "/socket.io",
         "/config/",
+        "/display/",
         # Invoice PDFs must be served directly (iframes/new tabs) and should not be intercepted by the scaffold shell.
         "/invoices/files/",
         "/__health",

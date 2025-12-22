@@ -1,36 +1,17 @@
 (() => {
   "use strict";
 
-  const modal = document.getElementById("widgetSettingsModal");
-  if (!modal) return;
-  const form = modal.querySelector("#widgetSettingsForm");
-  const optionsEl = modal.querySelector("#widgetOptions");
-  const closeBtn = modal.querySelector(".modal-close");
+  const instances = new Map();
+  let activeInstance = null;
 
-  let current = null;
-  let onSave = null;
-
-  function openModal() {
-    modal.classList.remove("modal--hidden");
-    modal.setAttribute("aria-hidden", "false");
-    const first = modal.querySelector("input, select, textarea");
-    if (first) first.focus();
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
-  let focusCleanup = null;
-
-  function closeModal() {
-    modal.classList.add("modal--hidden");
-    modal.setAttribute("aria-hidden", "true");
-    current = null;
-    onSave = null;
-    if (focusCleanup) {
-      focusCleanup();
-      focusCleanup = null;
-    }
-  }
-
-  function trapFocus() {
+  function trapFocus(modal) {
     const focusable = Array.from(
       modal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"),
     );
@@ -49,13 +30,6 @@
     }
     modal.addEventListener("keydown", handle);
     return () => modal.removeEventListener("keydown", handle);
-  }
-
-  function escapeHtml(text) {
-    return String(text || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
   }
 
   function buildOptionField(key, spec, value) {
@@ -99,7 +73,7 @@
     return row;
   }
 
-  function buildOptions(schema, options) {
+  function buildOptions(optionsEl, schema, options) {
     optionsEl.innerHTML = "";
     const entries = Object.entries(schema || {});
     if (!entries.length) return;
@@ -109,7 +83,7 @@
     });
   }
 
-  function readOptions() {
+  function readOptions(optionsEl) {
     const out = {};
     optionsEl.querySelectorAll("[data-option-key]").forEach((row) => {
       const key = row.dataset.optionKey;
@@ -135,42 +109,103 @@
     return out;
   }
 
-  function open(widget, spec, handleSave) {
-    current = { widget, spec };
-    onSave = handleSave;
-    form.querySelector("#widgetTitle").value = widget.title || "";
-    form.querySelector("#widgetSubtitle").value = widget.subtitle || "";
-    form.querySelector("#widgetRefresh").value = widget.refresh_seconds || 60;
-    form.querySelector("#widgetSource").value = widget.data_source_key || "";
-    buildOptions(spec?.config_schema || {}, widget.options || {});
-    openModal();
-    focusCleanup = trapFocus();
+  function createInstance(modal) {
+    const form = modal.querySelector("#widgetSettingsForm");
+    const optionsEl = modal.querySelector("#widgetOptions");
+    const closeBtn = modal.querySelector(".modal-close");
+    if (!form || !optionsEl) return null;
+
+    let current = null;
+    let onSave = null;
+    let focusCleanup = null;
+    let escHandler = null;
+
+    function openModal() {
+      modal.classList.remove("modal--hidden");
+      modal.setAttribute("aria-hidden", "false");
+      const first = modal.querySelector("input, select, textarea, button");
+      if (first) first.focus();
+      focusCleanup = trapFocus(modal);
+      escHandler = (e) => {
+        if (e.key === "Escape" && !modal.classList.contains("modal--hidden")) closeModal();
+      };
+      document.addEventListener("keydown", escHandler);
+    }
+
+    function closeModal() {
+      modal.classList.add("modal--hidden");
+      modal.setAttribute("aria-hidden", "true");
+      current = null;
+      onSave = null;
+      if (focusCleanup) {
+        focusCleanup();
+        focusCleanup = null;
+      }
+      if (escHandler) {
+        document.removeEventListener("keydown", escHandler);
+        escHandler = null;
+      }
+    }
+
+    function open(widget, spec, handleSave) {
+      current = { widget, spec };
+      onSave = handleSave;
+      form.querySelector("#widgetTitle").value = widget.title || "";
+      form.querySelector("#widgetSubtitle").value = widget.subtitle || "";
+      form.querySelector("#widgetRefresh").value = widget.refresh_seconds || 60;
+      form.querySelector("#widgetSource").value = widget.data_source_key || "";
+      buildOptions(optionsEl, (spec && spec.config_schema) || {}, widget.options || {});
+      openModal();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!current || !onSave) return;
+      const patch = {
+        title: form.querySelector("#widgetTitle").value.trim(),
+        subtitle: form.querySelector("#widgetSubtitle").value.trim(),
+        refresh_seconds: Number(form.querySelector("#widgetRefresh").value || 60),
+        data_source_key: form.querySelector("#widgetSource").value.trim(),
+        options: readOptions(optionsEl),
+      };
+      onSave(patch);
+      closeModal();
+    });
+
+    modal.querySelectorAll("[data-action='cancel']").forEach((btn) => {
+      btn.addEventListener("click", closeModal);
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    return { open };
   }
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!current || !onSave) return;
-    const patch = {
-      title: form.querySelector("#widgetTitle").value.trim(),
-      subtitle: form.querySelector("#widgetSubtitle").value.trim(),
-      refresh_seconds: Number(form.querySelector("#widgetRefresh").value || 60),
-      data_source_key: form.querySelector("#widgetSource").value.trim(),
-      options: readOptions(),
-    };
-    onSave(patch);
-    closeModal();
-  });
+  function init(root) {
+    const scope = root || document;
+    let modal = scope.querySelector("#widgetSettingsModal");
+    if (!modal && scope !== document) {
+      modal = document.querySelector("#widgetSettingsModal");
+    }
+    if (!modal) return;
+    if (modal.dataset.bound) {
+      const existing = instances.get(modal);
+      if (existing) activeInstance = existing;
+      return;
+    }
+    modal.dataset.bound = "1";
+    const instance = createInstance(modal);
+    if (!instance) return;
+    instances.set(modal, instance);
+    activeInstance = instance;
+  }
 
-  modal.querySelectorAll("[data-action='cancel']").forEach((btn) => {
-    btn.addEventListener("click", closeModal);
-  });
-  closeBtn?.addEventListener("click", closeModal);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.classList.contains("modal--hidden")) closeModal();
-  });
+  function open(widget, spec, handleSave) {
+    if (!activeInstance) init(document);
+    if (activeInstance) activeInstance.open(widget, spec, handleSave);
+  }
 
-  window.WidgetSettingsModal = { open };
+  window.WidgetSettingsModal = { init, open };
 })();

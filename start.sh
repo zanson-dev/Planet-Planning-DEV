@@ -1,6 +1,31 @@
 #!/usr/bin/env bash
 
+
+set -e
 set -o pipefail
+
+WSL_CHECKS="${WSL_CHECKS:-0}"
+export WSL_CHECKS
+
+echo "Setting up virtual environment..."
+cd "$(dirname "$0")" || exit 1
+
+<<<'PY'
+import sys
+echo "Using virtual environment: $VENV_DIR"
+if [ "${PPP_VENV_SKIP_INSTALL:-0}" != "1" ]; then
+  "$VENV_PY" -m pip install -r requirements.txt >/dev/null 2>&1
+else
+  echo "Skipping dependency install (PPP_VENV_SKIP_INSTALL=1)."
+fi
+PY
+
+PYTHON_CHECKS="${PYTHON_CHECKS:-1}"
+export PY_CHECKS="$PYTHON_CHECKS"
+
+
+if $PY_CHECKS; then
+
 
 PYTHON_BIN="${PPP_PYTHON_BIN:-}"
 if [ -z "$PYTHON_BIN" ]; then
@@ -12,10 +37,40 @@ if [ -z "$PYTHON_BIN" ]; then
   done
 fi
 if [ -z "$PYTHON_BIN" ]; then
-  echo "Python not found. Install python3 or add python to PATH."
-  exit 1
+  echo "Python not found. Attempting install via apt..."
+  if command -v apt-get >/dev/null 2>&1; then
+    if command -v sudo >/dev/null 2>&1; then
+      sudo apt-get update
+      sudo apt-get install -y python3 python3-venv python3-pip
+    else
+      apt-get update
+      apt-get install -y python3 python3-venv python3-pip
+    fi
+  else
+    echo "apt-get not available. Install python3 or add python to PATH."
+    exit 1
+  fi
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      PYTHON_BIN="$candidate"
+      break
+    fi
+  done
+  if [ -z "$PYTHON_BIN" ]; then
+    echo "Python install failed. Install python3 or add python to PATH."
+    exit 1
+  fi
 fi
 echo "Using Python: $PYTHON_BIN"
+fi
+
+LLM_CHECKS="${LLM_CHECKS:-1}"
+export LLM_CHECKS="$LLM_CHECKS"
+echo "Configuring LLM settings..."
+
+if LLM_CHECKS; then
+  echo "Performing LLM configuration checks..."
+
 
 if [ -z "${PPP_LLM_FORMAT:-}" ]; then
   export PPP_LLM_FORMAT="openai"
@@ -80,6 +135,7 @@ except Exception:
 PY
 }
 
+
 echo "Starting LLM.."
 PPP_LLM_TOTAL=3
 PPP_LLM_MISSING=0
@@ -120,6 +176,7 @@ else
   fi
 fi
 
+
 echo "----success-----"
 if [ -n "${PPP_LLM_FORMAT:-}" ]; then echo "PPP_LLM_FORMAT"; fi
 if [ -n "${PPP_LLM_ENDPOINT:-}" ]; then echo "PPP_LLM_ENDPOINT"; fi
@@ -134,6 +191,16 @@ echo "PPP_LLM_FORMAT = \"${PPP_LLM_FORMAT:-}\""
 echo "PPP_LLM_ENDPOINT = \"${PPP_LLM_ENDPOINT:-}\""
 echo "PPP_LLM_MODEL = \"${PPP_LLM_MODEL:-}\""
 
+
+fi
+
+if [ "$PY_CHECKS" = "1" ] || [ "$WSL_CHECKS" = "1" ] || [ "$LLM_CHECKS" = "1" ]; then
+WSL_INIT_APPS="${WSL_INIT_APPS:-0}"
+export WSL_INIT_APPS="$WSL_INIT_APPS"
+fi
+
+if WSL_INIT_APPS; then
+
 echo "Starting server..."
 cd "$(dirname "$0")" || exit 1
 VENV_DIR="${PPP_VENV_DIR:-.venv}"
@@ -146,11 +213,10 @@ if [ ! -x "$VENV_PY" ]; then
   echo "Virtual environment creation failed."
   exit 1
 fi
-echo "Using virtual environment: $VENV_DIR"
-if [ "${PPP_VENV_SKIP_INSTALL:-0}" != "1" ]; then
-  "$VENV_PY" -m pip install -r requirements.txt >/dev/null 2>&1
-else
-  echo "Skipping dependency install (PPP_VENV_SKIP_INSTALL=1)."
+
+if [ "${PPP_CI_ONLY:-0}" = "1" ]; then
+  echo "CI check complete; skipping server start."
+  exit 0
 fi
 echo "Checking for updates..."
 "$VENV_PY" - <<'PY'
@@ -162,6 +228,7 @@ if __name__ == "__main__":
     socketio.run(app, host="0.0.0.0", port=5000, debug=True)
 PY
 
+fi
 
 if [ -n "${CI:-}" ]; then
   exit 0

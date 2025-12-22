@@ -78,17 +78,18 @@ def revenue_month(db):
 
 
 def tasks_completed_week(db):
-    if not _table_exists(db, "gantt_task"):
+    table = "gantt_task" if _table_exists(db, "gantt_task") else "tasks"
+    if not _table_exists(db, table):
         return {"value": 0, "delta": 0}
     now = _utcnow()
     this_start = _week_start(now)
     last_start = _week_start(this_start - timedelta(days=1))
-    date_expr = "date(COALESCE(updated_at, end, start))"
+    date_expr = "date(COALESCE(updated_at, end, start))" if table == "gantt_task" else "date(COALESCE(updated_at, end_date, start_date))"
     this_val = _safe_scalar(
         db,
         f"""
         SELECT COUNT(*)
-          FROM gantt_task
+          FROM {table}
          WHERE COALESCE(progress, 0) >= 100
            AND {date_expr} >= date(?)
         """,
@@ -98,7 +99,7 @@ def tasks_completed_week(db):
         db,
         f"""
         SELECT COUNT(*)
-          FROM gantt_task
+          FROM {table}
          WHERE COALESCE(progress, 0) >= 100
            AND {date_expr} >= date(?)
            AND {date_expr} < date(?)
@@ -128,9 +129,10 @@ def projects_active(db):
 
 def tasks_completed_series(db, *, period="day", points=12):
     points = max(3, min(int(points or 12), 60))
-    if not _table_exists(db, "gantt_task"):
+    table = "gantt_task" if _table_exists(db, "gantt_task") else "tasks"
+    if not _table_exists(db, table):
         return _series_default(points)
-    date_expr = "date(COALESCE(updated_at, end, start))"
+    date_expr = "date(COALESCE(updated_at, end, start))" if table == "gantt_task" else "date(COALESCE(updated_at, end_date, start_date))"
     now = _utcnow()
     if period == "month":
         start = (now.replace(day=1) - timedelta(days=points * 31)).replace(day=1)
@@ -150,7 +152,7 @@ def tasks_completed_series(db, *, period="day", points=12):
         rows = db.execute(
             f"""
             SELECT {group_expr} AS bucket, COUNT(*) AS count
-              FROM gantt_task
+              FROM {table}
              WHERE COALESCE(progress, 0) >= 100
                AND {date_expr} >= date(?)
              GROUP BY bucket

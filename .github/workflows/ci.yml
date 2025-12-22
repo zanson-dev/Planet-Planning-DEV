@@ -1,0 +1,176 @@
+name: CI/CD Workflow - Deploy to WSL on PR/Push
+
+run-name: Deploy to WSL on PR/Push, if relevant files changed
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+
+permissions:
+  contents: read
+  id-token: write
+
+on:
+  workflow_dispatch:
+  branch_protection_rule:
+    runs-on:
+    group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    steps:
+    - name: BASH
+      uses: bash
+      run: 'echo Initiating startup script....'
+
+
+  wsldeploy:
+    runs-on: ubuntu-latest
+    steps:
+     - name: |
+        './.github/workflows/deploy.yml
+       run: |
+         echo bash .\wsl_deploy.sh env
+
+
+# python controller
+on: [workflow_dispatch]:
+jobs:
+  runs-on: ubuntu-latest
+    shell: bash
+    run: |
+      if PY_CHECKS; then
+        PY_CHECKS = false
+        exit 1
+      if
+      PY_CHECKS = true
+
+
+
+
+  pppCIOnly:
+    runs-on: ubuntu-latest
+    name: CIOnly
+
+        needs: ['github/workflows']
+        steps:
+          - name: Deploy
+            uses: './.github/workflows/deploy.yml (CI Only)'
+            if: ${{ github.event.workflow_run.conclusion == 'success' }}
+               runs-on: bash
+               steps:
+                - name: Trigger CI/CD Workflow
+                  uses: actions/github-script@v6
+                  with:
+                    run:
+                      github-token: ${{ secrets.GITHUB_TOKEN }}
+                      script: |
+                      await github.actions.createWorkflowDispatch({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        workflow_id: 'ci.yml',
+                        ref: context.ref,
+                        inputs: {
+                          WSL_CHECKS: '${{ github.event.inputs.WSL_CHECKS || 'false' }}',
+                          PY_CHECKS: '${{ github.event.inputs.PY_CHECKS || 'false' }}',
+                          LLM_CHECKS: '${{ github.event.inputs.LLM_CHECKS || 'false' }}',
+                          WSL_INIT_APPS: '${{ github.event.inputs.WSL_INIT_APPS || 'false' }}',
+                          PPP_CI_ONLY: '${{ github.event.inputs.PPP_CI_ONLY || 'false' }}'
+                        }
+                        })
+
+
+
+  workflow_call:
+    check_suite:
+      types: [rerequested]
+      jobs:
+        group: ${{ github.workflow }}-${{ github.ref }}
+        cancel-in-progress: true
+
+        types: [completed]
+        jobs:
+          group: ${{ github.workflow }}-${{ github.ref }}
+          cancel-in-progress: true
+          uses: ./.github/workflows/deploy.yml
+          env:
+            PY_CHECKS: "1"
+
+    wsl_deploy:
+      runs-on: ubuntu-latest
+      name: |
+        - ./.github/workflows/deploy.yml
+
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+      push:
+        branches:
+          - main
+          - 'refs/tags/*'
+          - develop
+          - 'feature/**'
+
+
+
+
+
+  on:
+    pull_request:
+      branches:
+        - main
+        - 'refs/tags/*'
+        - develop
+        - 'feature/**'
+      paths: ${{env.ALLPATHS}}
+    push:
+      branches:
+        - main
+        - develop
+        - 'feature/**'
+        - 'release/**'
+        - 'hotfix/**'
+        - 'refs/tags/*'
+      paths: ${{
+        env.ALLPATHS
+        }}
+      tags-ignore: ${{
+        env.ALLTAGS
+        }}
+
+  defaults:
+    run:
+      working-directory: ${{ github.workspace }}
+      shell: bash ./start.sh
+
+
+  jobs:
+    wsl_checks:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+        - name: Set up Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: "3.x"
+        - name: Run start.sh checks
+          run: |
+            chmod +x start.sh
+            CI=1 PPP_CI_ONLY=1 ./start.sh
+
+
+on: [workflow_dispatch]:
+  branch_protection_rule:
+    - name: |
+        bash json.yaml
+      runs-on: ubuntu-latest
+      group: ${{ github.workflow }}-${{ github.ref }}
+
+      cancel-in-progress: true
+
+
+shell:
+  run: |
+    getENV()

@@ -35,6 +35,11 @@ SAFE_TABLES = {
             "assigned_to",
             "updated_at",
             "type",
+            "start_date",
+            "end_date",
+            "assignee",
+            "status",
+            "id",
         ],
     },
     "issues": {
@@ -160,80 +165,95 @@ def _normalize_position(position):
     return {"x": x, "y": y, "w": w, "h": h}
 
 
-def _build_safe_query(data_source_key, options):
-    options = options or {}
-    key = (data_source_key or "").strip()
-    table_key = key.split("db.", 1)[1] if key.startswith("db.") else options.get("table")
-    table_key = str(table_key or "").strip()
-    if not table_key or table_key not in SAFE_TABLES:
-        raise ValueError("Unknown data source")
-    table_spec = SAFE_TABLES[table_key]
-    table = table_spec["table"]
-    allowed = set(table_spec["columns"])
+def _build_safe_query(ctx):
+    db = ctx.get("db")
 
-    columns = options.get("columns") or table_spec["columns"][:5]
-    if isinstance(columns, str):
-        columns = [c.strip() for c in columns.split(",") if c.strip()]
-    columns = [c for c in columns if c in allowed]
-    if not columns:
-        columns = table_spec["columns"][:3]
+    def _inner(data_source_key, options):
+        options = options or {}
+        key = (data_source_key or "").strip()
+        table_key = key.split("db.", 1)[1] if key.startswith("db.") else options.get("table")
+        table_key = str(table_key or "").strip()
+        if not table_key or table_key not in SAFE_TABLES:
+            raise ValueError("Unknown data source")
+        table_spec = SAFE_TABLES[table_key]
+        table = table_spec["table"]
+        if table == "gantt_task" and db and not _table_exists(db, "gantt_task") and _table_exists(db, "tasks"):
+            table = "tasks"
+        if db and not _table_exists(db, table):
+            raise ValueError("Table not available")
+        allowed = list(table_spec["columns"])
+        if db:
+            try:
+                existing = {r["name"] for r in db.execute(f"PRAGMA table_info({table})").fetchall()}
+                allowed = [c for c in allowed if c in existing]
+            except Exception:
+                pass
 
-    where = []
-    params = []
-    filters = options.get("filters") or []
-    if isinstance(filters, dict):
-        filters = [filters]
-    for f in filters:
-        if not isinstance(f, dict):
-            continue
-        col = f.get("column")
-        if col not in allowed:
-            continue
-        op = str(f.get("op") or "eq").lower()
-        value = f.get("value")
-        if op == "eq":
-            where.append(f"{col}=?")
-            params.append(value)
-        elif op == "neq":
-            where.append(f"{col}<>?")
-            params.append(value)
-        elif op == "gt":
-            where.append(f"{col}>?")
-            params.append(value)
-        elif op == "gte":
-            where.append(f"{col}>=?")
-            params.append(value)
-        elif op == "lt":
-            where.append(f"{col}<?")
-            params.append(value)
-        elif op == "lte":
-            where.append(f"{col}<=?")
-            params.append(value)
-        elif op == "contains":
-            where.append(f"{col} LIKE ?")
-            params.append(f"%{value}%")
-        elif op in ("in", "not_in"):
-            if not isinstance(value, list):
+        columns = options.get("columns") or allowed[:5]
+        if isinstance(columns, str):
+            columns = [c.strip() for c in columns.split(",") if c.strip()]
+        columns = [c for c in columns if c in allowed]
+        if not columns:
+            columns = allowed[:3]
+
+        where = []
+        params = []
+        filters = options.get("filters") or []
+        if isinstance(filters, dict):
+            filters = [filters]
+        for f in filters:
+            if not isinstance(f, dict):
                 continue
-            placeholders = ",".join("?" for _ in value)
-            where.append(f"{col} {'NOT IN' if op == 'not_in' else 'IN'} ({placeholders})")
-            params.extend(value)
+            col = f.get("column")
+            if col not in allowed:
+                continue
+            op = str(f.get("op") or "eq").lower()
+            value = f.get("value")
+            if op == "eq":
+                where.append(f"{col}=?")
+                params.append(value)
+            elif op == "neq":
+                where.append(f"{col}<>?")
+                params.append(value)
+            elif op == "gt":
+                where.append(f"{col}>?")
+                params.append(value)
+            elif op == "gte":
+                where.append(f"{col}>=?")
+                params.append(value)
+            elif op == "lt":
+                where.append(f"{col}<?")
+                params.append(value)
+            elif op == "lte":
+                where.append(f"{col}<=?")
+                params.append(value)
+            elif op == "contains":
+                where.append(f"{col} LIKE ?")
+                params.append(f"%{value}%")
+            elif op in ("in", "not_in"):
+                if not isinstance(value, list):
+                    continue
+                placeholders = ",".join("?" for _ in value)
+                where.append(f"{col} {'NOT IN' if op == 'not_in' else 'IN'} ({placeholders})")
+                params.extend(value)
 
-    sql = f"SELECT {', '.join(columns)} FROM {table}"
-    if where:
-        sql += " WHERE " + " AND ".join(where)
+        sql = f"SELECT {', '.join(columns)} FROM {table}"
+        if where:
+            sql += " WHERE " + " AND ".join(where)
 
-    sort = options.get("sort") or {}
-    sort_col = sort.get("column")
-    sort_dir = str(sort.get("direction") or "desc").lower()
-    if sort_col in allowed and sort_dir in ("asc", "desc"):
-        sql += f" ORDER BY {sort_col} {sort_dir.upper()}"
+        sort = options.get("sort") or {}
+        sort_col = sort.get("column")
+        sort_dir = str(sort.get("direction") or "desc").lower()
+        if sort_col in allowed and sort_dir in ("asc", "desc"):
+            sql += f" ORDER BY {sort_col} {sort_dir.upper()}"
 
-    limit = _safe_int(options.get("limit"), 20)
-    limit = max(1, min(limit, 200))
-    sql += " LIMIT ?"
-    params.append(limit)
-    return sql, params, columns
+        limit = _safe_int(options.get("limit"), 20)
+        limit = max(1, min(limit, 200))
+        sql += " LIMIT ?"
+        params.append(limit)
+        return sql, params, columns
+
+    return _inner
 
 
 def _project_status_summary(db, options):
@@ -501,7 +521,9 @@ class WidgetsService:
         spec = self.registry.get(widget.get("widget_type"))
         options = widget.get("options") or {}
         if "options" in patch and spec:
-            options = _validate_schema(spec.get("config_schema"), patch.get("options") or {})
+            merged = dict(options)
+            merged.update(patch.get("options") or {})
+            options = _validate_schema(spec.get("config_schema"), merged)
         position = widget.get("position") or {}
         if "position" in patch:
             position = _normalize_position(patch.get("position") or {})

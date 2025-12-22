@@ -66,6 +66,8 @@ def dashboard_builder(dashboard_id):
     roles = perms.roles()
     if not perms.can_edit(dashboard_id, user_id=user_id, roles=roles):
         return redirect(url_for("dashboards.dashboard_view", dashboard_id=dashboard_id))
+    can_share = perms.can_share(dashboard_id, user_id=user_id, roles=roles)
+    is_admin = perms.is_admin(roles)
     svc = DashboardsService(g.db)
     dashboard = svc.get_dashboard(dashboard_id)
     if not dashboard:
@@ -83,5 +85,7 @@ def dashboard_builder(dashboard_id):
         widgets=widgets,
         registry=registry,
         display_routes=display_routes,
+        can_share=can_share,
+        is_admin=is_admin,
         roles=list(roles),
     )

@@ -112,6 +112,8 @@ def get_dashboard(dashboard_id):
     if not perms.can_view(dashboard_id, user_id=user_id, roles=roles):
         return jsonify({"status": "error", "message": "forbidden"}), 403
     dashboard = svc.get_dashboard(dashboard_id)
+    if not dashboard:
+        return jsonify({"status": "error", "message": "not found"}), 404
     widgets = WidgetsService(g.db).list_widgets(dashboard_id, include_hidden=True)
     return jsonify({"status": "success", "dashboard": dashboard, "widgets": widgets})
 
@@ -129,6 +131,8 @@ def update_dashboard(dashboard_id):
     if not isinstance(patch, dict):
         return jsonify({"status": "error", "message": "invalid payload"}), 400
     dashboard = svc.update_dashboard(dashboard_id, patch, user_id)
+    if not dashboard:
+        return jsonify({"status": "error", "message": "not found"}), 404
     if safe_log_mutation:
         lg = _app_logger()
         if lg:
@@ -155,6 +159,8 @@ def delete_dashboard(dashboard_id):
     hard = request.args.get("hard") == "1" and perms.is_admin(roles)
     if not perms.can_edit(dashboard_id, user_id=user_id, roles=roles):
         return jsonify({"status": "error", "message": "forbidden"}), 403
+    if not svc.get_dashboard(dashboard_id):
+        return jsonify({"status": "error", "message": "not found"}), 404
     if hard:
         svc.delete_dashboard(dashboard_id, user_id)
     else:
@@ -364,16 +370,28 @@ def duplicate_widget(widget_id):
 
 
 @dashboards_api_bp.post("/widgets/data")
-@login_required
 def widget_data():
     payload = request.get_json(silent=True) or {}
     widget_id = payload.get("widget_id")
     dashboard_id = payload.get("dashboard_id")
+    display_slug = payload.get("display_slug")
     if not widget_id or not dashboard_id:
         return jsonify({"status": "error", "message": "missing ids"}), 400
-    ws = WidgetsService(g.db)
     user_id = _user_id()
-    roles = _roles()
+    roles = _roles() if user_id else set()
+    perms = PermissionsService(g.db)
+    if not user_id:
+        if not display_slug:
+            return jsonify({"status": "error", "message": "forbidden"}), 403
+        display = DisplayRoutesDAO(g.db).get_by_slug(display_slug)
+        if not display or int(display["dashboard_id"]) != int(dashboard_id):
+            return jsonify({"status": "error", "message": "forbidden"}), 403
+        if not session.get(f"display_pin_ok:{display_slug}"):
+            return jsonify({"status": "error", "message": "forbidden"}), 403
+    else:
+        if not perms.can_view(dashboard_id, user_id=user_id, roles=roles):
+            return jsonify({"status": "error", "message": "forbidden"}), 403
+    ws = WidgetsService(g.db)
     try:
         data = ws.resolve_widget_data(widget_id, dashboard_id, user_id, roles, payload.get("context") or {})
     except PermissionError:
@@ -431,6 +449,14 @@ def create_display_route():
         pin_hash=pin_hash,
         created_by_user_id=user_id or 0,
     )
+    DashboardsService(g.db).audit(
+        entity_type="DISPLAY_ROUTE",
+        entity_id=display_id,
+        action="CREATE",
+        actor_user_id=user_id or 0,
+        before=None,
+        after={"route_slug": slug, "dashboard_id": dashboard_id},
+    )
     return jsonify({"status": "success", "display_route": dict(dao.get(display_id))})
 
 
@@ -465,6 +491,14 @@ def update_display_route(display_id):
         fields["requires_pin"] = 1 if patch.get("requires_pin") and pin else 0
         fields["pin_hash"] = _hash_pin(pin) if fields["requires_pin"] else None
     dao.update_fields(display_id, **fields)
+    DashboardsService(g.db).audit(
+        entity_type="DISPLAY_ROUTE",
+        entity_id=display_id,
+        action="UPDATE",
+        actor_user_id=user_id or 0,
+        before=None,
+        after=fields,
+    )
     return jsonify({"status": "success", "display_route": dict(dao.get(display_id))})
 
 
@@ -481,6 +515,14 @@ def delete_display_route(display_id):
     if not perms.can_share(route["dashboard_id"], user_id=user_id, roles=roles):
         return jsonify({"status": "error", "message": "forbidden"}), 403
     dao.delete(display_id)
+    DashboardsService(g.db).audit(
+        entity_type="DISPLAY_ROUTE",
+        entity_id=display_id,
+        action="DELETE",
+        actor_user_id=user_id or 0,
+        before={"dashboard_id": route["dashboard_id"]},
+        after=None,
+    )
     return jsonify({"status": "success", "deleted_id": display_id})
 
 
@@ -505,9 +547,16 @@ def add_permission(dashboard_id):
         return jsonify({"status": "error", "message": "forbidden"}), 403
     payload = request.get_json(silent=True) or {}
     subject_type = payload.get("subject_type") or "USER"
+    subject_type = str(subject_type).upper()
+    if subject_type not in {"USER", "ROLE", "TEAM"}:
+        return jsonify({"status": "error", "message": "invalid subject type"}), 400
     subject_id = payload.get("subject_id")
     if subject_id is None:
         return jsonify({"status": "error", "message": "missing subject"}), 400
+    try:
+        subject_id = int(subject_id)
+    except (TypeError, ValueError):
+        return jsonify({"status": "error", "message": "invalid subject"}), 400
     perms.add_permission(
         dashboard_id,
         subject_type,

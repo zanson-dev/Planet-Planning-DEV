@@ -1,8 +1,14 @@
 {
+	"folders": [
+		{
+			"path": "C:/Users/sebas/Documents/Code/Kalkyl"
+		}
+	],
+
   "mcpServers": {
     "context7": {
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp", "--api-key", "YOUR_API_KEY"]
+      "args": ["-y", "@upstash/context7-mcp", "--api-key", "ctx7sk-834465ce-12ae-47b4-82a6-a35d63c679b5"]
     },
     "playwright": {
       "command": "docker",
@@ -13,5 +19,32 @@
         "mcp/playwright"
       ]
     }
-  }
+  },
+
+	"settings": {
+		"chatgpt.openOnStartup": true,
+		"editor.renderRichScreenReaderContent": true,
+		"mcp": {
+			"servers": {
+				"io.github.github/github-mcp-server": {
+					"type": "http",
+					"url": "https://api.githubcopilot.com/mcp/",
+					"headers": {
+						"Authorization": "${input:Authorization}"
+					},
+					"gallery": "https://api.mcp.github.com",
+					"version": "0.26.3"
+				}
+			},
+			"inputs": [
+				{
+					"id": "Authorization",
+					"type": "promptString",
+					"description": "Authentication token (PAT or App token)",
+					"password": true
+				}
+			]
+		}
+	}
+
 }

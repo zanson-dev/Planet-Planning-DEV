@@ -1,0 +1,25 @@
+{   "name": "WSL CI Check",
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label":"test",
+            "type":"shell",
+            "command":"echo off Test task ran successfully! echo on",
+            "promptOnClose": true
+        },
+        {
+            "label": "WSL CI Check",
+            "type": "shell",
+            "command": "wsl.exe",
+            "args": [
+                "--cd",
+                "${workspaceFolder}",
+                "--",
+                "bash",
+                "-lc",
+                "CI=1 ./start.sh"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}

@@ -85,9 +85,10 @@
 
   function renderProgress(body, data) {
     const entries = Object.entries(data || {});
+    const total = entries.reduce((sum, [, value]) => sum + Number(value || 0), 0);
     body.innerHTML = entries
       .map(([label, value]) => {
-        const pct = Math.min(100, Math.max(0, (Number(value) || 0) * 10));
+        const pct = total ? Math.min(100, Math.max(0, (Number(value) || 0) / total * 100)) : 0;
         return `
           <div class="widget-card__progress-row">
             <span>${escapeHtml(label)}</span>

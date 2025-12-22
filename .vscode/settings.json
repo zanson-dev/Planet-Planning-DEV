@@ -3,6 +3,7 @@
         "./app/database/migrations",
         "./app/auth"
     ],
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
     "chatgpt.openOnStartup": true,
     "python.testing.pytestArgs": [
         "."

@@ -12,10 +12,14 @@
         </button>
         <button class="btn btn--secondary btn--small" type="button" data-action="preview">Preview kiosk</button>
         <button class="btn btn--secondary btn--small" type="button" data-action="display-route">Create display route</button>
+        {% if can_share %}
         <button class="btn btn--secondary btn--small" type="button" data-action="share">Share</button>
+        {% endif %}
         <button class="btn btn--secondary btn--small" type="button" data-action="duplicate">Duplicate</button>
         <button class="btn btn--secondary btn--small" type="button" data-action="export">Export JSON</button>
+        {% if is_admin %}
         <button class="btn btn--secondary btn--small" type="button" data-action="import">Import JSON</button>
+        {% endif %}
         <button class="btn btn--primary btn--small btn--icon" type="button" data-action="save" title="Save layout" aria-label="Save layout">
             <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
         </button>
