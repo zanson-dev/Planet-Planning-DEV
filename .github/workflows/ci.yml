@@ -7,8 +7,10 @@ jobs:
   runJob:
     runs-on: ubuntu-latest
     steps:
-      - name: Example
-        run: echo "Hello"
+      - name: Install Python 
+        run: |
+          echo "$SUDO_PASSWORD" | sudo apt-get -update
+          echo "$SUDO_PASSWORD" | sudo apt-get -install -y python3
       
 
           
