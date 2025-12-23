@@ -10,7 +10,7 @@
   box-shadow: 0 8px 30px rgba(15, 25, 45, 0.45), 0 0 16px rgba(58, 111, 218, 0.2);
   color: var(--text-main);
   z-index: 50;
-  overflow: hidden;
+  overflow: visible;
   font-family: "Inter", Arial, sans-serif;
 }
 
@@ -25,6 +25,14 @@
   padding: 12px 14px;
   background: rgba(8, 15, 28, 0.9);
   border-bottom: 1px solid rgba(58, 111, 218, 0.2);
+  position: relative;
+  overflow: visible;
+}
+
+.ppp__assistant {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .ppp__avatar {
@@ -37,6 +45,62 @@
   letter-spacing: 0.5px;
   background: radial-gradient(circle at 30% 30%, #5a85ef, #2a4aa8);
   box-shadow: 0 0 12px rgba(90, 133, 239, 0.35);
+  position: relative;
+  animation: ppp-bob 3.2s ease-in-out infinite;
+}
+
+.ppp__avatar::before,
+.ppp__avatar::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  background: #0b1221;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+.ppp__avatar::before {
+  left: 10px;
+}
+
+.ppp__avatar::after {
+  right: 10px;
+}
+
+.ppp__bubble {
+  position: absolute;
+  bottom: 44px;
+  left: -6px;
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(17, 27, 45, 0.25);
+  background: linear-gradient(160deg, #f6f1cc, #f0e3b2);
+  color: #2a2a1d;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(7, 12, 18, 0.2);
+  animation: ppp-pop 180ms ease-out;
+}
+
+.ppp__bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 18px;
+  width: 10px;
+  height: 10px;
+  background: #f0e3b2;
+  border-left: 1px solid rgba(17, 27, 45, 0.25);
+  border-bottom: 1px solid rgba(17, 27, 45, 0.25);
+  transform: rotate(45deg);
+}
+
+.ppp__bubble-text {
+  display: block;
 }
 
 .ppp__title {
@@ -75,6 +139,10 @@
   border-radius: 50%;
   background: #51d88a;
   box-shadow: 0 0 6px rgba(81, 216, 138, 0.7);
+}
+
+.ppp--nudge .ppp__avatar {
+  animation: ppp-nudge 600ms ease-in-out;
 }
 
 .ppp__body {
@@ -195,5 +263,41 @@
     right: 12px;
     bottom: 12px;
     width: calc(100vw - 24px);
+  }
+}
+
+@keyframes ppp-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes ppp-nudge {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(1px) rotate(4deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes ppp-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/run.py", line 1, in <module>
+    from app.app import create_app
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/app.py", line 14, in <module>
+    from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
+ImportError: cannot import name 'Flask' from 'flask' (unknown location)
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/

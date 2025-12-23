@@ -430,6 +430,179 @@
         ]
       ],
       "recorded_at": "2025-12-21T13:16:15Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:25:08Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          16
+        ],
+        [
+          "form_submit",
+          2
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:25:08Z"
+    },
+    {
+      "kind": "error_activity",
+      "count": 4,
+      "recorded_at": "2025-12-23T06:25:08Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:25:25Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          17
+        ],
+        [
+          "form_submit",
+          2
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:25:25Z"
+    },
+    {
+      "kind": "error_activity",
+      "count": 4,
+      "recorded_at": "2025-12-23T06:25:25Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:26:21Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          13
+        ],
+        [
+          "form_submit",
+          2
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:26:21Z"
+    },
+    {
+      "kind": "error_activity",
+      "count": 4,
+      "recorded_at": "2025-12-23T06:26:21Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:26:27Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          12
+        ],
+        [
+          "form_submit",
+          2
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:26:27Z"
+    },
+    {
+      "kind": "error_activity",
+      "count": 4,
+      "recorded_at": "2025-12-23T06:26:27Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:33:22Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          12
+        ],
+        [
+          "form_submit",
+          2
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:33:22Z"
+    },
+    {
+      "kind": "error_activity",
+      "count": 2,
+      "recorded_at": "2025-12-23T06:33:22Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T06:48:39Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          17
+        ],
+        [
+          "form_submit",
+          1
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "recorded_at": "2025-12-23T06:48:39Z"
     }
   ]
 }

@@ -10,10 +10,27 @@ APP_DIR = os.path.abspath(os.path.dirname(__file__))
 if APP_DIR not in sys.path:
     sys.path.append(APP_DIR)
 
+def _require_expected_python() -> None:
+    venv_dir = os.getenv("VENV_DIR") or os.path.join(REPO_ROOT, ".venv")
+    venv_py = os.path.join(venv_dir, "Scripts", "python.exe")
+    if not os.path.exists(venv_py):
+        venv_py = os.path.join(venv_dir, "bin", "python")
+
+    if os.path.exists(venv_py):
+        if os.path.realpath(sys.executable) != os.path.realpath(venv_py):
+            if os.getenv("ALLOW_NON_VENV") != "1":
+                raise RuntimeError(
+                    "Wrong Python interpreter. Expected venv at "
+                    f"{venv_py}. Set ALLOW_NON_VENV=1 to bypass."
+                )
+
+_require_expected_python()
+
 import sqlite3
 from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
 from datetime import datetime
 
+from invoice_config import configure_invoice
 from scaffold.blueprints import register_blueprints
 from scaffold.api import register_scaffold_api
 from scaffold.context import register_context_processors
@@ -40,13 +57,7 @@ def create_app():
     app.secret_key = os.getenv("SECRET_KEY", "dev")
 
     # ---- Invoicing mode (dev/prod) ----
-    app.config["INVOICE_MODE"] = (os.getenv("INVOICE_MODE") or "dev").strip().lower()
-    app.config["INVOICE_STORAGE_ROOT"] = os.getenv("INVOICE_STORAGE_ROOT") or os.path.join(REPO_ROOT, "invoices", "storage")
-    app.config["INVOICE_ENABLE_DEV_SIMULATIONS"] = (os.getenv("INVOICE_ENABLE_DEV_SIMULATIONS") or "1").strip().lower() not in {"0", "false"}
-    try:
-        app.config["INVOICE_MAX_UPLOAD_BYTES"] = int(os.getenv("INVOICE_MAX_UPLOAD_BYTES") or str(20 * 1024 * 1024))
-    except Exception:
-        app.config["INVOICE_MAX_UPLOAD_BYTES"] = 20 * 1024 * 1024
+    configure_invoice(app, REPO_ROOT)
 
     # ---- Project accounting (auto-created per project) ----
     # Production-safe: enabled by default, but can be turned off via env var for manual control.

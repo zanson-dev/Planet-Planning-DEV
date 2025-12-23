@@ -12,7 +12,7 @@ Sources for this file:
 ### Added
 - Added a `/settings/user_settings` page route that renders `views/settings.html` for the sidebar Settings entry.
 - Added a GitLab CI pipeline (`.gitlab-ci.yml`) that installs deps, validates navigation YAML, and runs `compileall`.
-- Added `DEVELOPMENT_CHANGELOG.md` for ongoing development notes.
+- Added `docs/DEVELOPMENT_CHANGELOG.md` for ongoing development notes.
 
 ### Changed
 - Aligned the settings API to `/api/settings` to match the frontend client in `app/static/js/settings.js`.

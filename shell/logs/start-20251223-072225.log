@@ -1,0 +1,11 @@
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/
+Current database version: 24
+Database is already up to date.
+Traceback (most recent call last):
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/run.py", line 7, in <module>
+    socketio.run(app, host=SERVER_PATH, port=SERVER_GATE, debug=True)
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask_socketio/__init__.py", line 650, in run
+    raise RuntimeError('The Werkzeug web server is not '
+RuntimeError: The Werkzeug web server is not designed to run in production. Pass allow_unsafe_werkzeug=True to the run() method to disable this error.

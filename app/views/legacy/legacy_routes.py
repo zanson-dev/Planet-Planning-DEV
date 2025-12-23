@@ -1,6 +1,6 @@
 from flask import Blueprint
 
-from views import project_views
+from views.projects import project_views
 
 
 legacy_bp = Blueprint("legacy", __name__)

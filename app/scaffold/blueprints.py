@@ -1,16 +1,16 @@
 # Register blueprints
 from flask import g, redirect, render_template, session
-from views.auth_views import auth_bp
-from views.project_views import project_bp, time_bp
-from views.team_views import team_bp
-from views.client_views import client_bp
-from views.projects_views import projects_bp
-from views.admin_views import admin_bp
-from views.legacy_routes import legacy_bp
-from views.settings_views import settings_bp
-from views.generated_views import GENERATED_BLUEPRINTS
-from views.api_views import task_bp
-from views.economy_views import economy_bp
+from views.auth.auth_views import auth_bp
+from views.projects.project_views import project_bp, time_bp
+from views.team.team_views import team_bp
+from views.clients.client_views import client_bp
+from views.projects.projects_views import projects_bp
+from views.admin.admin_views import admin_bp
+from views.legacy.legacy_routes import legacy_bp
+from views.settings.settings_views import settings_bp
+from views.generated.generated_views import GENERATED_BLUEPRINTS
+from views.api.api_views import task_bp
+from views.economy.economy_views import economy_bp
 from services.project_service import ProjectService
 from scaffold.navigation import get_filtered_navigation
 from routes.dashboards_routes import dashboards_bp

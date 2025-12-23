@@ -22,3 +22,10 @@
 {"event": "prompt", "time": "2025-12-21T13:16:15Z", "payload": {"context_size_chars": 27679, "context_tokens_est": 6919, "message_length": 5}}
 {"event": "llm_error", "time": "2025-12-21T13:16:17Z", "payload": {"error": "<urlopen error [WinError 10061] Det gick inte att g\u00f6ra en anslutning eftersom m\u00e5ldatorn aktivt nekade det>"}}
 {"event": "response", "time": "2025-12-21T13:16:17Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-23T06:25:08Z", "payload": {"count": 3}}
+{"event": "suggestions", "time": "2025-12-23T06:25:25Z", "payload": {"count": 3}}
+{"event": "prompt", "time": "2025-12-23T06:26:27Z", "payload": {"context_size_chars": 32936, "context_tokens_est": 8234, "message_length": 5}}
+{"event": "llm_error", "time": "2025-12-23T06:26:27Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-23T06:26:27Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-23T06:33:22Z", "payload": {"count": 3}}
+{"event": "suggestions", "time": "2025-12-23T06:48:39Z", "payload": {"count": 2}}

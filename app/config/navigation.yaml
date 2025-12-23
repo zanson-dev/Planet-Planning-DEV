@@ -172,7 +172,6 @@ sidebar:
       - id: system
         label: System
         icon: server
-        route: /system
         roles: ["ADMIN"]
         children:
           - id: backups

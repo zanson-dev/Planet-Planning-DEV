@@ -1,1 +1,6 @@
 .env
+core.autocrlf = false
+.venv/bin/python
+.venv/
+.venv/
+.venv/

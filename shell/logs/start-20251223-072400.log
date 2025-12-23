@@ -1,0 +1,461 @@
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/
+Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+Current database version: 24
+Database is already up to date.
+ * Serving Flask app 'app.app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+ * Debugger is active!
+ * Debugger PIN: 464-341-435
+127.0.0.1 - - [23/Dec/2025 07:24:22] "[35m[1mGET / HTTP/1.1[0m" 500 -
+Traceback (most recent call last):
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask_socketio/__init__.py", line 42, in __call__
+    return super().__call__(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/engineio/middleware.py", line 74, in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 915, in full_dispatch_request
+    rv = self.preprocess_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/lib/python3.12/site-packages/flask/app.py", line 1291, in preprocess_request
+    rv = self.ensure_sync(before_func)()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scaffold/router.py", line 30, in scaffold_router
+    return render_template("scaffold_shell.html", navigation=get_filtered_navigation())
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scaffold/navigation.py", line 181, in get_filtered_navigation
+    raw = load_navigation_live()
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scaffold/navigation.py", line 148, in load_navigation_live
+    validate_nav(parsed)
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scripts/validateYAML.py", line 53, in validate_nav
+    validate_item(item, f"sidebar[{i}]")
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scripts/validateYAML.py", line 34, in validate_item
+    validate_item(ch, f"{path}.{item['id']}.children[{i}]")
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scripts/validateYAML.py", line 29, in validate_item
+    raise NavError(
+scripts.validateYAML.NavError: sidebar[6].config.children[7].system: has children and route. Remove route or set parent_navigates: true
+127.0.0.1 - - [23/Dec/2025 07:24:22] "[36mGET /?__debugger__=yes&cmd=resource&f=debugger.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:24:22] "[36mGET /?__debugger__=yes&cmd=resource&f=style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:24:24] "GET /?__debugger__=yes&cmd=resource&f=console.png&s=cQtHDS8wFjtTmFGyaFif HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:24:24] "[36mGET /?__debugger__=yes&cmd=resource&f=console.png HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:06] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/modal.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/toolbar.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/layout-grid.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/layout-page.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/wrapper.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/layout-flex.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/text-fields.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/gradient-background.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/layout-section.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/header.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/layout-spacing.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/section.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/utils.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/project-list.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/logbook.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/project-edit.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/overview-page.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/overview-table.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/overview-status.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/overview-row.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-details.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-page.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-actions.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-field.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-status.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/task-progress-bar.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/gantt-board.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/main-page.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/main-actions.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/main-section.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/auth.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/forms.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/ppp.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/blocks/button.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/base.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/scaffold/sidebar.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/settings.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/css/scaffold/tiles.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/scaffold/tiles.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/scaffold/utils_state.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/logging/logger.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/scaffold/sidebar.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/modal_project.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/utils.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_deviations.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_details.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_deviation_detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_diary.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_issues.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_logbook.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_time.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/time_entries.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/project_cost_estimate.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/admin_roles.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/admin_users_inline.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/time_overview.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/admin_permissions.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/dashboards/dashboards-state.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/dashboards/utils-grid.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/invoices/invoices.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/dashboards/widget-renderers.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:07] "GET /static/js/dashboards/widget-data.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/dashboards/dashboards-page.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/dashboards/dashboard-builder.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/dashboards/widget-settings-modal.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/dashboards/dashboard-view.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /socket.io/?EIO=4&transport=polling&t=Pj9uWGV HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/ppp/ppp-state.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/ppp/ppp-api.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "POST /socket.io/?EIO=4&transport=polling&t=Pj9uWM5&sid=NfHQE89g2w-NfB8AAAAA HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /socket.io/?EIO=4&transport=polling&t=Pj9uWM7&sid=NfHQE89g2w-NfB8AAAAA HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "GET /static/js/ppp/ppp-widget.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:25:08] "POST /api/ppp/suggestions HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "[36mGET /static/css/blocks/main-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "[36mGET /static/css/blocks/main-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "[36mGET /static/css/blocks/main-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:12] "[36mGET /static/css/blocks/auth.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:14] "GET /dashboards HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:15] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:15] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:15] "GET /static/css/blocks/widget-card.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:15] "GET /static/css/blocks/dashboards.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:17] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:22] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "POST /api/dashboards HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "GET /socket.io/?EIO=4&transport=websocket&sid=NfHQE89g2w-NfB8AAAAA HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "GET /dashboards/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/toolbar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/wrapper.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/layout-flex.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/layout-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/layout-grid.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/layout-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/header.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/layout-spacing.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/text-fields.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/gradient-background.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/utils.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/project-edit.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/logbook.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/overview-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:23] "[36mGET /static/css/blocks/project-list.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/overview-table.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/overview-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/overview-row.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-field.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-details.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-progress-bar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/task-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/gantt-board.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/main-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/main-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/auth.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/main-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/forms.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/base.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/ppp.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/scaffold/tiles.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/scaffold/sidebar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/settings.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/modal_project.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/utils.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/scaffold/sidebar.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/scaffold/tiles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/scaffold/utils_state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/logging/logger.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_logbook.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_deviations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_details.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_deviation_detail.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_diary.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_issues.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_time.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/time_entries.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/admin_users_inline.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/project_cost_estimate.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/admin_roles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/time_overview.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/utils-grid.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/widget-renderers.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/widget-data.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/admin_permissions.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/dashboards-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/invoices/invoices.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/dashboard-view.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/widget-settings-modal.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/dashboard-builder.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "GET /socket.io/?EIO=4&transport=polling&t=Pj9uaNM HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/dashboards/dashboards-page.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/ppp/ppp-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "POST /socket.io/?EIO=4&transport=polling&t=Pj9uaR-&sid=5PsDWy-9Zzh4jIhvAAAC HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "GET /socket.io/?EIO=4&transport=polling&t=Pj9uaS0&sid=5PsDWy-9Zzh4jIhvAAAC HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/ppp/ppp-api.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "[36mGET /static/js/ppp/ppp-widget.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:24] "GET /dashboards/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "GET /static/css/blocks/dashboard-builder.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "[36mGET /static/css/blocks/widget-card.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "GET /static/css/blocks/widget-modal.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "[36mGET /static/css/blocks/dashboards.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:25:25] "POST /api/ppp/suggestions HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:27] "POST /api/dashboards/1/widgets HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:27] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:29] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:36] "POST /api/dashboards/1/widgets HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:37] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:46] "POST /api/dashboards/1/widgets HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:46] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:48] "POST /api/dashboards/1/widgets HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:48] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:48] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:50] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:51] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:52] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:54] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:55] "POST /api/dashboards/1/widgets HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:55] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:55] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:25:57] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:25:59] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:26:00] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:26:05] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:26:06] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:26:16] "POST /api/dashboards/1/widgets/reorder HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:19] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:21] "POST /api/ppp/message HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:24] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:24] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:27] "POST /api/ppp/message HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:26:29] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:30:21] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:20] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:20] "GET /socket.io/?EIO=4&transport=websocket&sid=5PsDWy-9Zzh4jIhvAAAC HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "GET /dashboards/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/toolbar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/layout-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/layout-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/layout-grid.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/header.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/layout-flex.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/wrapper.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/text-fields.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/gradient-background.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/layout-spacing.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/utils.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/project-edit.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/logbook.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/overview-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/project-list.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/overview-table.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/overview-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-details.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/overview-row.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-progress-bar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/task-field.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/gantt-board.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/main-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/main-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/main-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/forms.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/auth.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/blocks/ppp.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/scaffold/sidebar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/base.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/css/scaffold/tiles.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/settings.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/scaffold/utils_state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/logging/logger.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/scaffold/tiles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/scaffold/sidebar.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_details.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/modal_project.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/utils.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_deviation_detail.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_deviations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_time.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_logbook.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_issues.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_diary.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/project_cost_estimate.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:21] "[36mGET /static/js/time_entries.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/admin_users_inline.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/admin_permissions.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/time_overview.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/admin_roles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/dashboards-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/invoices/invoices.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/utils-grid.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/widget-data.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/widget-renderers.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/widget-settings-modal.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/dashboards-page.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "GET /socket.io/?EIO=4&transport=polling&t=Pj9wOwp HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/dashboard-view.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /socket.io/?EIO=4&transport=polling&t=Pj9wO-r&sid=PSdBqDjqX2uepy8wAAAE HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "GET /socket.io/?EIO=4&transport=polling&t=Pj9wO-t&sid=PSdBqDjqX2uepy8wAAAE HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "GET /socket.io/?EIO=4&transport=polling&t=Pj9wO_W&sid=PSdBqDjqX2uepy8wAAAE HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/ppp/ppp-widget.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/dashboards/dashboard-builder.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/ppp/ppp-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/js/ppp/ppp-api.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "GET /dashboards/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/dashboard-builder.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/dashboards.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/widget-card.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/widget-modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "[31m[1mPOST /api/widgets/data HTTP/1.1[0m" 400 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /api/widgets/data HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:22] "POST /api/ppp/suggestions HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:31] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:34] "[33mGET /settings/notifications HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:36] "[33mGET /settings/notifications HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:36] "[33mGET /settings/integrations HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:36] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "GET /settings/user_settings HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/forms.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/wrapper.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/layout-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "GET /static/css/blocks/settings.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "GET /api/settings HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:37] "[36mGET /static/css/blocks/layout-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "GET /settings/economy HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/wrapper.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/layout-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/layout-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "[36mGET /static/css/blocks/forms.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:33:38] "GET /static/invoices/invoices.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:40] "[33mGET /settings/personal HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:41] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:43] "[33mGET /system/backups HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:44] "[33mGET /system/timers HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:45] "[33mGET /system/tasks HTTP/1.1[0m" 404 -
+127.0.0.1 - - [23/Dec/2025 07:33:46] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:51] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:33:51] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:36] "GET /config/navigation HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "GET /socket.io/?EIO=4&transport=websocket&sid=PSdBqDjqX2uepy8wAAAE HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "GET /system/tasks?layout=eyJ2IjoxLCJ0cmVlIjp7InR5cGUiOiJsZWFmIiwibGVhZklkIjoibGVhZl83OTdlNjEzYjNhOWZhXzE5YjNkMmNhMTU3IiwicGFuZWxJZCI6InBhbmVsX2VkNzlhZTNjNDE5ZDVfMTliNDllOWU4ZjgifSwicGFuZWxzIjp7InBhbmVsX2VkNzlhZTNjNDE5ZDVfMTliNDllOWU4ZjgiOnsicGFuZWxJZCI6InBhbmVsX2VkNzlhZTNjNDE5ZDVfMTliNDllOWU4ZjgiLCJuYXZJZCI6InRhc2tzIiwidGl0bGUiOiJUYXNrcyIsInJvdXRlIjoiL3N5c3RlbS90YXNrcyIsImtleSI6Ii9zeXN0ZW0vdGFza3MiLCJwaW5uZWQiOmZhbHNlLCJjcmVhdGVkQXQiOjE3NjY0NzE2MjQ5NTIsImFjY2Vzc2VkQXQiOjE3NjY0NzE2MjQ5NTJ9fSwiYWN0aXZlUGFuZWxJZCI6InBhbmVsX2VkNzlhZTNjNDE5ZDVfMTliNDllOWU4ZjgiLCJhY3RpdmVMZWFmSWQiOiJsZWFmXzc5N2U2MTNiM2E5ZmFfMTliM2QyY2ExNTcifQ HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/modal.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/layout-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/header.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/gradient-background.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/layout-grid.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/layout-flex.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/utils.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/task-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/overview-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/task-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/overview-row.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/task-field.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/main-section.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/forms.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/auth.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/toolbar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/button.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:37] "[36mGET /static/css/blocks/wrapper.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/layout-spacing.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/layout-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/project-list.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/project-edit.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/text-fields.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/overview-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/overview-table.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/logbook.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/task-details.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/task-progress-bar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/task-status.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "GET /static/css/blocks/ppp.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/main-actions.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/gantt-board.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/base.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/blocks/main-page.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/scaffold/tiles.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/utils.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/scaffold/tiles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/css/scaffold/sidebar.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/scaffold/sidebar.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/settings.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_time.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/logging/logger.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_deviation_detail.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/scaffold/utils_state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/modal_project.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_deviations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_logbook.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_diary.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_cost_estimate.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/time_entries.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_issues.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/project_details.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/dashboards/widget-settings-modal.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/dashboards/widget-renderers.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/dashboards/widget-data.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/dashboards/dashboards-page.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:38] "[36mGET /static/js/admin_users_inline.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/dashboards/dashboard-builder.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/dashboards/dashboard-view.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/ppp/ppp-api.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "GET /static/js/ppp/ppp-widget.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/ppp/ppp-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/time_overview.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "GET /socket.io/?EIO=4&transport=polling&t=Pj9zuj0 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "POST /socket.io/?EIO=4&transport=polling&t=Pj9zuxf&sid=SlXfrXYs787AJy_SAAAG HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "GET /socket.io/?EIO=4&transport=polling&t=Pj9zuxh&sid=SlXfrXYs787AJy_SAAAG HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/admin_permissions.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/admin_roles.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/dashboards/dashboards-state.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/js/dashboards/utils-grid.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "[36mGET /static/invoices/invoices.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [23/Dec/2025 07:48:39] "POST /api/ppp/suggestions HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:43] "POST /api/log/ui HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2025 07:48:48] "POST /api/log/ui HTTP/1.1" 200 -
+Shutting down Flask PID 4123

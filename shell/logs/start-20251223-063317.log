@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/run.py", line 1, in <module>
+    from app.app import create_app
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/app.py", line 14, in <module>
+    from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
+ImportError: cannot import name 'Flask' from 'flask' (unknown location)
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/
+TypeError: error sending request for url (http://127.0.0.1:5000/): client error (Connect): tcp connect error: Connection refused (os error 111): Connection refused (os error 111)
+    at async mainFetch (ext:deno_fetch/26_fetch.js:192:12)
+    at async fetch (ext:deno_fetch/26_fetch.js:475:11)
+    at async Server.#respond (https://deno.land/std@0.224.0/http/server.ts:313:18)
+TypeError: error sending request for url (http://127.0.0.1:5000/): client error (Connect): tcp connect error: Connection refused (os error 111): Connection refused (os error 111)
+    at async mainFetch (ext:deno_fetch/26_fetch.js:192:12)
+    at async fetch (ext:deno_fetch/26_fetch.js:475:11)
+    at async Server.#respond (https://deno.land/std@0.224.0/http/server.ts:313:18)
+TypeError: error sending request for url (http://127.0.0.1:5000/): client error (Connect): tcp connect error: Connection refused (os error 111): Connection refused (os error 111)
+    at async mainFetch (ext:deno_fetch/26_fetch.js:192:12)
+    at async fetch (ext:deno_fetch/26_fetch.js:475:11)
+    at async Server.#respond (https://deno.land/std@0.224.0/http/server.ts:313:18)
+TypeError: error sending request for url (http://127.0.0.1:5000/): client error (Connect): tcp connect error: Connection refused (os error 111): Connection refused (os error 111)
+    at async mainFetch (ext:deno_fetch/26_fetch.js:192:12)
+    at async fetch (ext:deno_fetch/26_fetch.js:475:11)
+    at async Server.#respond (https://deno.land/std@0.224.0/http/server.ts:313:18)

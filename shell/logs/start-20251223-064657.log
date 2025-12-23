@@ -1,0 +1,15 @@
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/
+Traceback (most recent call last):
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/run.py", line 1, in <module>
+    from app.app import create_app
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/app.py", line 34, in <module>
+    from scaffold.blueprints import register_blueprints
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/scaffold/blueprints.py", line 3, in <module>
+    from views.auth.auth_views import auth_bp
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/views/auth/auth_views.py", line 2, in <module>
+    from services.user_service import UserService
+  File "/mnt/c/Users/sebas/Documents/Code/Kalkyl/app/services/user_service.py", line 1, in <module>
+    import bcrypt
+ModuleNotFoundError: No module named 'bcrypt'

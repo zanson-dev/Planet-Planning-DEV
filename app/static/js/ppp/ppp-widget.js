@@ -16,7 +16,56 @@
     input: root.querySelector("[data-ppp-input]"),
     suggestions: root.querySelector("[data-ppp-suggestions]"),
     indicator: root.querySelector("[data-ppp-indicator]"),
+    bubble: root.querySelector("[data-ppp-bubble]"),
+    bubbleText: root.querySelector("[data-ppp-bubble-text]"),
   };
+
+  function truncateText(text, maxLen) {
+    const trimmed = (text || "").trim();
+    if (!trimmed) return "";
+    if (trimmed.length <= maxLen) return trimmed;
+    return `${trimmed.slice(0, maxLen - 3)}...`;
+  }
+
+  function setBubble(text) {
+    if (!elements.bubble || !elements.bubbleText) return;
+    const next = (text || "").trim();
+    if (!next || state.open) {
+      elements.bubble.hidden = true;
+      return;
+    }
+    elements.bubbleText.textContent = next;
+    elements.bubble.hidden = false;
+  }
+
+  function updateBubble() {
+    if (state.open) {
+      setBubble("");
+      return;
+    }
+    const messages = state.messages || [];
+    const lastAssistant = [...messages].reverse().find((msg) => msg.role === "assistant");
+    if (lastAssistant && lastAssistant.text) {
+      setBubble(truncateText(lastAssistant.text, 90));
+      return;
+    }
+    const suggestions = state.suggestions || [];
+    if (suggestions.length) {
+      const hint = suggestions[0]?.message || "Need help?";
+      setBubble(`Try: ${truncateText(hint, 70)}`);
+      return;
+    }
+    setBubble("Need help?");
+  }
+
+  function nudgeAssistant() {
+    root.classList.remove("ppp--nudge");
+    void root.offsetWidth;
+    root.classList.add("ppp--nudge");
+    window.setTimeout(() => {
+      root.classList.remove("ppp--nudge");
+    }, 700);
+  }
 
   function setOpen(open) {
     state = stateApi.setOpen(state, open);
@@ -28,6 +77,7 @@
       elements.toggle.setAttribute("aria-expanded", state.open ? "true" : "false");
       elements.toggle.textContent = state.open ? "Collapse" : "Open";
     }
+    updateBubble();
   }
 
   function renderMessages() {
@@ -71,6 +121,7 @@
       elements.messages.appendChild(node);
     });
     elements.messages.scrollTop = elements.messages.scrollHeight;
+    updateBubble();
   }
 
   function renderSuggestions() {
@@ -90,6 +141,7 @@
     if (elements.indicator) {
       elements.indicator.hidden = suggestions.length === 0;
     }
+    updateBubble();
   }
 
   function collectContext() {
@@ -142,6 +194,9 @@
     const message = { role, text, meta };
     state = stateApi.addMessage(state, message);
     renderMessages();
+    if (role === "assistant") {
+      nudgeAssistant();
+    }
   }
 
   function sendMessage(text, command, confirm) {
@@ -191,6 +246,13 @@
 
   if (elements.toggle) {
     elements.toggle.addEventListener("click", () => setOpen(!state.open));
+  }
+
+  if (elements.bubble) {
+    elements.bubble.addEventListener("click", () => {
+      setOpen(true);
+      if (elements.input) elements.input.focus();
+    });
   }
 
   if (elements.form && elements.input) {
