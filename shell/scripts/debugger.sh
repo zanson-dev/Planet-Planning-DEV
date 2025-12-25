@@ -33,7 +33,7 @@ run_bash() {
 
   if ! bash "$REPO_ROOT/shell/install.sh" --check >/dev/null 2>&1; then
     printf 'debugger: install check failed; running install\n' | tee -a "$log_file"
-    bash "$REPO_ROOT/Run.sh" --install
+    bash "$REPO_ROOT/App.sh" --install
     if ! bash "$REPO_ROOT/shell/install.sh" --check >/dev/null 2>&1; then
       printf 'debugger: install check failed after install\n' | tee -a "$log_file"
       exit 1
@@ -49,7 +49,7 @@ run_bash() {
   pause_on_error="${PAUSE_ON_ERROR:-1}"
 
   set +e
-  bash "$REPO_ROOT/Run.sh" 2>&1 | while IFS= read -r line; do
+  bash "$REPO_ROOT/App.sh" 2>&1 | while IFS= read -r line; do
     printf '%s\n' "$line"
     if [ -n "$error_regex" ] && printf '%s' "$line" | grep -E -q "$error_regex"; then
       printf 'debugger: error pattern matched: %s\n' "$line" >&2
@@ -113,7 +113,7 @@ if (-not $bash) {
 if ($LASTEXITCODE -ne 0) {
   Write-Host "debugger: install check failed; running install"
   Add-Content -Path $logFile -Value "debugger: install check failed; running install"
-  & bash "$repoRoot/Run.sh" --install
+  & bash "$repoRoot/App.sh" --install
   if ($LASTEXITCODE -ne 0) {
     throw "install failed"
   }
@@ -133,7 +133,7 @@ $env:IS_INSTALLED = "1"
 $errorRegex = if ($env:DEBUG_ERROR_REGEX) { $env:DEBUG_ERROR_REGEX } else { "Traceback|Exception|ERROR|Error:|FATAL|CRITICAL" }
 $pauseOnError = if ($env:PAUSE_ON_ERROR) { $env:PAUSE_ON_ERROR } else { "1" }
 
-& bash "$repoRoot/Run.sh" 2>&1 | ForEach-Object {
+& bash "$repoRoot/App.sh" 2>&1 | ForEach-Object {
   $line = $_
   Write-Host $line
   if ($line -match $errorRegex) {
