@@ -1,0 +1,7 @@
+"File Path","Line Number","Title","Description","Code Snippet"
+C:\Users\sebas\Documents\Code\Kalkyl\app\config.py,5,Hardcoded secret key,SECRET_KEY is hardcoded; use environment/secret manager,"SECRET_KEY = ""1235sE88sdjlle2135569213550"""
+C:\Users\sebas\Documents\Code\Kalkyl\app\config.py,9,Debug enabled,DEBUG is True in config; duplicate setting,DEBUG = True
+C:\Users\sebas\Documents\Code\Kalkyl\app\app.py,40,Default secret key,Fallback secret key is 'dev' when env missing,"app.secret_key = os.getenv(""SECRET_KEY"", ""dev"")"
+C:\Users\sebas\Documents\Code\Kalkyl\run.py,6,Debug server enabled,socketio.run uses debug=True on 0.0.0.0,"socketio.run(app, host=""0.0.0.0"", port=5000, debug=True)"
+C:\Users\sebas\Documents\Code\Kalkyl\post_cleanup\app\old_\app._old.py,346,Debug server enabled (legacy),"Legacy file still runs app with debug=True,","app.run(debug=True, port=5000)"
+C:\Users\sebas\Documents\Code\Kalkyl\app\routes\admin.py,15,Exposed admin route,"/admin route lacks authentication checks, exposing admin functions,","@app.route(""/admin"")"

@@ -8,11 +8,27 @@ $flaskPort = if ($env:FLASK_PORT) { [int]$env:FLASK_PORT } else { 5000 }
 $denoPort = if ($env:DENO_PORT) { [int]$env:DENO_PORT } else { 8000 }
 
 function Get-ListeningConnections([int]$port) {
-  try {
-    return @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
-  } catch {
-    return @()
+  if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
+    try {
+      return @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+    } catch {
+      return @()
+    }
   }
+
+  $results = @()
+  $lines = netstat -ano -p tcp | Select-String -Pattern "LISTENING" | Select-String -Pattern (":$port\s")
+  foreach ($line in $lines) {
+    if ($line.Line -match "^\s*TCP\s+(\S+)\s+(\S+)\s+LISTENING\s+(\d+)\s*$") {
+      $results += [pscustomobject]@{
+        LocalAddress = $matches[1]
+        RemoteAddress = $matches[2]
+        State = "Listen"
+        OwningProcess = [int]$matches[3]
+      }
+    }
+  }
+  return $results
 }
 
 function Get-ProcessInfo([int]$pid) {

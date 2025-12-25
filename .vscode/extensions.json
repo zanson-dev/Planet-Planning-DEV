@@ -2,6 +2,7 @@
     "recommendations": [
         "easycodeai.chatgpt-gpt4-gpt3-vscode",
         "qwtel.sqlite-viewer",
-        "visualprogrammingx.sourcecodevisualizer"
+        "visualprogrammingx.sourcecodevisualizer",
+        "evendead.help-me-add"
     ]
 }

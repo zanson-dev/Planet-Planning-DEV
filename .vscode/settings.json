@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
     "python.analysis.extraPaths": [
         "./app/database/migrations",
         "./app/auth"
@@ -39,3 +40,7 @@
         "editor.defaultFormatter": "ayonli.deno-tools"
     }
 }
+=======
+"isGitignoreExtActive": true,
+}
+>>>>>>> 1-as
