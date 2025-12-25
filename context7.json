@@ -1,0 +1,22 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Upstash Ratelimit",
+  "description": "The Framework for Production",
+  "folders":  [],
+  "excludeFolders": [".cursor"],
+  "excludeFiles": [
+    "CHANGELOG.md", "changelog.md", "CHANGELOG","mdx", "changelog.mdx",
+    "LICENSE.md","license.md",
+    "CODE_OF_CONDUCT.md", "code_of_conduct.md"
+  ],
+  "rules": [
+    "Import components from the main package",
+    "Follow the naming conventions"
+  ],
+  "previousVersions": [
+    {
+      "tag": "v3.1.0-beta.1",
+      "title": "Beta Release"
+    }
+  ]
+}

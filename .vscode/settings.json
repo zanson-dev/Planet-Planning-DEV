@@ -1,38 +1,3 @@
 {
-    "python.analysis.extraPaths": [
-        "./app/database/migrations",
-        "./app/auth"
-    ],
-    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-    "chatgpt.openOnStartup": true,
-    "python.testing.pytestArgs": [
-        "."
-    ],
-    "python.testing.unittestEnabled": false,
-    "python.testing.pytestEnabled": true,
-    "editor.fontFamily": "san-serif",
-    "editor.formatOnSave": true,
-    "files.autoSave": "afterDelay",
-    "editor.defaultFormatter": "ms-python.vscode-pylance",
-    "editor.tabSize": 2,
-    "editor.mouseWheelZoom": true,
-    "editor.formatOnPaste": true,
-    "editor.autoIndentOnPaste": true,
-    "editor.fontLigatures": true,
-    "files.autoSaveWhenNoErrors": true,
-    "files.autoSaveWorkspaceFilesOnly": true,
-    "files.candidateGuessEncodings": [
-        "utf8"
-    ],
-    "files.insertFinalNewline": true,
-    "files.trimFinalNewlines": true,
-    "files.trimTrailingWhitespace": true,
-    "workbench.startupEditor": "terminal",
-    "editor.lineHeight": 1,
-    "diffEditor.useInlineViewWhenSpaceIsLimited": false,
-    "scm.diffDecorationsGutterWidth": 3,
-    "editor.renderRichScreenReaderContent": true,
-    "diffEditor.wordWrap": "off",
-    "editor.wrapOnEscapedLineFeeds": false,
-    "deno.enable": true
+"isGitignoreExtActive": true,
 }

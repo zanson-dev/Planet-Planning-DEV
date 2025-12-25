@@ -1,0 +1,159 @@
+{
+  "snippets": [
+    {
+      "codeTitle": "Disable SSR for Client Components with next/dynamic",
+      "codeDescription": "Shows how to use the ssr: false option with         next/dynamic to skip server-side rendering for specific Client Components. This option only works when placed inside Client Components and prev        ents pre-rendering, useful for components that require browser APIs.",
+      "codeLanguage": "jsx",
+      "codeTokens": 80,
+      "codeId": "https://github.com/vercel/        next.js/blob/canary/docs/01-app/02-guides/lazy-loading.mdx#_snippet_1",
+      "pageTitle": "How to Lazy Load Client Components and Libraries in Next.js        ",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "const ComponentC = dynamic(() => import('../components/C'), { ssr: false })"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Dynamical        ly Import Client-Only Component with next/dynamic in Next.js",
+      "codeDescription": "This snippet illustrates how to use `next/dynamic` with `ssr:         false` to ensure a component is only rendered on the client-side, preventing server-side rendering. This is particularly useful for third-party         libraries or components that rely on browser-specific APIs (like `window` or `document`) that are not available during server-side rendering.",
+      "codeLanguage": "javascript",
+      "codeTokens": 117,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/01-app/02-guides/single-page-applica        tions.mdx#_snippet_5",
+      "pageTitle": "Unknown",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "import dynamic from 'next/dynamic'\n\nconst ClientOnlyCompone        nt = dynamic(() => import('./component'), {\n  ssr: false,\n})"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Implement Next.js Server-Side Rendering with getServerSideProp        s",
+      "codeDescription": "This example shows how to use `getServerSideProps` in a Next.js page to fetch dynamic data from an external API on every         request. The fetched data is then passed as props to the page component for rendering, ensuring the content is always up-to-date. This approach         is ideal for pages that require frequently updated information.",
+      "codeLanguage": "jsx",
+      "codeTokens": 163,
+      "codeId": "https://github.com/vercel/nex        t.js/blob/canary/docs/02-pages/03-building-your-application/02-rendering/01-server-side-rendering.mdx#_snippet_0",
+      "pageTitle": "Server-side Rend        ering (SSR)",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "export default function Page({ data }) {\n  // Render data...\n}\n\n// This gets called on e        very request\nexport async function getServerSideProps() {\n  // Fetch data from external API\n  const res = await fetch(`https://.../data`)\n          const data = await res.json()\n\n  // Pass data to the page via props\n  return { props: { data } }\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Disable Server-Side R        endering with next/dynamic",
+      "codeDescription": "Uses the ssr: false option in next/dynamic to load a component exclusively on the client side. T       his is essential when a component or its dependencies rely on browser APIs like window object that are unavailable during server-side rendering        .",
+      "codeLanguage": "jsx",
+      "codeTokens": 91,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/01-app/02-guides/lazy-loading.mdx#_snippet        _7",
+      "pageTitle": "How to Lazy Load Client Components and Libraries in Next.js",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "'use client'\n\nimport dyna        mic from 'next/dynamic'\n\nconst DynamicHeader = dynamic(() => import('../components/header'), {\n  ssr: false,\n})"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Implement         Next.js Pages Router getServerSideProps for Dynamic Routes",
+      "codeDescription": "This TypeScript example demonstrates how to use `getServerSideP        rops` in Next.js Pages Router to fetch data on each request for a dynamic page. It allows for server-side rendering (SSR) of dynamic content ba        sed on URL parameters, returning a 404 page if the data is not found.",
+      "codeLanguage": "typescript",
+      "codeTokens": 261,
+      "codeId": "https://github.co        m/vercel/next.js/blob/canary/context7.md#_snippet_36",
+      "pageTitle": "Next.js Framework Documentation - Version 16.1.1",
+      "codeList": [
+        {
+          "language": "t        ypescript",
+          "code": "// pages/posts/[id].tsx - getServerSideProps\nimport type { GetServerSideProps, InferGetServerSidePropsType } from 'next';\n        \ntype Post = {\n  id: string;\n  title: string;\n  content: string;\n};\n\nexport const getServerSideProps: GetServerSideProps<{ post: Post }>         = async (context) => {\n  const { id } = context.params!;\n  const post = await getPost(id as string);\n\n  if (!post) {\n    return {\n              notFound: true,\n    };\n  }\n\n  return {\n    props: {\n      post,\n    },\n  };\n};\n\nexport default function PostPage({ post }: InferGetS        erverSidePropsType<typeof getServerSideProps>) {\n  return (\n    <article>\n      <h1>{post.title}</h1>\n      <div>{post.content}</div>\n            </article>\n  );\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Router Before Pop State - Handle Browser Back Events",
+      "codeDescription": "Listen to popstate events and ex        ecute custom logic before the router handles them. Allows route validation, SSR refresh triggering, and request manipulation. Return false to p        revent default router behavior.",
+      "codeLanguage": "jsx",
+      "codeTokens": 170,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/02-pages/04        -api-reference/03-functions/use-router.mdx#_snippet_11",
+      "pageTitle": "useRouter",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "import { useEffect } from         'react'\nimport { useRouter } from 'next/router'\n\nexport default function Page() {\n  const router = useRouter()\n\n  useEffect(() => {\n            router.beforePopState(({ url, as, options }) => {\n      // I only want to allow these two routes!\n      if (as !== '/' && as !== '/other') {        \n        // Have SSR render bad routes as a 404.\n        window.location.href = as\n        return false\n      }\n\n      return true\n    }      )\n  }, [router])\n\n  return <p>Welcome to the page</p>\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Redirect in Client Component with usePathname",
+      "codeDescription": "Implements conditional redirect logic in a Client Component using usePathname hook. Checks if the pathname starts with '/admin' and doesn't in        clude '/login', then redirects to '/admin/login'. Note: During SSR, this performs a server-side redirect.",
+      "codeLanguage": "TypeScript/JavaScrip        t",
+      "codeTokens": 19 ,
+      "pageTitle": "redirect Function API Reference",
+      "codeList": [
+        {
+          "language": "tsx",
+          "code": "'use client'\n\nimport { redirect, usePathname } from 'next/navigation'\n\nexport function ClientRedirect() {\n  const pathname = usePathname()\n\n  if (pathname.startsWith('/admin') && !pathname.includes('/login')) {\n    redirect('/admin/login')\n  }\n\n  return <div>Login Page</div>\n}"
+        },
+        {
+          "language": "jsx",
+          "code": "'use client'\n\nimport { redirect, usePathname } from 'next/navigation'\n\nexport function ClientRedirect() {\n  const pathname = usePathname()\n\n  if (pathname.startsWith('/admin') && !pathname.includes('/login')) {\n    redirect('/admin/login')\n  }\n\n  return <div>Login Page</div>\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Next.js App Router Client-Only Wrapper Component",
+      "codeDescription": "This client-side component (`client.tsx` or `client.js`) uses the `'use client'` directive to enable client-side rendering. It dynamically imports the root application (e.g., from CRA) with `ssr: false`, ensuring the imported app runs exclusively on the client.",
+      "codeLanguage": "tsx",
+      "codeTokens": 156,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/01-app/02-guides/migrating/from-create-react-app.mdx#_snippet_8",
+      "pageTitle": "How to migrate from Create React App to Next.js",
+      "codeList": [
+        {
+          "language": "tsx",
+          "code": "'use client'\n\nimport dynamic from 'next/dynamic'\n\nconst App = dynamic(() => import('../../App'), { ssr: false })\n\nexport function ClientOnly() {\n  return <App />\n}"
+        },
+        {
+          "language": "jsx",
+          "code": "'use client'\n\nimport dynamic from 'next/dynamic'\n\nconst App = dynamic(() => import('../../App'), { ssr: false })\n\nexport function ClientOnly() {\n  return <App />\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Configure Advanced Styled Components Options in Next.js",
+      "codeDescription": "Advanced configuration for styled-components compilation in Next.js Compiler with granular control over individual transformation properties. Allows customization of display names, SSR, file names, import paths, and other compilation behaviors.",
+      "codeLanguage": "javascript",
+      "codeTokens": 131,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/03-architecture/nextjs-compiler.mdx#_snippet_0",
+      "pageTitle": "Next.js Compiler",
+      "codeList": [
+        {
+          "language": "javascript",
+          "code": "module.exports = {\n  compiler: {\n    styledComponents: {\n      displayName?: boolean,\n      ssr?: boolean,\n      fileName?: boolean,\n      topLevelImportPaths?: string[],\n      meaninglessFileNames?: string[],\n      minify?: boolean,\n      transpileTemplateLiterals?: boolean,\n      namespace?: string,\n      pure?: boolean,\n      cssProp?: boolean,\n    },\n  },\n}"
+        }
+      ]
+    },
+    {
+      "codeTitle": "Blog Component with Posts Prop",
+      "codeDescription": "A React component that displays a list of blog posts received as props. This component is used with getStaticProps to receive pre-rendered post data at build time.",
+      "codeLanguage": "jsx",
+      "codeTokens": 86,
+      "codeId": "https://github.com/vercel/next.js/blob/canary/docs/02-pages/03-building-your-application/02-rendering/02-static-site-generation.mdx#_snippet_1",
+      "pageTitle": "Static Site Generation (SSG)",
+      "codeList": [
+        {
+          "language": "jsx",
+          "code": "export default function Blog({ posts }) {\n  return (\n    <ul>\n      {posts.map((post) => (\n        <li>{post.title}</li>\n      ))}\n    </ul>\n  )\n}"
+        }
+      ]
+    }
+  ],
+  "totalTokens": 1452,
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalPages": 10,
+    "hasNext": true,
+    "hasPrev": false
+  }
+}
