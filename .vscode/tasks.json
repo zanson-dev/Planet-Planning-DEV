@@ -11,7 +11,26 @@
     {
       "label": "installedTest",
       "type": "shell",
-      "command": "bash shell/install.sh --check"
+      "command": "bash",
+      "args": ["shell/scripts/installed_test.sh"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": { "executable": "PowerShell" },
+        "env": {
+          "IS_DEBUG": "1",
+          "IS_TEST": "0"
+        }
+      }
+    },
+    {
+      "label": "config_check",
+      "type": "shell",
+      "command": "bash",
+      "args": ["shell/scripts/config_check.sh"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     },
     {
       "label": "install",
@@ -37,14 +56,14 @@
         "$armcc5"
       ]
     },
-
-    //Debugger
+ 
     {
       "label": "debugSession",
       "type": "shell",
-      "command": "bash ",
-      "args": ["Run.sh"],
+      "command": "bash",
+      "args": ["shell/scripts/debugger.sh"],
       "detail": "debug session for Planet Planning webapplication",
+      "dependsOn": ["installedTest", "config_check"],
 
       "runOptions": {
         "instanceLimit": 1,
@@ -57,7 +76,6 @@
         "shell": { "executable": "PowerShell" },
         "env": {
           "IS_DEBUG": "1",
-          "IS_INSTALLED": "0",
           "IS_TEST": "0"
         }
       },
@@ -87,10 +105,49 @@
         "cwd": "${workspaceFolder}"
       },
       "problemMatcher": [],
-      "dependsOn": {
-        "type": "shell",
-        "label": "debugSession"
-      }
+      "dependsOn": ["debugSession"]
+    },
+    {
+      "label": "stopServers",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "shell/scripts/stop_servers.ps1"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "listServers",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "shell/scripts/list_servers.ps1"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "listServersBash",
+      "type": "shell",
+      "command": "bash",
+      "args": ["shell/scripts/list_servers.sh"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
     },
     {
       "label": "attachMcp",
@@ -115,6 +172,11 @@
         "npm"
       ],
       "problemMatcher": []
+    },
+    {
+      "label": "WSL_CI",
+      "dependsOn": ["WSL CI Check"],
+      "dependsOrder": "sequence"
     }
   ]
 }

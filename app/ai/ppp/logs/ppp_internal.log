@@ -82,3 +82,43 @@
 {"event": "prompt", "time": "2025-12-23T10:07:07Z", "payload": {"context_size_chars": 23487, "context_tokens_est": 5871, "message_length": 26}}
 {"event": "llm_error", "time": "2025-12-23T10:07:07Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
 {"event": "response", "time": "2025-12-23T10:07:07Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-25T10:45:11Z", "payload": {"count": 1}}
+{"event": "prompt", "time": "2025-12-25T10:45:24Z", "payload": {"context_size_chars": 21201, "context_tokens_est": 5300, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-25T10:45:24Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T10:45:24Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T10:45:26Z", "payload": {"context_size_chars": 21893, "context_tokens_est": 5473, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T10:45:26Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T10:45:26Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-25T10:51:33Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-25T10:51:34Z", "payload": {"context_size_chars": 22369, "context_tokens_est": 5592, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T10:51:35Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T10:51:35Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T10:51:37Z", "payload": {"context_size_chars": 23069, "context_tokens_est": 5767, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-25T10:51:37Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T10:51:37Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-25T11:03:04Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-25T11:03:08Z", "payload": {"context_size_chars": 23801, "context_tokens_est": 5950, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-25T11:03:08Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:03:08Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:03:10Z", "payload": {"context_size_chars": 23978, "context_tokens_est": 5994, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T11:03:10Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:03:10Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2025-12-25T11:04:02Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2025-12-25T11:04:05Z", "payload": {"context_size_chars": 24619, "context_tokens_est": 6154, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T11:04:06Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:04:06Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:04:08Z", "payload": {"context_size_chars": 24981, "context_tokens_est": 6245, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-25T11:04:08Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:04:08Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:04:09Z", "payload": {"context_size_chars": 25209, "context_tokens_est": 6302, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T11:04:09Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:04:09Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:04:10Z", "payload": {"context_size_chars": 25201, "context_tokens_est": 6300, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T11:04:10Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:04:10Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:09:15Z", "payload": {"context_size_chars": 25740, "context_tokens_est": 6435, "message_length": 7}}
+{"event": "llm_error", "time": "2025-12-25T11:09:15Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:09:15Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2025-12-25T11:09:16Z", "payload": {"context_size_chars": 25799, "context_tokens_est": 6449, "message_length": 26}}
+{"event": "llm_error", "time": "2025-12-25T11:09:16Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2025-12-25T11:09:16Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}

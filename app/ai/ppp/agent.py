@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from .context_builder import build_context
+from .context7_presets import load_context7_presets
+from .mcp_settings import load_mcp_settings
 from .memory import record_pattern, record_preference
 from .permissions import CommandDecision, evaluate_command
 from .tools.summarizer import summarize_project
@@ -121,6 +123,8 @@ class PPPAgent:
         self.schemas_dir = self.base_dir / "schemas"
         self.log_path = self.base_dir / "logs" / "ppp_internal.log"
         self.llm = LocalLLMClient()
+        self.mcp_settings = load_mcp_settings()
+        self.context7_presets = load_context7_presets()
 
     def handle_message(
         self,
@@ -142,6 +146,8 @@ class PPPAgent:
             ui_context=ui_context,
             selected_task_ids=selected_task_ids,
         )
+        self._apply_mcp_settings(context)
+        self._apply_context7_presets(context)
         context["schemas"] = self._select_schemas(context)
         self._record_usage(context)
 
@@ -212,6 +218,8 @@ class PPPAgent:
             ui_context=ui_context,
             selected_task_ids=selected_task_ids,
         )
+        self._apply_mcp_settings(context)
+        self._apply_context7_presets(context)
         context["schemas"] = self._select_schemas(context)
         self._record_usage(context)
         suggestions = find_suggestions(context)
@@ -294,6 +302,10 @@ class PPPAgent:
             "related_errors",
             "schemas",
         ]
+        if "mcp_settings" in context:
+            fallback_data_used.append("mcp_settings")
+        if "context7_presets" in context:
+            fallback_data_used.append("context7_presets")
         data_used = data_used if isinstance(data_used, list) and data_used else fallback_data_used
         why = why if isinstance(why, list) and why else (context.get("why_this_data") or [])
         meta = {
@@ -313,6 +325,30 @@ class PPPAgent:
             command=decision.command or None,
             meta=meta,
         )
+
+    def _apply_mcp_settings(self, context: dict[str, Any]) -> None:
+        """Attach MCP settings to the context when available."""
+        if not isinstance(self.mcp_settings, dict):
+            return
+        context["mcp_settings"] = self.mcp_settings
+        why = context.get("why_this_data")
+        reason = "mcp_settings: expose available MCP servers configured for PPP tools."
+        if isinstance(why, list):
+            why.append(reason)
+        else:
+            context["why_this_data"] = [reason]
+
+    def _apply_context7_presets(self, context: dict[str, Any]) -> None:
+        """Attach Context7 preset snippets to the context when available."""
+        if not isinstance(self.context7_presets, dict):
+            return
+        context["context7_presets"] = self.context7_presets
+        why = context.get("why_this_data")
+        reason = "context7_presets: reference curated snippets for PPP responses."
+        if isinstance(why, list):
+            why.append(reason)
+        else:
+            context["why_this_data"] = [reason]
 
     def _load_prompt(self, filename: str) -> str:
         """Load a prompt file from the PPP prompts directory."""
