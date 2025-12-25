@@ -603,6 +603,446 @@
         ]
       ],
       "recorded_at": "2025-12-23T06:48:39Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T07:36:05Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          20
+        ],
+        [
+          "form_submit",
+          1
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "recorded_at": "2025-12-23T07:36:05Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:18:46Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          29
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:18:46Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:18:56Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          27
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:18:56Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:19:29Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          30
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:19:29Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:25:06Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          26
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:25:06Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:25:08Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          26
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:25:08Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:38:10Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          15
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:38:10Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:38:11Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          14
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:38:11Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:55:55Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          2
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:55:55Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T08:55:57Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          2
+        ]
+      ],
+      "recorded_at": "2025-12-23T08:55:57Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T09:50:41Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          3
+        ]
+      ],
+      "recorded_at": "2025-12-23T09:50:41Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T09:50:45Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          3
+        ]
+      ],
+      "recorded_at": "2025-12-23T09:50:45Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T09:50:49Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          3
+        ]
+      ],
+      "recorded_at": "2025-12-23T09:50:49Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:06:42Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:06:42Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:06:43Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:06:43Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:06:53Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:06:53Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:06:56Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:06:56Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:06:58Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          9
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:06:58Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:00Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          8
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:00Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:01Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:01Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:02Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          7
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:02Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:03Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          6
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:03Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:04Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          6
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:04Z"
+    },
+    {
+      "kind": "schema_usage",
+      "schemas": [
+        "user",
+        "log"
+      ],
+      "recorded_at": "2025-12-23T10:07:07Z"
+    },
+    {
+      "kind": "ui_action_frequency",
+      "top_actions": [
+        [
+          "button_click",
+          6
+        ]
+      ],
+      "recorded_at": "2025-12-23T10:07:07Z"
     }
   ]
 }

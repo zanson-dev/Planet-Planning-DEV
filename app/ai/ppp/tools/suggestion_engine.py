@@ -79,6 +79,7 @@ def find_suggestions(context: dict[str, Any]) -> list[dict[str, Any]]:
     tasks = context.get("gantt_tasks") or []
     recent_actions = context.get("recent_actions") or []
     related_errors = context.get("related_errors") or []
+    repo_workflow = context.get("repo_workflow") or {}
 
     if ui_context.get("validation_errors"):
         suggestions.append(
@@ -136,6 +137,35 @@ def find_suggestions(context: dict[str, Any]) -> list[dict[str, Any]]:
                 "why": "Recent errors are easiest to resolve right away.",
             }
         )
+
+    if isinstance(repo_workflow, dict):
+        if repo_workflow.get("message"):
+            msg = str(repo_workflow.get("message") or "").strip().splitlines()[0]
+            suggestions.append(
+                {
+                    "id": "repo_update",
+                    "message": f"New repo update: {msg}. Want a quick next-step check?",
+                    "command": "recommend_next_step",
+                    "data_used": {"commit": repo_workflow.get("commit"), "message": msg},
+                    "why": "Recent updates can benefit from a quick review or follow-up.",
+                }
+            )
+        elif repo_workflow.get("changes"):
+            changes = repo_workflow.get("changes") or []
+            count = repo_workflow.get("count") or len(changes)
+            preview = ", ".join([str(c) for c in changes[:3]])
+            summary = f"{count} file(s) changed"
+            if preview:
+                summary = f"{summary}: {preview}"
+            suggestions.append(
+                {
+                    "id": "repo_fs_update",
+                    "message": f"{summary}. Want a quick next-step check?",
+                    "command": "recommend_next_step",
+                    "data_used": {"changes": changes, "count": count},
+                    "why": "Filesystem updates can benefit from a quick review or follow-up.",
+                }
+            )
 
     for suggestion in suggestions:
         if suggestion.get("command") not in ALLOWED_COMMANDS:

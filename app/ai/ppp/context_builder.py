@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 from typing import Any
 
+from dao.cache_dao import CacheDAO
 from dao.gantt_task_dao import GanttTaskDAO
 from dao.project_dao import ProjectDAO
 from logging_system.models.event_log import EventLogStore
@@ -203,12 +204,20 @@ def build_context(
         "context_keys": context_keys,
     }
 
+    repo_workflow = None
+    if db:
+        try:
+            repo_workflow = CacheDAO(db).get("repo_workflow.last_event")
+        except Exception:
+            repo_workflow = None
+
     why_this_data = [
         "current_page: page-specific guidance and suggestions.",
         "user: role-aware responses and permission-safe language.",
         "active_project: project-specific context.",
         "selected_tasks: focus on user-selected work items.",
         "recent_actions: detect repeats and recent errors.",
+        "repo_workflow: highlight recent repo updates.",
         "schemas: ensure responses match app structure.",
     ]
 
@@ -221,5 +230,6 @@ def build_context(
         "ui_context": ui_context_safe,
         "recent_actions": _strip_pii(events),
         "related_errors": _strip_pii(related_errors),
+        "repo_workflow": _strip_pii(repo_workflow),
         "why_this_data": why_this_data,
     }

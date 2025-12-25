@@ -163,6 +163,73 @@
   padding-right: 4px;
 }
 
+.ppp__repo {
+  border: 1px solid rgba(58, 111, 218, 0.2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(10, 20, 38, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ppp__repo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ppp__repo-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(230, 236, 255, 0.7);
+}
+
+.ppp__repo-status {
+  font-size: 11px;
+  color: #51d88a;
+}
+
+.ppp__repo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.ppp__repo-message {
+  color: var(--text-main);
+}
+
+.ppp__repo-list {
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(230, 236, 255, 0.7);
+  font-size: 11px;
+}
+
+.ppp__repo-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ppp__repo-btn {
+  background: rgba(58, 111, 218, 0.25);
+  border: 1px solid rgba(58, 111, 218, 0.6);
+  color: var(--text-main);
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.ppp__repo-btn:hover {
+  background: rgba(58, 111, 218, 0.4);
+}
+
 .ppp__message {
   padding: 10px 12px;
   border-radius: 12px;

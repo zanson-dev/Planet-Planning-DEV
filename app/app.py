@@ -46,7 +46,7 @@ import yaml
 
 
 
-from config import DB_FILE, SERVER_GATE
+from config import DB_FILE, ENABLE_WORKERS, SERVER_GATE
 from scripts.validateYAML import validate_nav
 
 import time
@@ -142,5 +142,13 @@ def create_app():
         init_logging_system(app)
     except Exception:
         pass
+
+    if ENABLE_WORKERS and (not app.debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true"):
+        try:
+            from workers.worker_engine import start_worker
+
+            start_worker()
+        except Exception:
+            pass
 
     return app, socketio

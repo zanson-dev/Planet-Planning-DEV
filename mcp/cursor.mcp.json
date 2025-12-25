@@ -1,14 +1,31 @@
 {
-	"folders": [
-		{
-			"path": "C:/Users/sebas/Documents/Code/Kalkyl"
-		}
-	],
+  "folders": [
+    {
+      "path": "C:/Users/sebas/Documents/Code/Kalkyl",
+      "envConf": "shell/config/env.yml"
+    }
 
+  ],
   "mcpServers": {
-    "context7": {
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp", "--api-key", "ctx7sk-834465ce-12ae-47b4-82a6-a35d63c679b5"]
+    "mcp": {
+      "servers": {
+        "context7": {
+            "type": "envConf, LLM_FORMAT",
+            "endpoint": "envConf, LLM_ENDPOINT",
+            "module": "envConf, LLM_MODEL",
+            "command": "bun run dist/index.js",
+            "args": [
+              "-y",
+              "--transport",
+              "http",
+              "--port",
+              "envConf, CONTEXT_7_PORT",
+              "-i",
+              "@upstash/context7-mcp"
+            ]
+          }
+        }
+      }
     },
     "playwright": {
       "command": "docker",
@@ -18,33 +35,31 @@
         "--rm",
         "mcp/playwright"
       ]
+    },
+
+  "settings": {
+    "chatgpt.openOnStartup": true,
+    "editor.renderRichScreenReaderContent": true,
+    "mcp": {
+      "servers": {
+        "io.github.github/github-mcp-server": {
+          "type": "http",
+          "url": "https://api.githubcopilot.com/mcp/",
+          "headers": {
+            "Authorization": "${input:Authorization}"
+          },
+          "gallery": "https://api.mcp.github.com",
+          "version": "0.26.3"
+        }
+      },
+      "inputs": [
+        {
+          "id": "Authorization",
+          "type": "promptString",
+          "description": "Authentication token (PAT or App token)",
+          "password": true
+        }
+      ]
     }
-  },
-
-	"settings": {
-		"chatgpt.openOnStartup": true,
-		"editor.renderRichScreenReaderContent": true,
-		"mcp": {
-			"servers": {
-				"io.github.github/github-mcp-server": {
-					"type": "http",
-					"url": "https://api.githubcopilot.com/mcp/",
-					"headers": {
-						"Authorization": "${input:Authorization}"
-					},
-					"gallery": "https://api.mcp.github.com",
-					"version": "0.26.3"
-				}
-			},
-			"inputs": [
-				{
-					"id": "Authorization",
-					"type": "promptString",
-					"description": "Authentication token (PAT or App token)",
-					"password": true
-				}
-			]
-		}
-	}
-
+  }
 }

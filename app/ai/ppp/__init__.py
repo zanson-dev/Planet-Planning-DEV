@@ -8,6 +8,7 @@ from typing import Any
 from flask import Blueprint, jsonify, request, session, g
 
 from .agent import PPPAgent
+from dao.cache_dao import CacheDAO
 
 
 def get_blueprint() -> Blueprint:
@@ -102,5 +103,15 @@ def get_blueprint() -> Blueprint:
         )
         record = agent.record_feedback(kind=kind, payload=data)
         return jsonify({"recorded": record})
+
+    @ppp_bp.get("/repo-workflow")
+    def ppp_repo_workflow() -> Any:
+        db = getattr(g, "db", None)
+        if db is None:
+            return jsonify({"event": None})
+        event = CacheDAO(db).get("repo_workflow.last_event")
+        if not isinstance(event, dict):
+            event = None
+        return jsonify({"event": event})
 
     return ppp_bp

@@ -1,0 +1,13 @@
+Deno dev server listening on http://127.0.0.1:8000
+Proxying dynamic routes to http://127.0.0.1:5000
+Listening on http://127.0.0.1:8000/
+Werkzeug appears to be used in a production deployment. Consider switching to a production web server instead.
+Current database version: 24
+Database is already up to date.
+ * Serving Flask app 'app.app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+Shutting down Flask PID 7699

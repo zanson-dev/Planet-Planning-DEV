@@ -12,6 +12,11 @@
     toggle: root.querySelector("[data-ppp-toggle]"),
     body: root.querySelector("[data-ppp-body]"),
     messages: root.querySelector("[data-ppp-messages]"),
+    repo: root.querySelector("[data-ppp-repo]"),
+    repoStatus: root.querySelector("[data-ppp-repo-status]"),
+    repoMessage: root.querySelector("[data-ppp-repo-message]"),
+    repoList: root.querySelector("[data-ppp-repo-list]"),
+    repoReview: root.querySelector("[data-ppp-repo-review]"),
     form: root.querySelector("[data-ppp-form]"),
     input: root.querySelector("[data-ppp-input]"),
     suggestions: root.querySelector("[data-ppp-suggestions]"),
@@ -199,6 +204,48 @@
     }
   }
 
+  function renderRepoWorkflow(event) {
+    if (!elements.repo || !elements.repoStatus || !elements.repoMessage || !elements.repoList) return;
+    if (!event || typeof event !== "object") {
+      elements.repo.hidden = true;
+      return;
+    }
+    const source = event.source || "fs";
+    const message = (event.message || "").trim();
+    const changes = Array.isArray(event.changes) ? event.changes : [];
+    const count = Number(event.count || changes.length || 0);
+
+    elements.repo.hidden = false;
+    elements.repoStatus.textContent = source === "commit" ? "Commit update" : "Working tree";
+
+    if (source === "commit" && message) {
+      elements.repoMessage.textContent = message;
+    } else if (count) {
+      elements.repoMessage.textContent = `${count} file(s) changed.`;
+    } else {
+      elements.repoMessage.textContent = "Changes detected.";
+    }
+
+    elements.repoList.innerHTML = "";
+    changes.slice(0, 5).forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      elements.repoList.appendChild(li);
+    });
+  }
+
+  function fetchRepoWorkflow() {
+    if (!api.getRepoWorkflow) return;
+    api
+      .getRepoWorkflow()
+      .then((res) => {
+        renderRepoWorkflow(res ? res.event : null);
+      })
+      .catch(() => {
+        renderRepoWorkflow(null);
+      });
+  }
+
   function sendMessage(text, command, confirm) {
     const content = (text || "").trim();
     if (!content && !command) return;
@@ -269,8 +316,17 @@
     });
   }
 
+  if (elements.repoReview) {
+    elements.repoReview.addEventListener("click", () => {
+      setOpen(true);
+      sendMessage("Review latest repo update.", null, false);
+    });
+  }
+
   setOpen(state.open);
   renderMessages();
   renderSuggestions();
   requestSuggestions();
+  fetchRepoWorkflow();
+  window.setInterval(fetchRepoWorkflow, 60000);
 })();

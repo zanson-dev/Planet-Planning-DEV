@@ -41,6 +41,10 @@ FLASK_PORT="${FLASK_PORT:-5000}"
 DENO_HOST="${DENO_HOST:-127.0.0.1}"
 DENO_PORT="${DENO_PORT:-8000}"
 
+# Get JSON files from .env before startup.
+# shellcheck disable=SC1091
+. "$REPO_ROOT/shell/scripts/commands.sh"
+
 # Load LLM settings from env.yml if present and not already set in the shell.
 ENV_YML="${ENV_YML:-$REPO_ROOT/shell/config/env.yml}"
 if [ -f "$ENV_YML" ]; then
@@ -53,6 +57,34 @@ if [ -f "$ENV_YML" ]; then
   done < <(grep -E '^[[:space:]]*LLM_[A-Z0-9_]+:' "$ENV_YML")
 fi
 
+# Load LLM settings from .env if present (supports LLM_* and PPP_LLM_*).
+DOTENV_FILE="${DOTENV_FILE:-$REPO_ROOT/.env}"
+if [ -f "$DOTENV_FILE" ]; then
+  while IFS='=' read -r key value; do
+    key="$(echo "$key" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+    value="$(echo "$value" | sed 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; s/^\"//; s/\"$//')"
+    if [ -n "$key" ] && [ -z "${!key-}" ] && [ -n "$value" ]; then
+      export "$key=$value"
+    fi
+  done < <(grep -E '^[[:space:]]*(PPP_)?LLM_[A-Z0-9_]+[[:space:]]*=' "$DOTENV_FILE")
+fi
+
+# Map PPP_LLM_* to LLM_* if LLM_* is not already set.
+if [ -z "${LLM_ENDPOINT-}" ] && [ -n "${PPP_LLM_ENDPOINT-}" ]; then
+  export LLM_ENDPOINT="$PPP_LLM_ENDPOINT"
+fi
+if [ -z "${LLM_MODEL-}" ] && [ -n "${PPP_LLM_MODEL-}" ]; then
+  export LLM_MODEL="$PPP_LLM_MODEL"
+fi
+if [ -z "${LLM_FORMAT-}" ] && [ -n "${PPP_LLM_FORMAT-}" ]; then
+  export LLM_FORMAT="$PPP_LLM_FORMAT"
+fi
+if [ -z "${LLM_TIMEOUT_SEC-}" ] && [ -n "${PPP_LLM_TIMEOUT_SEC-}" ]; then
+  export LLM_TIMEOUT_SEC="$PPP_LLM_TIMEOUT_SEC"
+fi
+
+
+
 if ! "$PYTHON_BIN" -c "import bcrypt" >/dev/null 2>&1; then
   echo "bcrypt missing; installing..."
   "$PYTHON_BIN" -m pip install bcrypt
@@ -63,6 +95,9 @@ if ! "$PYTHON_BIN" -c "import bcrypt" >/dev/null 2>&1; then
     echo "bcrypt installed successfully."
   fi
 fi
+
+
+
 
 
 cleanup() {

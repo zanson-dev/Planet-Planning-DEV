@@ -4,3 +4,12 @@ core.autocrlf = false
 .venv/
 .venv/
 .venv/
+.venv/bin/*
+.venv/*
+.vscode/*
+app/ai/ppp/logs/ppp_internal.log
+config/context7_presets.json
+context7.json
+logging_system/storage/file/event_log.jsonl
+app/workers/worker_engine.py
+.pytest_cache

@@ -39,6 +39,31 @@ $FlaskPort = if ($env:FLASK_PORT) { $env:FLASK_PORT } else { "5000" }
 $DenoHost = if ($env:DENO_HOST) { $env:DENO_HOST } else { "127.0.0.1" }
 $DenoPort = if ($env:DENO_PORT) { $env:DENO_PORT } else { "8000" }
 
+$dotenvFile = if ($env:DOTENV_FILE) { $env:DOTENV_FILE } else { Join-Path $RepoRoot ".env" }
+if (Test-Path $dotenvFile) {
+  Get-Content $dotenvFile | ForEach-Object {
+    $line = $_ -replace "#.*$", ""
+    $line = $line.Trim()
+    if (-not $line) { return }
+    $parts = $line -split "=", 2
+    if ($parts.Count -lt 2) { return }
+    $value = $parts[1].Trim().Trim('"')
+    if ($value -like "*.json") {
+      $base = [System.IO.Path]::GetFileName($value)
+      $name = [System.IO.Path]::GetFileNameWithoutExtension($base)
+      $name = ($name -replace "[^A-Za-z0-9]", "_").ToUpper()
+      $key = "${name}_JSON"
+      if ([System.IO.Path]::IsPathRooted($value)) {
+        $abs = $value
+      } else {
+        $abs = Join-Path $RepoRoot $value
+      }
+      Set-Item -Path "Env:$key" -Value $abs
+      Write-Host "export $key=$abs"
+    }
+  }
+}
+
 $env:SERVER_GATE = $FlaskPort
 $env:SERVER_PATH = $FlaskHost
 $flaskProc = Start-Process -FilePath $PyBin -ArgumentList "run.py" -WorkingDirectory $RepoRoot -PassThru -WindowStyle Hidden

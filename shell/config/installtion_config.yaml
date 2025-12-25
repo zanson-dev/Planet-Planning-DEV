@@ -1,0 +1,49 @@
+{
+  "install": [
+    {
+      "name": "python",
+      "kind": "command",
+      "commands": ["python3", "python"],
+      "env": "PYTHON_BIN",
+      "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
+    },
+    {
+      "name": "deno",
+      "kind": "command",
+      "command": "deno",
+      "env": "DENO_BIN",
+      "required": { "debug": 1, "test": 0, "build": 1, "prod": 1 }
+    },
+    {
+      "name": "venv_dir",
+      "kind": "path",
+      "path_type": "dir",
+      "path": ".venv",
+      "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
+    },
+    {
+      "name": "venv_python",
+      "kind": "path",
+      "path_type": "file",
+      "paths": [
+        ".venv/Scripts/python.exe",
+        ".venv/bin/python"
+      ],
+      "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
+    },
+    {
+      "name": "requirements",
+      "kind": "path",
+      "path_type": "file",
+      "path": "requirements.txt",
+      "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
+    },
+    {
+      "name": "install_stamp",
+      "kind": "stamp",
+      "path": "shell/install/.install_stamp",
+      "hash_from": "requirements.txt",
+      "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
+    }
+  ]
+}

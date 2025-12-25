@@ -1,0 +1,28 @@
+{
+  "name": "kalkyl",
+  "module": "index.ts",
+  "type": "module",
+
+
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "types": "scripts",
+  "description": "Scripts section",
+  "config":{
+
+    "authors": "Sebastian",
+    "version": "1.0.0",
+    "main": "pathToMain",
+    "dependencies": {},
+    "build": {
+      "module": "bun",
+      "script": "bun run dist/index.js --transport http --port 8080",
+      "type": "build"
+    }
+
+  }
+}

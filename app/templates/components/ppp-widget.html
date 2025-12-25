@@ -17,6 +17,19 @@
   </div>
   <div class="ppp__body" data-ppp-body id="pppBody" hidden>
     <div class="ppp__messages" data-ppp-messages role="log" aria-live="polite"></div>
+    <div class="ppp__repo" data-ppp-repo hidden>
+      <div class="ppp__repo-header">
+        <span class="ppp__repo-title">Repo workflow</span>
+        <span class="ppp__repo-status" data-ppp-repo-status>Idle</span>
+      </div>
+      <div class="ppp__repo-body">
+        <div class="ppp__repo-message" data-ppp-repo-message></div>
+        <ul class="ppp__repo-list" data-ppp-repo-list></ul>
+      </div>
+      <div class="ppp__repo-actions">
+        <button type="button" class="ppp__repo-btn" data-ppp-repo-review>Review</button>
+      </div>
+    </div>
     <div class="ppp__suggestions" data-ppp-suggestions></div>
     <form class="ppp__input" data-ppp-form>
       <label class="sr-only" for="pppInput">Ask PPP</label>
