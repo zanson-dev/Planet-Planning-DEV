@@ -13,3 +13,4 @@ context7.json
 logging_system/storage/file/event_log.jsonl
 app/workers/worker_engine.py
 .pytest_cache
+node_modules

@@ -2,60 +2,30 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "PowerShell: Module Interactive Session",
+      "name": "Debug",
       "type": "PowerShell",
       "request": "launch",
-      "script": "Enter command to import your binary module, for example: \"Import-Module -Force /path/to/module.psd1|dll\""
-    },
-    {
-      "type": "cmake",
-      "request": "launch",
-      "name": "CMake: Script debugging",
-      "cmakeDebugType": "script",
-      "scriptPath": "${workspaceFolder}/<...>.cmake"
-    },
 
-    {
-      "name": "Python Debugger: Current File with Arguments",
-      "type": "debugpy",
-      "request": "launch",
-      "program": "${file}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "externalTerminal",
-      "args": "${command:pickArgs}, {$t}"
-    },
-    {
-      "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}"
-      ],
-      "name": "Launch Extension",
-      "outFiles": [
-        "${workspaceFolder}/out/**/*.js"
-      ],
-      "preLaunchTask": "npm",
-      "request": "launch",
-      "type": "extensionHost"
-    },
-    {
-      "name": "wsl_init",
-      "type": "node",
-      "request": "launch"
-      //"cwd": "wsl_attach_self${cwd}",
-      //"preLaunchTask": "wsl_build_program"
-    },
-    {
-      "name": "wsl_attach",
-      "type": "node",
-      "request": "attach"
-    },
-    {
-      "name": "wsl_start_debug",
-      "type": "node",
-      "request": "launch",
-      "args": [
-        "wsl.exe --cd ${workspaceFolder} -- bash -lc './start.sh -debug'"
-      ],
-      "preLaunchTask": "WSL CI Check"
+      "serverReadyAction": {
+        "pattern": "Python Debugger: Flask",
+        "action": "startDebugging",
+        "config": {
+          "type": "debugpy",
+          "request": "launch",
+          "module": "flask",
+          "env": { "FLASK_APP": "app\\app.py", "FLASK_DEBUG": "1" },
+          "args": ["run", "--no-debugger", "--no-reload"],
+          "jinja": true,
+          "autoStartBrowser": false
+        },
+        
+        "killOnServerStop": true
+      },
+
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "debugSession",
+
+      "postDebugTask": "debugLogToJson"
     }
   ]
 }

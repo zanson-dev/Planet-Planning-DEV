@@ -3,10 +3,103 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "test",
+      "label": "testShell",
       "type": "shell",
-      "command": "echo off Test task ran successfully! echo on",
+      "command": "echo off Shell task ran successfully! echo on",
       "promptOnClose": true
+    },
+    {
+      "label": "installedTest",
+      "type": "shell",
+      "command": "bash shell/install.sh --check"
+    },
+    {
+      "label": "install",
+      "type": "shell",
+      "command": "bash",
+      "args": ["Run.sh", "--install"],
+      "detail": "install dependencies for Planet Planning webapplication",
+
+      "runOptions": {
+        "instanceLimit": 1,
+        "instancePolicy": "prompt",
+        "reevaluateOnRerun": true,
+        "runOn": "default"
+      },
+      "dependsOn": [
+        "installedTest"
+      ],
+      "problemMatcher": [
+        "$deno",
+        "$deno-lint",
+        "$deno-test",
+        "$python",
+        "$armcc5"
+      ]
+    },
+
+    //Debugger
+    {
+      "label": "debugSession",
+      "type": "shell",
+      "command": "bash ",
+      "args": ["Run.sh"],
+      "detail": "debug session for Planet Planning webapplication",
+
+      "runOptions": {
+        "instanceLimit": 1,
+        "instancePolicy": "terminateOldest",
+        "reevaluateOnRerun": true,
+        "runOn": "default"
+      },
+      "options": {
+        "cwd": "${cwd}",
+        "shell": { "executable": "PowerShell" },
+        "env": {
+          "IS_DEBUG": "1",
+          "IS_INSTALLED": "0",
+          "IS_TEST": "0"
+        }
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": true,
+        "clear": false
+      },
+      "problemMatcher": [
+        "$deno",
+        "$python",
+        "$jshint"
+      ]
+    },
+    {
+      "label": "debugLogToJson",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "shell/scripts/debugLogToJson.sh \"\" \"shell/logs/debug/debugSession-$(date +%y)/$(date +%m)/$(date +%d).json\""
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "dependsOn": {
+        "type": "shell",
+        "label": "debugSession"
+      }
+    },
+    {
+      "label": "attachMcp",
+      "type": "process",
+      "command": "${cwd}",
+      "isBuildCommand": true,
+      "options": {
+        "env": { "mcp": "${fileDirname}/mcp.json" }
+      }
     },
     {
       "label": "WSL CI Check",

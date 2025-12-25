@@ -1,11 +1,27 @@
-import time
+import sqlite3
 import threading
-from config import WORKER_INTERVAL_SECONDS
-from workers.jobs import cleanup_cache, auto_progress_update, send_task_reminders
+import time
+
+from config import DB_FILE, ENABLE_WORKERS, WORKER_INTERVAL_SECONDS
+from context_engine import set_context
+from workers.jobs import (
+    auto_progress_update,
+    cleanup_cache,
+    send_task_reminders,
+    watch_repo_changes,
+    watch_repo_working_tree,
+)
 
 
 def worker_loop():
     print("[Worker] Background worker started.")
+    db = sqlite3.connect(DB_FILE, check_same_thread=False, timeout=5.0)
+    db.row_factory = sqlite3.Row
+    try:
+        db.execute("PRAGMA busy_timeout = 5000")
+    except Exception:
+        pass
+    set_context("db", db)
 
     while True:
         try:
@@ -13,6 +29,8 @@ def worker_loop():
             cleanup_cache()
             auto_progress_update()
             send_task_reminders()
+            watch_repo_changes()
+            watch_repo_working_tree()
         except Exception as e:
             print("[Worker][Error]", e)
 
@@ -21,6 +39,9 @@ def worker_loop():
 
 def start_worker():
     """Start the worker in a background daemon thread."""
+    if not ENABLE_WORKERS:
+        print("[Worker] Workers disabled (ENABLE_WORKERS=0).")
+        return
     t = threading.Thread(target=worker_loop, daemon=True)
     t.start()
     print("[Worker] Worker thread launched.")
