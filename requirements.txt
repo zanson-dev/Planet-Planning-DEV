@@ -9,3 +9,4 @@ pyyaml
 reportlab
 pypdf
 bcrypt
+ollama

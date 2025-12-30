@@ -96,6 +96,19 @@ run_install() {
   bash "$REPO_ROOT/shell/install.sh"
 }
 
+start_ollama() {
+  # Start Ollama LLM server if available (required for PPP AI bot)
+  if command -v ollama >/dev/null 2>&1; then
+    echo "Starting Ollama LLM server..."
+    ollama serve &
+    sleep 2
+  elif [ -f "C:\\Users\\sebas\\AppData\\Local\\Programs\\Ollama\\ollama.exe" ]; then
+    echo "Starting Ollama LLM server..."
+    "C:\\Users\\sebas\\AppData\\Local\\Programs\\Ollama\\ollama.exe" serve &
+    sleep 2
+  fi
+}
+
 run_start() {
   prepare_runtime_env
 
@@ -103,6 +116,9 @@ run_start() {
     bash "$REPO_ROOT/shell/startDebugSession.sh" "${pass_args[@]}"
     return
   fi
+
+  # Start Ollama for PPP AI bot
+  start_ollama
 
   # Launch the Windows .exe on Windows shells; otherwise fall back to bash.
   local is_wsl=0
