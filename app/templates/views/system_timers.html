@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/system-timers.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full logbook system-timers" data-system-timers>
+    <div class="logbook__header">
+        <div>
+            <p class="logbook__eyebrow">System</p>
+            <h2 class="logbook__title">Timers</h2>
+            <p class="logbook__subtitle">Control background jobs and set allowed time windows.</p>
+        </div>
+    </div>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Job control</p>
+                <h3 class="logbook-card__title">On or off with time windows</h3>
+                <p class="logbook__hint">If no window is set, the job is allowed all day. If no days are selected, all days are allowed.</p>
+            </div>
+            <div class="logbook-card__actions">
+                <button type="button" class="btn btn--secondary btn--small" data-refresh>Refresh</button>
+            </div>
+        </div>
+
+        <div class="logbook-table system-timers-table">
+            <div class="logbook-table__head">
+                <span>Job</span>
+                <span>Window</span>
+                <span>Days</span>
+                <span>Status</span>
+                <span></span>
+            </div>
+            {% for t in timers %}
+            <form class="logbook-table__row system-timers-row" data-job-key="{{ t.job_key }}">
+                <div class="system-timers__meta">
+                    <div class="system-timers__name">{{ t.name }}</div>
+                    <div class="system-timers__desc">{{ t.description }}</div>
+                </div>
+                <div class="system-timers__window">
+                    <label class="system-timers__all-day">
+                        <input type="checkbox" name="all_day" {% if not t.window_start and not t.window_end %}checked{% endif %}>
+                        <span>All day</span>
+                    </label>
+                    <div class="system-timers__time-range">
+                        <input type="time" name="window_start" value="{{ t.window_start or '' }}" {% if not t.window_start and not t.window_end %}disabled{% endif %}>
+                        <span>-</span>
+                        <input type="time" name="window_end" value="{{ t.window_end or '' }}" {% if not t.window_start and not t.window_end %}disabled{% endif %}>
+                    </div>
+                </div>
+                <div class="system-timers__days">
+                    {% for day in day_choices %}
+                    <label class="system-timers__day">
+                        <input type="checkbox" name="days" value="{{ day.value }}" {% if day.value in t.days_list %}checked{% endif %}>
+                        <span>{{ day.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="system-timers__status">
+                    <label class="system-timers__switch">
+                        <input type="checkbox" name="is_enabled" {% if t.is_enabled %}checked{% endif %}>
+                        <span class="system-timers__slider" aria-hidden="true"></span>
+                    </label>
+                    <div class="system-timers__status-text" data-status-text>
+                        {% if t.is_enabled %}
+                            {{ "Allowed now" if t.allowed_now else "Outside window" }}
+                        {% else %}
+                            Disabled
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="logbook-table__actions system-timers__actions">
+                    <button type="submit" class="btn btn--primary btn--small" data-save disabled>Save</button>
+                    <button type="button" class="btn btn--secondary btn--small" data-reset>Reset</button>
+                    <div class="system-timers__note" data-row-note></div>
+                </div>
+            </form>
+            {% else %}
+            <p class="logbook__empty">No timers configured.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.SYSTEM_TIMERS_DATA = {
+    timers: {{ timers | tojson | safe }},
+};
+</script>
+<script src="/static/js/system_timers.js"></script>
+{% endblock %}

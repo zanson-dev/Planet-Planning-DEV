@@ -8,8 +8,10 @@ from views.projects.projects_views import projects_bp
 from views.admin.admin_views import admin_bp
 from views.legacy.legacy_routes import legacy_bp
 from views.settings.settings_views import settings_bp
+from views.system.system_views import system_bp
 from views.generated.generated_views import GENERATED_BLUEPRINTS
 from views.api.api_views import task_bp
+from views.api.gantt_views import gantt_api_bp
 from views.economy.economy_views import economy_bp
 from services.project_service import ProjectService
 from scaffold.navigation import get_filtered_navigation
@@ -24,11 +26,13 @@ def register_blueprints(app):
     app.register_blueprint(time_bp)
     app.register_blueprint(team_bp)
     app.register_blueprint(task_bp)
+    app.register_blueprint(gantt_api_bp)
     app.register_blueprint(client_bp)
     app.register_blueprint(projects_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(legacy_bp)
     app.register_blueprint(settings_bp)
+    app.register_blueprint(system_bp)
     app.register_blueprint(economy_bp)
     app.register_blueprint(dashboards_bp)
     app.register_blueprint(dashboards_api_bp)

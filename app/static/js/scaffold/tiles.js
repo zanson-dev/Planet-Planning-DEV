@@ -663,7 +663,12 @@
         } catch {
           window.GANTT_DATA = window.GANTT_DATA || {};
         }
-        this.loadDynamicScript("/static/js/gantt.js", `gantt_${panelId}`).catch(() => toast("Failed to load gantt.js"));
+        const ganttVersion = ganttCtxEl.dataset.ganttVersion || "legacy";
+        if (ganttVersion === "new") {
+          this.loadDynamicModule("/static/js/gantt/gantt_new.js", `gantt_${panelId}`).catch(() => toast("Failed to load gantt_new.js"));
+        } else {
+          this.loadDynamicScript("/static/js/gantt.js", `gantt_${panelId}`).catch(() => toast("Failed to load gantt.js"));
+        }
       }
 
       window.dispatchEvent(new CustomEvent("scaffold:fragmentLoaded", { detail: { panelId, route, root: bodyEl } }));
@@ -685,6 +690,25 @@
       }).finally(() => {
         this._scriptInFlight.delete(key);
       });
+
+      this._scriptInFlight.set(key, p);
+      return p;
+    }
+
+    loadDynamicModule(urlBase, cacheKey) {
+      const key = `module:${urlBase}|${cacheKey}`;
+      if (this._scriptInFlight.has(key)) return this._scriptInFlight.get(key);
+
+      const sep = urlBase.includes("?") ? "&" : "?";
+      const src = `${urlBase}${sep}scaffold=${encodeURIComponent(cacheKey)}&_=${Date.now()}`;
+      const p = import(src)
+        .then(() => true)
+        .catch((err) => {
+          throw err;
+        })
+        .finally(() => {
+          this._scriptInFlight.delete(key);
+        });
 
       this._scriptInFlight.set(key, p);
       return p;

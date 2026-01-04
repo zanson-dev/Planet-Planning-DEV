@@ -9,6 +9,18 @@ from database.dao.cache_dao import CacheDAO
 from realtime.socket import socketio
 
 
+def should_run_job(job_key: str) -> bool:
+    db = get_context("db")
+    if db is None:
+        return True
+    try:
+        from services.system_timer_service import SystemTimerService
+
+        return SystemTimerService(db).is_allowed(job_key)
+    except Exception:
+        return True
+
+
 # -------------------------------------------------------------
 #  CLEAN CACHE ENTRIES
 # -------------------------------------------------------------
