@@ -56,42 +56,27 @@
             <label class="inv-label">Due date</label>
             <input class="inv-input" name="due_date" placeholder="YYYY-MM-DD">
           </div>
-          <div>
-            <label class="inv-label">Hourly rate (for time entries)</label>
-            <input class="inv-input" name="hourly_rate" value="0">
-          </div>
         </div>
 
         <label class="inv-label">Notes</label>
         <textarea class="inv-input inv-textarea" name="notes" rows="3"></textarea>
 
-        <div class="inv-split">
-          <div>
-            <h3 class="inv-subtitle">Tasks</h3>
-            <div class="inv-checklist">
-              {% for t in tasks %}
-                <label class="inv-check">
-                  <input type="checkbox" name="task_id" value="{{ t.id }}" checked>
-                  <span>{{ t.name }}</span>
-                </label>
-              {% else %}
-                <div class="inv-empty">No tasks.</div>
-              {% endfor %}
-            </div>
-          </div>
-
-          <div>
-            <h3 class="inv-subtitle">Time entries</h3>
-            <div class="inv-checklist">
-              {% for te in time_entries %}
-                <label class="inv-check">
-                  <input type="checkbox" name="time_entry_id" value="{{ te.id }}" checked>
-                  <span>{{ te.entry_date }} — {{ te.user_name }} — {{ te.hours }}h — {{ te.task_name }}</span>
-                </label>
-              {% else %}
-                <div class="inv-empty">No time entries.</div>
-              {% endfor %}
-            </div>
+        <div>
+          <h3 class="inv-subtitle">Time entries</h3>
+          <p class="inv-hint">Hourly rates are auto-filled from Economy pricing based on each user's role.</p>
+          <div class="inv-checklist">
+            {% for te in time_entries %}
+              <label class="inv-check">
+                <input type="checkbox" name="time_entry_id" value="{{ te.id }}" checked>
+                <span>
+                  {{ te.entry_date }} — {{ te.user_name }}{% if te.role_names %} ({{ te.role_names }}){% endif %}
+                  — {{ te.hours }}h × {{ '%.2f'|format(te.hourly_rate or 0) }} = {{ '%.2f'|format(te.line_total or 0) }}
+                  — {{ te.task_name }}
+                </span>
+              </label>
+            {% else %}
+              <div class="inv-empty">No time entries.</div>
+            {% endfor %}
           </div>
         </div>
 
@@ -103,4 +88,3 @@
     {% endif %}
   </div>
 {% endblock %}
-

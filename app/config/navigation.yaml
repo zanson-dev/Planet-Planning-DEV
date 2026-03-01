@@ -4,11 +4,11 @@ settings:
   default_route: /dashboard
 
 sidebar:
-  - id: dashboard
-    label: Dashboard
-    icon: layout-dashboard
-    route: /dashboard
-    fragment: dashboard.html
+  - id: home
+    label: Home
+    icon: home
+    route: /homepage
+    fragment: homepage.html
     allow_multi_panel: false
     roles: ["USER","ADMIN"]
 
@@ -110,19 +110,42 @@ sidebar:
       - id: economy_settings
         label: Economy
         icon: folder
-        route: /settings/economy
         roles: ["ADMIN"]
+        children:
+          - id: economy_accounts
+            label: Accounts
+            icon: folder
+            route: /settings/economy?tab=accounts
+            roles: ["ADMIN"]
 
-      - id: user_settings
-        label: Installningar
-        icon: folder
-        route: /settings/user_settings
-        roles: ["ADMIN"]
+          - id: economy_pricing
+            label: Pricing
+            icon: folder
+            route: /settings/economy?tab=pricing
+            roles: ["ADMIN"]
+
+          - id: economy_project_mapping
+            label: Project mapping
+            icon: folder
+            route: /settings/economy?tab=project_mapping
+            roles: ["ADMIN"]
+
+          - id: economy_workflow
+            label: Workflow
+            icon: folder
+            route: /settings/economy?tab=workflow
+            roles: ["ADMIN"]
+
+          - id: economy_general
+            label: General
+            icon: folder
+            route: /settings/economy?tab=general
+            roles: ["ADMIN"]
 
       - id: personal_settings
-        label: Personal
+        label: Personal Settings
         icon: folder
-        route: /settings/personal
+        route: /settings/user_settings
         roles: ["USER","ADMIN"]
 
       - id: notifications

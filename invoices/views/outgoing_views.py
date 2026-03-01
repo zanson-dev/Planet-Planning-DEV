@@ -54,6 +54,50 @@ def _app_logger():
         return None
 
 
+def _ensure_role_pricing_table():
+    g.db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS economy_role_pricing (
+            role_id INTEGER PRIMARY KEY,
+            hourly_rate REAL NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL,
+            updated_by INTEGER
+        )
+        """
+    )
+
+
+def _role_rate_by_user(user_ids: list[int]) -> dict[int, dict[str, object]]:
+    if not user_ids:
+        return {}
+    _ensure_role_pricing_table()
+    placeholders = ",".join("?" for _ in user_ids)
+    try:
+        rows = g.db.execute(
+            f"""
+            SELECT urm.user_id AS user_id,
+                   COALESCE(MAX(erp.hourly_rate), 0) AS hourly_rate,
+                   GROUP_CONCAT(DISTINCT r.role_name) AS role_names
+              FROM user_role_map urm
+              LEFT JOIN role r ON r.role_id = urm.role_id
+              LEFT JOIN economy_role_pricing erp ON erp.role_id = urm.role_id
+             WHERE urm.user_id IN ({placeholders})
+             GROUP BY urm.user_id
+            """,
+            tuple(int(uid) for uid in user_ids),
+        ).fetchall()
+    except Exception:
+        return {}
+    out: dict[int, dict[str, object]] = {}
+    for r in rows:
+        uid = int(r["user_id"])
+        out[uid] = {
+            "hourly_rate": float(r["hourly_rate"] or 0),
+            "role_names": str(r["role_names"] or ""),
+        }
+    return out
+
+
 def _persist_pdf_version(store: OutgoingInvoiceStore, invoice_id: int, created_by: int | None):
     current = store.get(invoice_id)
     if not current:
@@ -143,14 +187,24 @@ def create_from_project_form():
     projects = [dict(r) for r in projects]
 
     project = svc.get_project(project_id) if project_id else None
-    tasks = svc.get_tasks(project_id) if project_id else []
     time_entries = svc.get_time_entries(project_id) if project_id else []
+    user_ids = sorted({int(te.get("user_id")) for te in time_entries if te.get("user_id") is not None})
+    user_rate_map = _role_rate_by_user(user_ids) if user_ids else {}
+    for te in time_entries:
+        uid = te.get("user_id")
+        try:
+            uid = int(uid) if uid is not None else None
+        except Exception:
+            uid = None
+        info = user_rate_map.get(uid or -1, {"hourly_rate": 0.0, "role_names": ""})
+        te["hourly_rate"] = float(info.get("hourly_rate") or 0)
+        te["role_names"] = str(info.get("role_names") or "")
+        te["line_total"] = float(te.get("hours") or 0) * te["hourly_rate"]
 
     return render_template(
         "outgoing/create_from_project.html",
         projects=projects,
         project=project,
-        tasks=tasks,
         time_entries=time_entries,
         today=datetime.utcnow().date().isoformat(),
         invoice_mode=get_invoice_mode(),
@@ -180,34 +234,25 @@ def create_from_project_submit():
     issue_date = (request.form.get("issue_date") or datetime.utcnow().date().isoformat()).strip()
     due_date = (request.form.get("due_date") or "").strip() or None
 
-    selected_task_ids = set((request.form.getlist("task_id") or []))
     selected_time_ids = set((request.form.getlist("time_entry_id") or []))
-    hourly_rate = float(request.form.get("hourly_rate") or 0)
+    time_entries = svc.get_time_entries(project_id) or []
+    user_ids = sorted({int(te.get("user_id")) for te in time_entries if te.get("user_id") is not None})
+    user_rate_map = _role_rate_by_user(user_ids) if user_ids else {}
 
     lines = []
-    for t in svc.get_tasks(project_id) or []:
-        tid = str(t.get("id"))
-        if tid not in selected_task_ids:
-            continue
-        lines.append(
-            {
-                "line_type": "task",
-                "source_id": int(t.get("id")),
-                "description": t.get("name") or "Task",
-                "quantity": 1,
-                "unit": "st",
-                "unit_price": 0,
-                "vat_rate": vat_rate,
-            }
-        )
-
-    for te in svc.get_time_entries(project_id) or []:
+    for te in time_entries:
         teid = str(te.get("id"))
         if teid not in selected_time_ids:
             continue
         desc = (te.get("task_name") or "Time entry").strip()
         if te.get("notes"):
             desc = f"{desc} - {te.get('notes')}"
+        uid = te.get("user_id")
+        try:
+            uid = int(uid) if uid is not None else None
+        except Exception:
+            uid = None
+        user_rate = float((user_rate_map.get(uid or -1, {}) or {}).get("hourly_rate") or 0)
         lines.append(
             {
                 "line_type": "time",
@@ -215,7 +260,7 @@ def create_from_project_submit():
                 "description": desc,
                 "quantity": float(te.get("hours") or 0),
                 "unit": "h",
-                "unit_price": hourly_rate,
+                "unit_price": user_rate,
                 "vat_rate": vat_rate,
             }
         )

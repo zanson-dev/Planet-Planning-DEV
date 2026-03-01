@@ -170,3 +170,53 @@
 {"event": "suggestions", "time": "2026-01-04T06:52:28Z", "payload": {"count": 2}}
 {"event": "suggestions", "time": "2026-01-04T06:54:09Z", "payload": {"count": 2}}
 {"event": "suggestions", "time": "2026-01-04T06:57:27Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-01-11T17:36:57Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-01-11T17:38:48Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-01-11T17:39:15Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2026-01-11T17:40:11Z", "payload": {"context_size_chars": 35470, "context_tokens_est": 8867, "message_length": 26}}
+{"event": "llm_error", "time": "2026-01-11T17:40:11Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2026-01-11T17:40:11Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2026-01-11T17:40:15Z", "payload": {"context_size_chars": 35449, "context_tokens_est": 8862, "message_length": 26}}
+{"event": "llm_error", "time": "2026-01-11T17:40:15Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2026-01-11T17:40:15Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2026-01-11T17:40:19Z", "payload": {"context_size_chars": 35668, "context_tokens_est": 8917, "message_length": 7}}
+{"event": "llm_error", "time": "2026-01-11T17:40:19Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2026-01-11T17:40:19Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "prompt", "time": "2026-01-11T17:40:41Z", "payload": {"context_size_chars": 35943, "context_tokens_est": 8985, "message_length": 17}}
+{"event": "llm_error", "time": "2026-01-11T17:40:41Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2026-01-11T17:40:41Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2026-01-11T17:41:56Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:29:39Z", "payload": {"count": 2}}
+{"event": "prompt", "time": "2026-03-01T20:29:47Z", "payload": {"context_size_chars": 34276, "context_tokens_est": 8569, "message_length": 7}}
+{"event": "llm_error", "time": "2026-03-01T20:29:47Z", "payload": {"error": "<urlopen error [Errno 111] Connection refused>"}}
+{"event": "response", "time": "2026-03-01T20:29:47Z", "payload": {"message": "I cannot reach the local LLM right now. Please try again.", "response_tokens_est": 14}}
+{"event": "suggestions", "time": "2026-03-01T20:32:26Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:34:14Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:35:20Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:35:29Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:36:32Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:36:33Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:36:44Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:36:45Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:39:39Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:42:16Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:42:22Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:42:31Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:43:05Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:43:26Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:46:32Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:46:33Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:49:56Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:53:38Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:53:39Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:57:44Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:58:11Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T20:58:22Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:00:28Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:01:14Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:01:21Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:05:42Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:06:04Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:08:53Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:09:18Z", "payload": {"count": 2}}
+{"event": "suggestions", "time": "2026-03-01T21:10:12Z", "payload": {"count": 2}}

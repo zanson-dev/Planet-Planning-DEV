@@ -28,16 +28,8 @@ if (-not (Get-Command $PyBin -ErrorAction SilentlyContinue)) {
   exit 1
 }
 
-$DenoBin = if ($env:DENO_BIN) { $env:DENO_BIN } else { "deno" }
-if (-not (Get-Command $DenoBin -ErrorAction SilentlyContinue)) {
-  Write-Error "Deno not found. Install Deno or set DENO_BIN."
-  exit 1
-}
-
 $FlaskHost = if ($env:FLASK_HOST) { $env:FLASK_HOST } else { "127.0.0.1" }
 $FlaskPort = if ($env:FLASK_PORT) { $env:FLASK_PORT } else { "5000" }
-$DenoHost = if ($env:DENO_HOST) { $env:DENO_HOST } else { "127.0.0.1" }
-$DenoPort = if ($env:DENO_PORT) { $env:DENO_PORT } else { "8000" }
 
 $dotenvFile = if ($env:DOTENV_FILE) { $env:DOTENV_FILE } else { Join-Path $RepoRoot ".env" }
 if (Test-Path $dotenvFile) {
@@ -66,19 +58,8 @@ if (Test-Path $dotenvFile) {
 
 $env:SERVER_GATE = $FlaskPort
 $env:SERVER_PATH = $FlaskHost
-$flaskProc = Start-Process -FilePath $PyBin -ArgumentList "run.py" -WorkingDirectory $RepoRoot -PassThru -WindowStyle Hidden
-
-$env:SERVER_GATE = $DenoPort
-$env:SERVER_PATH = $DenoHost
-$env:FLASK_HOST = $FlaskHost
-$env:FLASK_PORT = $FlaskPort
-
 try {
-  & $DenoBin run --allow-net --allow-read --allow-env app/deno_server.ts
+  & $PyBin run.py
 } finally {
-  Write-Host "Stopping Flask PID $($flaskProc.Id)"
-  if ($flaskProc -and -not $flaskProc.HasExited) {
-    Stop-Process -Id $flaskProc.Id -Force
-  }
   Stop-Transcript | Out-Null
 }

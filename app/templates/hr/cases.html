@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-cases">
+  <header class="layout-section hr-cases__header">
+    <h2>HR-ärenden</h2>
+    <p class="hr-cases__subtitle">Följ upp ärenden och tilldelningar.</p>
+  </header>
+
+  <section class="layout-section hr-cases__form">
+    <form method="post" class="hr-form">
+      <input class="forms__input" name="employee_id" placeholder="Medarbetar-ID">
+      <input class="forms__input" name="title" placeholder="Titel" required>
+      <input class="forms__input" name="status" placeholder="Status" value="open">
+      <input class="forms__input" name="priority" placeholder="Prioritet" value="medium">
+      <input class="forms__input" name="assigned_to" placeholder="Tilldelad till">
+      <input class="forms__input" name="description" placeholder="Beskrivning">
+      <button class="btn btn--primary" type="submit">Lägg till</button>
+    </form>
+  </section>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Titel</div>
+        <div>Status</div>
+        <div>Prioritet</div>
+        <div>Tilldelad</div>
+      </div>
+      <div class="overview-table__body">
+        {% for c in cases %}
+          <div class="overview-table__row">
+            <div>{{ c.title }}</div>
+            <div>{{ c.status }}</div>
+            <div>{{ c.priority }}</div>
+            <div>{{ c.assigned_to or "-" }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga ärenden.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

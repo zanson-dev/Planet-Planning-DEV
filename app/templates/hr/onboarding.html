@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-onboarding">
+  <header class="layout-section hr-onboarding__header">
+    <h2>Onboarding</h2>
+    <p class="hr-onboarding__subtitle">Mallar för onboarding-planer.</p>
+  </header>
+
+  <section class="layout-section hr-onboarding__form">
+    <form method="post" class="hr-form">
+      <input class="forms__input" name="name" placeholder="Mallnamn" required>
+      <input class="forms__input" name="description" placeholder="Beskrivning">
+      <button class="btn btn--primary" type="submit">Lägg till</button>
+    </form>
+  </section>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Namn</div>
+        <div>Beskrivning</div>
+      </div>
+      <div class="overview-table__body">
+        {% for t in templates %}
+          <div class="overview-table__row">
+            <div>{{ t.name }}</div>
+            <div>{{ t.description or "-" }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga onboarding-mallar.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

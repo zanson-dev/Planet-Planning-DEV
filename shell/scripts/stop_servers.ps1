@@ -5,7 +5,6 @@ $repoRoot = Resolve-Path (Join-Path $scriptDir "..\\..")
 Set-Location $repoRoot
 
 $flaskPort = if ($env:FLASK_PORT) { [int]$env:FLASK_PORT } else { 5000 }
-$denoPort = if ($env:DENO_PORT) { [int]$env:DENO_PORT } else { 8000 }
 
 function Get-ListeningConnections([int]$port) {
   if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
@@ -51,14 +50,8 @@ function Matches-ExpectedProcess {
   $cmd = if ($proc.CommandLine) { $proc.CommandLine } else { "" }
   if ($cmd) {
     $cmdLower = $cmd.ToLowerInvariant()
-    if ($expectedPath) {
-      $expectedLower = $expectedPath.ToLowerInvariant()
-      if ($cmdLower.Contains($expectedLower)) { return $true }
-    }
-    if ($expectedFile) {
-      $expectedFileLower = $expectedFile.ToLowerInvariant()
-      if ($cmdLower.Contains($expectedFileLower)) { return $true }
-    }
+    if ($expectedPath -and $cmdLower.Contains($expectedPath.ToLowerInvariant())) { return $true }
+    if ($expectedFile -and $cmdLower.Contains($expectedFile.ToLowerInvariant())) { return $true }
   }
 
   $name = if ($proc.Name) { $proc.Name } else { "" }
@@ -74,10 +67,6 @@ function Matches-ExpectedProcess {
 }
 
 $flaskConns = Get-ListeningConnections $flaskPort
-$denoConns = Get-ListeningConnections $denoPort
-
-$is_running = ($flaskConns.Count -gt 0) -or ($denoConns.Count -gt 0)
-
 $wslRunning = $false
 $wslExe = Get-Command wsl.exe -ErrorAction SilentlyContinue
 if ($wslExe) {
@@ -86,7 +75,7 @@ if ($wslExe) {
   if ($wslDistro) {
     $wslArgs += @("-d", $wslDistro)
   }
-  $wslArgs += @("bash", "-lc", "pgrep -f 'run.py' >/dev/null && echo flask; pgrep -f 'deno_server.ts' >/dev/null && echo deno")
+  $wslArgs += @("bash", "-lc", "pgrep -f 'run.py' >/dev/null && echo flask")
   try {
     $wslOutput = & wsl.exe @wslArgs 2>$null
     if ($wslOutput) { $wslRunning = $true }
@@ -95,21 +84,17 @@ if ($wslExe) {
   }
 }
 
-$is_running = $is_running -or $wslRunning
+$is_running = ($flaskConns.Count -gt 0) -or $wslRunning
 if (-not $is_running) {
-  Write-Host "No Flask/Deno servers running."
+  Write-Host "No Flask server running."
   exit 0
 }
 
 $expectedFlaskPath = Join-Path $repoRoot "run.py"
-$expectedDenoPath = Join-Path $repoRoot "app\\deno_server.ts"
 
 $targets = @()
 foreach ($conn in $flaskConns) {
   $targets += [pscustomobject]@{ Role = "flask"; Pid = $conn.OwningProcess }
-}
-foreach ($conn in $denoConns) {
-  $targets += [pscustomobject]@{ Role = "deno"; Pid = $conn.OwningProcess }
 }
 
 $targets = $targets | Sort-Object -Property Pid -Unique
@@ -117,22 +102,12 @@ foreach ($target in $targets) {
   $pid = [int]$target.Pid
   if ($pid -le 0) { continue }
   $proc = Get-ProcessInfo $pid
-  if ($target.Role -eq "flask") {
-    $expectedPath = $expectedFlaskPath
-    $expectedFile = "run.py"
-    $allowedNames = @("python", "python3", "pythonw")
-  } else {
-    $expectedPath = $expectedDenoPath
-    $expectedFile = "deno_server.ts"
-    $allowedNames = @("deno")
-  }
-
-  if (-not (Matches-ExpectedProcess -proc $proc -expectedPath $expectedPath -expectedFile $expectedFile -allowedNames $allowedNames)) {
-    Write-Warning "Skipping PID $pid (unexpected process for $($target.Role))."
+  if (-not (Matches-ExpectedProcess -proc $proc -expectedPath $expectedFlaskPath -expectedFile "run.py" -allowedNames @("python", "python3", "pythonw"))) {
+    Write-Warning "Skipping PID $pid (unexpected process)."
     continue
   }
 
-  Write-Host "Stopping $($target.Role) PID $pid"
+  Write-Host "Stopping Flask PID $pid"
   Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
 }
 
@@ -142,7 +117,7 @@ if ($wslRunning -and $wslExe) {
   if ($wslDistro) {
     $wslArgs += @("-d", $wslDistro)
   }
-  $wslArgs += @("bash", "-lc", "pkill -f 'run.py' || true; pkill -f 'deno_server.ts' || true")
+  $wslArgs += @("bash", "-lc", "pkill -f 'run.py' || true")
   try {
     & wsl.exe @wslArgs | Out-Null
   } catch {

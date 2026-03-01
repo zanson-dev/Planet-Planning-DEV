@@ -10,3 +10,4 @@ reportlab
 pypdf
 bcrypt
 ollama
+pytest

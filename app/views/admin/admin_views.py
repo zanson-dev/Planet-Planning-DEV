@@ -2,6 +2,7 @@ from flask import Blueprint, abort, jsonify, redirect, render_template, request,
 
 from utils.auth import login_required
 from scaffold.permissions import user_roles
+from services.rbac_service import RbacService
 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -20,34 +21,18 @@ def admin_roles():
 
     from flask import g
 
-    roles = g.db.execute(
-        "SELECT role_id, role_name, role_description FROM role ORDER BY lower(role_name)"
-    ).fetchall()
-
-    groups = g.db.execute(
-        "SELECT group_id, group_name, group_description FROM permission_group ORDER BY lower(group_name)"
-    ).fetchall()
-
-    permissions = g.db.execute(
-        """
-        SELECT p.permission_id, p.permission_name, p.permission_description, p.group_id,
-               pg.group_name AS group_name
-          FROM permission p
-          LEFT JOIN permission_group pg ON pg.group_id = p.group_id
-         ORDER BY lower(COALESCE(pg.group_name, '')), lower(p.permission_name)
-        """
-    ).fetchall()
-
-    mappings = g.db.execute(
-        "SELECT role_id, permission_id FROM role_permission_map ORDER BY role_id, permission_id"
-    ).fetchall()
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    roles = service.list_roles()
+    groups = service.list_permission_groups()
+    permissions = service.list_permissions()
+    mappings = service.list_role_permissions()
 
     return render_template(
         "views/admin_roles.html",
-        roles=[dict(r) for r in roles],
-        groups=[dict(r) for r in groups],
-        permissions=[dict(r) for r in permissions],
-        role_permission_map=[dict(r) for r in mappings],
+        roles=roles,
+        groups=groups,
+        permissions=permissions,
+        role_permission_map=mappings,
     )
 
 
@@ -65,13 +50,9 @@ def admin_roles_create():
             return jsonify({"status": "error", "message": "role_name is required"}), 400
         return redirect(url_for("admin.admin_roles"))
 
-    cur = g.db.cursor()
-    cur.execute(
-        "INSERT INTO role (role_name, role_description) VALUES (?, ?)",
-        (role_name, role_description or None),
-    )
-    g.db.commit()
-    new_id = cur.lastrowid
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    created = service.create_role(role_name, role_description or None)
+    new_id = created["role_id"]
 
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(
@@ -97,11 +78,8 @@ def admin_roles_update(role_id: int):
             return jsonify({"status": "error", "message": "role_name is required"}), 400
         return redirect(url_for("admin.admin_roles"))
 
-    g.db.execute(
-        "UPDATE role SET role_name=?, role_description=? WHERE role_id=?",
-        (role_name, role_description or None, role_id),
-    )
-    g.db.commit()
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    service.update_role(role_id, role_name, role_description or None)
 
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(
@@ -127,10 +105,8 @@ def admin_roles_permissions(role_id: int):
         except (TypeError, ValueError):
             continue
 
-    g.db.execute("DELETE FROM role_permission_map WHERE role_id=?", (role_id,))
-    for pid in sorted(set(normalized)):
-        g.db.execute("INSERT INTO role_permission_map (role_id, permission_id) VALUES (?, ?)", (role_id, pid))
-    g.db.commit()
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    normalized = service.replace_role_permissions(role_id, normalized)
 
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify({"status": "success", "role_id": role_id, "permission_ids": sorted(set(normalized))})
@@ -144,19 +120,9 @@ def admin_permissions():
 
     from flask import g
 
-    groups = g.db.execute(
-        "SELECT group_id, group_name, group_description FROM permission_group ORDER BY lower(group_name)"
-    ).fetchall()
-
-    permissions = g.db.execute(
-        """
-        SELECT p.permission_id, p.permission_name, p.permission_description, p.group_id,
-               pg.group_name AS group_name
-          FROM permission p
-          LEFT JOIN permission_group pg ON pg.group_id = p.group_id
-         ORDER BY lower(COALESCE(pg.group_name, '')), lower(p.permission_name)
-        """
-    ).fetchall()
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    groups = service.list_permission_groups()
+    permissions = service.list_permissions()
 
     return render_template(
         "views/admin_permissions.html",
@@ -178,13 +144,8 @@ def admin_perm_group_create():
             return jsonify({"status": "error", "message": "group_name is required"}), 400
         return redirect(url_for("admin.admin_permissions"))
 
-    cur = g.db.cursor()
-    cur.execute(
-        "INSERT INTO permission_group (group_name, group_description) VALUES (?, ?)",
-        (group_name, group_description or None),
-    )
-    g.db.commit()
-    new_id = cur.lastrowid
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    new_id = service.create_permission_group(group_name, group_description or None)
 
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify(
@@ -253,13 +214,8 @@ def admin_permission_create():
     except (TypeError, ValueError):
         group_id_int = None
 
-    cur = g.db.cursor()
-    cur.execute(
-        "INSERT INTO permission (permission_name, permission_description, group_id) VALUES (?, ?, ?)",
-        (permission_name, permission_description or None, group_id_int),
-    )
-    g.db.commit()
-    new_id = cur.lastrowid
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    new_id = service.create_permission(permission_name, permission_description or None, group_id_int)
 
     group_name = None
     if group_id_int:
@@ -302,11 +258,8 @@ def admin_permission_update(permission_id: int):
     except (TypeError, ValueError):
         group_id_int = None
 
-    g.db.execute(
-        "UPDATE permission SET permission_name=?, permission_description=?, group_id=? WHERE permission_id=?",
-        (permission_name, permission_description or None, group_id_int, permission_id),
-    )
-    g.db.commit()
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
+    service.update_permission(permission_id, permission_name, permission_description or None, group_id_int)
 
     group_name = None
     if group_id_int:
@@ -399,10 +352,10 @@ def admin_user_roles(user_id: int):
         except (TypeError, ValueError):
             continue
 
+    service = RbacService(g.db, actor_user_id=(session.get("user") or {}).get("user_id"))
     g.db.execute("DELETE FROM user_role_map WHERE user_id=?", (user_id,))
     for rid in sorted(set(normalized)):
-        g.db.execute("INSERT INTO user_role_map (user_id, role_id) VALUES (?, ?)", (user_id, rid))
-    g.db.commit()
+        service.assign_role_to_user(user_id, rid)
 
     if request.headers.get("X-Requested-With") == "fetch":
         names = g.db.execute(

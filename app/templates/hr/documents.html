@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-documents">
+  <header class="layout-section hr-documents__header">
+    <h2>Dokument</h2>
+    <p class="hr-documents__subtitle">Registrera och hantera HR-dokument.</p>
+  </header>
+
+  <section class="layout-section hr-documents__form">
+    <form method="post" class="hr-form">
+      <input class="forms__input" name="employee_id" placeholder="Medarbetar-ID">
+      <input class="forms__input" name="file_name" placeholder="Filnamn" required>
+      <input class="forms__input" name="file_path" placeholder="Filväg" required>
+      <input class="forms__input" name="category" placeholder="Kategori">
+      <input class="forms__input" name="visibility" placeholder="Synlighet">
+      <input class="forms__input" name="uploaded_by" placeholder="Uppladdad av">
+      <input class="forms__input" name="uploaded_at" type="date" placeholder="Uppladdad datum">
+      <button class="btn btn--primary" type="submit">Lägg till</button>
+    </form>
+  </section>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Dokument</div>
+        <div>Kategori</div>
+        <div>Synlighet</div>
+        <div>Medarbetare</div>
+      </div>
+      <div class="overview-table__body">
+        {% for d in documents %}
+          <div class="overview-table__row">
+            <div>{{ d.file_name }}</div>
+            <div>{{ d.category or "-" }}</div>
+            <div>{{ d.visibility or "-" }}</div>
+            <div>#{{ d.employee_id or "-" }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga dokument.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

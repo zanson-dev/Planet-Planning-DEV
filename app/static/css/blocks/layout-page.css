@@ -33,3 +33,16 @@
     flex: 1;
     padding-top: 20px;
 }
+
+/* When pages are rendered inside scaffold tiles, avoid viewport-based min-heights that
+   can create extra document scroll/blank space. */
+body.scaffold-shell .layout,
+body.scaffold-shell .page,
+body.scaffold-shell .layout-page {
+    min-height: 0;
+    height: auto;
+}
+
+body.scaffold-shell .layout__content {
+    min-height: 0;
+}

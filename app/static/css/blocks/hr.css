@@ -1,0 +1,48 @@
+.hr-dashboard__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.hr-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.hr-card__label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.hr-card__value {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.hr-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.hr-form .btn {
+    justify-self: start;
+}
+
+.hr-table .overview-table__row {
+    gap: 12px;
+}
+
+.hr-employees__subtitle,
+.hr-leave__subtitle,
+.hr-time__subtitle,
+.hr-documents__subtitle,
+.hr-cases__subtitle,
+.hr-onboarding__subtitle,
+.hr-audit__subtitle,
+.hr-dashboard__subtitle {
+    color: var(--text-muted);
+}

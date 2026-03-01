@@ -79,11 +79,6 @@ prepare_runtime_env() {
   export IS_INSTALLED="${is_installed:-0}"
   export IS_TEST="$is_test"
 
-  if [ -d "$HOME/.deno/bin" ] && ! command -v deno >/dev/null 2>&1; then
-    export DENO_INSTALL="${DENO_INSTALL:-$HOME/.deno}"
-    export PATH="$DENO_INSTALL/bin:$PATH"
-  fi
-
   if [ "$is_installed" = "1" ]; then
     export VENV_SKIP_INSTALL=1
   fi

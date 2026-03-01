@@ -6,7 +6,6 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 FLASK_PORT="${FLASK_PORT:-5000}"
-DENO_PORT="${DENO_PORT:-8000}"
 
 truncate() {
   local text="$1"
@@ -30,7 +29,7 @@ get_pids_for_port() {
     pids="$(netstat -ltnp 2>/dev/null | awk -v p=":$port" '$4 ~ p {split($7,a,"/"); if (a[1] != "-") print a[1]}')"
   fi
 
-printf '%s\n' "$pids"
+  printf '%s\n' "$pids"
 }
 
 get_cmdline() {
@@ -43,38 +42,32 @@ get_cmdline() {
 }
 
 list_connections() {
-  local role="$1"
-  shift
   local pids="$1"
   if [ -z "$pids" ]; then
-    echo "$role: no listeners"
+    echo "Flask: no listeners"
     return
   fi
   while IFS= read -r pid; do
     [ -z "$pid" ] && continue
     local cmd
     cmd="$(get_cmdline "$pid")"
-    echo "$role: PID=$pid CMD=$(truncate "$cmd")"
+    echo "Flask: PID=$pid CMD=$(truncate "$cmd")"
   done <<< "$pids"
 }
 
 flask_pids="$(get_pids_for_port "$FLASK_PORT")"
-deno_pids="$(get_pids_for_port "$DENO_PORT")"
-
 is_running=0
-if [ -n "$flask_pids$deno_pids" ]; then
+if [ -n "$flask_pids" ]; then
   is_running=1
 fi
 
 echo "Repo: $REPO_ROOT"
 echo "Flask port: $FLASK_PORT"
-echo "Deno port: $DENO_PORT"
 echo "is_running=$is_running"
 
-list_connections "Flask" "$flask_pids"
-list_connections "Deno" "$deno_pids"
+list_connections "$flask_pids"
 
-matches="$(pgrep -af 'run.py|deno_server.ts' 2>/dev/null || true)"
+matches="$(pgrep -af 'run.py' 2>/dev/null || true)"
 if [ -n "$matches" ]; then
   echo "Matched processes:"
   printf '%s\n' "$matches"

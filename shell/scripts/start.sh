@@ -30,16 +30,8 @@ if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
   exit 1
 fi
 
-DENO_BIN="${DENO_BIN:-deno}"
-if ! command -v "$DENO_BIN" >/dev/null 2>&1; then
-  echo "Deno not found. Install Deno or set DENO_BIN." >&2
-  exit 1
-fi
-
 FLASK_HOST="${FLASK_HOST:-127.0.0.1}"
 FLASK_PORT="${FLASK_PORT:-5000}"
-DENO_HOST="${DENO_HOST:-127.0.0.1}"
-DENO_PORT="${DENO_PORT:-8000}"
 
 # Get JSON files from .env before startup.
 # shellcheck disable=SC1091
@@ -100,16 +92,4 @@ fi
 
 
 
-cleanup() {
-  echo "Shutting down Flask PID $FLASK_PID"
-  if kill -0 "$FLASK_PID" >/dev/null 2>&1; then
-    kill "$FLASK_PID"
-  fi
-}
-trap cleanup EXIT
-
-SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py &
-FLASK_PID=$!
-
-SERVER_GATE="$DENO_PORT" SERVER_PATH="$DENO_HOST" FLASK_HOST="$FLASK_HOST" FLASK_PORT="$FLASK_PORT" \
-  "$DENO_BIN" run --allow-net --allow-read --allow-env app/deno_server.ts
+exec env SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py

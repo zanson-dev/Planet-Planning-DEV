@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-leave">
+  <header class="layout-section hr-leave__header">
+    <h2>Frånvaro</h2>
+    <p class="hr-leave__subtitle">Skapa och hantera frånvaroärenden.</p>
+  </header>
+
+  <section class="layout-section hr-leave__form">
+    <form method="post" class="hr-form">
+      <input class="forms__input" name="employee_id" placeholder="Medarbetar-ID" required>
+      <input class="forms__input" name="start_date" type="date" required>
+      <input class="forms__input" name="end_date" type="date" required>
+      <input class="forms__input" name="leave_type" placeholder="Typ (t.ex. semester)" required>
+      <input class="forms__input" name="status" placeholder="Status" value="pending">
+      <input class="forms__input" name="reason" placeholder="Orsak">
+      <button class="btn btn--primary" type="submit">Lägg till</button>
+    </form>
+  </section>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Medarbetare</div>
+        <div>Datum</div>
+        <div>Typ</div>
+        <div>Status</div>
+        <div>Orsak</div>
+      </div>
+      <div class="overview-table__body">
+        {% for l in leaves %}
+          <div class="overview-table__row">
+            <div>#{{ l.employee_id }}</div>
+            <div>{{ l.start_date }} - {{ l.end_date }}</div>
+            <div>{{ l.leave_type }}</div>
+            <div>{{ l.status }}</div>
+            <div>{{ l.reason or "-" }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga frånvaroärenden.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

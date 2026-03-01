@@ -5,7 +5,6 @@ $repoRoot = Resolve-Path (Join-Path $scriptDir "..\\..")
 Set-Location $repoRoot
 
 $flaskPort = if ($env:FLASK_PORT) { [int]$env:FLASK_PORT } else { 5000 }
-$denoPort = if ($env:DENO_PORT) { [int]$env:DENO_PORT } else { 8000 }
 
 function Get-ListeningConnections([int]$port) {
   if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
@@ -46,40 +45,28 @@ function Truncate([string]$text, [int]$limit = 200) {
 }
 
 $flaskConns = Get-ListeningConnections $flaskPort
-$denoConns = Get-ListeningConnections $denoPort
-
-$is_running = ($flaskConns.Count -gt 0) -or ($denoConns.Count -gt 0)
+$is_running = ($flaskConns.Count -gt 0)
 
 Write-Host "Repo: $repoRoot"
 Write-Host "Flask port: $flaskPort"
-Write-Host "Deno port: $denoPort"
 Write-Host "is_running=$is_running"
 
-function Write-ConnReport {
-  param(
-    [string]$role,
-    [object[]]$connections
-  )
-  if (-not $connections -or $connections.Count -eq 0) {
-    Write-Host "$role: no listeners"
-    return
-  }
-  foreach ($conn in $connections) {
+if (-not $flaskConns -or $flaskConns.Count -eq 0) {
+  Write-Host "Flask: no listeners"
+} else {
+  foreach ($conn in $flaskConns) {
     $pid = [int]$conn.OwningProcess
     $proc = Get-ProcessInfo $pid
     $name = if ($proc) { $proc.Name } else { "" }
     $cmd = if ($proc) { Truncate $proc.CommandLine } else { "" }
-    Write-Host "$role: PID=$pid NAME=$name CMD=$cmd"
+    Write-Host "Flask: PID=$pid NAME=$name CMD=$cmd"
   }
 }
-
-Write-ConnReport -role "Flask" -connections $flaskConns
-Write-ConnReport -role "Deno" -connections $denoConns
 
 $keywordMatches = @()
 try {
   $keywordMatches = Get-CimInstance Win32_Process | Where-Object {
-    $_.CommandLine -match "run\.py" -or $_.CommandLine -match "deno_server\.ts"
+    $_.CommandLine -match "run\.py"
   }
 } catch {
   $keywordMatches = @()
@@ -100,13 +87,12 @@ if ($wslExe) {
   if ($wslDistro) {
     $wslArgs += @("-d", $wslDistro)
   }
-  $wslArgs += @("bash", "-lc", "pgrep -af 'run.py|deno_server.ts' || true")
+  $wslArgs += @("bash", "-lc", "pgrep -af 'run.py' || true")
   try {
     $wslOutput = & wsl.exe @wslArgs 2>$null
     if ($wslOutput) {
       Write-Host "WSL processes:"
       $wslOutput | ForEach-Object { Write-Host $_ }
-      $is_running = $true
     }
   } catch {
   }

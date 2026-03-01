@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-audit">
+  <header class="layout-section hr-audit__header">
+    <h2>Auditlogg</h2>
+    <p class="hr-audit__subtitle">Alla ändringar i HR-modulen.</p>
+  </header>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Tid</div>
+        <div>Aktör</div>
+        <div>Entitet</div>
+        <div>Åtgärd</div>
+      </div>
+      <div class="overview-table__body">
+        {% for e in entries %}
+          <div class="overview-table__row">
+            <div>{{ e.created_at }}</div>
+            <div>{{ e.actor_user_id or "-" }}</div>
+            <div>{{ e.entity_type }} #{{ e.entity_id or "-" }}</div>
+            <div>{{ e.action }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga auditposter.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

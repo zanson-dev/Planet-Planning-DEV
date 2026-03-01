@@ -38,49 +38,6 @@ if [ -z "$PYTHON_BIN" ]; then
   exit 1
 fi
 
-DENO_BIN="${DENO_BIN:-deno}"
-if [ "${IS_TEST:-0}" != "1" ]; then
-  if ! command -v "$DENO_BIN" >/dev/null 2>&1; then
-    if [ "$DENO_BIN" != "deno" ]; then
-      echo "DENO_BIN is set to '$DENO_BIN' but not found." >&2
-      exit 1
-    fi
-    if ! command -v unzip >/dev/null 2>&1 && ! command -v 7z >/dev/null 2>&1; then
-      if command -v apt-get >/dev/null 2>&1; then
-        echo "Installing unzip (required by Deno installer)..."
-        sudo apt-get update
-        sudo apt-get install -y unzip
-      elif command -v dnf >/dev/null 2>&1; then
-        echo "Installing unzip (required by Deno installer)..."
-        sudo dnf install -y unzip
-      elif command -v pacman >/dev/null 2>&1; then
-        echo "Installing unzip (required by Deno installer)..."
-        sudo pacman -Sy --noconfirm unzip
-      elif command -v apk >/dev/null 2>&1; then
-        echo "Installing unzip (required by Deno installer)..."
-        sudo apk add --no-cache unzip
-      else
-        echo "Either unzip or 7z is required to install Deno." >&2
-        exit 1
-      fi
-    fi
-    if command -v curl >/dev/null 2>&1; then
-      curl -fsSL https://deno.land/install.sh | sh
-    elif command -v wget >/dev/null 2>&1; then
-      wget -qO- https://deno.land/install.sh | sh
-    else
-      echo "Neither curl nor wget is available to install Deno." >&2
-      exit 1
-    fi
-    export DENO_INSTALL="${DENO_INSTALL:-$HOME/.deno}"
-    export PATH="$DENO_INSTALL/bin:$PATH"
-    if ! command -v deno >/dev/null 2>&1; then
-      echo "Deno still not found after install." >&2
-      exit 1
-    fi
-  fi
-fi
-
 install_check() {
   "$PYTHON_BIN" - "$CONFIG_PATH" <<'PY'
 import hashlib

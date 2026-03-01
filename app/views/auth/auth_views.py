@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, session, g, current_app
-from services.user_service import UserService
+from services.auth_service import AuthService
 
 try:
     from logging_system.services.sanitizer import stable_hash
@@ -9,7 +9,7 @@ except Exception:  # pragma: no cover
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 def svc():
-    return UserService(g.db)
+    return AuthService(g.db)
 
 
 def _app_logger():

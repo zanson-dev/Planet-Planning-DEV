@@ -11,17 +11,24 @@
 {% endblock %}
 
 {% block content %}
+  {% set _tab = active_tab or 'general' %}
+  {% set _tab_title = 'General' %}
+  {% if _tab == 'accounts' %}{% set _tab_title = 'Accounts' %}{% endif %}
+  {% if _tab == 'project_mapping' %}{% set _tab_title = 'Project mapping' %}{% endif %}
+  {% if _tab == 'workflow' %}{% set _tab_title = 'Workflow' %}{% endif %}
+
   <section class="layout-page">
     <div class="wrapper wrapper--full">
       <header class="layout-section">
-        <h2>Economic settings</h2>
-        <p class="muted" style="margin-top:6px;">Configure accounts, defaults, and project-to-account mappings used when approving incoming invoices.</p>
+        <h2>Economic settings: {{ _tab_title }}</h2>
+        <p class="muted" style="margin-top:6px;">Use the Economy submenu to switch between General, Accounts, Pricing, and Workflow settings.</p>
       </header>
 
+      {% if _tab == 'general' %}
       <div class="inv-split">
         <div class="inv-form">
           <h3 class="inv-subtitle">Defaults</h3>
-          <form method="post" action="{{ url_for('economy.economy_defaults') }}">
+          <form method="post" action="{{ url_for('economy.economy_defaults', tab=active_tab) }}">
             <label class="inv-label">Default main account</label>
             <select class="inv-input" name="default_main_account">
               <option value="">None</option>
@@ -47,10 +54,14 @@
             </div>
           </form>
         </div>
+      </div>
+      {% endif %}
 
+      {% if _tab == 'accounts' %}
+      <div class="inv-split">
         <div class="inv-form">
           <h3 class="inv-subtitle">Add / update account</h3>
-          <form method="post" action="{{ url_for('economy.economy_accounts_upsert') }}">
+          <form method="post" action="{{ url_for('economy.economy_accounts_upsert', tab=active_tab) }}">
             <div class="inv-grid">
               <div>
                 <label class="inv-label">Account number</label>
@@ -76,7 +87,9 @@
           </form>
         </div>
       </div>
+      {% endif %}
 
+      {% if _tab == 'accounts' %}
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Accounts</h3>
         <div class="inv-table-wrap">
@@ -99,7 +112,7 @@
                   <td>{{ 'yes' if a.is_active else 'no' }}</td>
                   <td>
                     {% if a.is_active %}
-                      <form method="post" action="{{ url_for('economy.economy_account_archive', account_number=a.account_number) }}">
+                      <form method="post" action="{{ url_for('economy.economy_account_archive', account_number=a.account_number, tab=active_tab) }}">
                         <button class="btn btn--secondary btn--small" type="submit">Archive</button>
                       </form>
                     {% else %}
@@ -114,7 +127,9 @@
           </table>
         </div>
       </div>
+      {% endif %}
 
+      {% if _tab == 'project_mapping' %}
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Project account mapping</h3>
         <p class="inv-hint">New projects auto-create the next sequential project account number by default; override mappings here if needed.</p>
@@ -132,7 +147,7 @@
                 <tr>
                   <td>#{{ m.project_id }} — {{ m.project_name }}</td>
                   <td>
-                    <form method="post" action="{{ url_for('economy.economy_project_map', project_id=m.project_id) }}" style="display:flex; gap:8px; align-items:center;">
+                    <form method="post" action="{{ url_for('economy.economy_project_map', project_id=m.project_id, tab=active_tab) }}" style="display:flex; gap:8px; align-items:center;">
                       <select class="inv-input" name="account_number" style="max-width: 420px;">
                         <option value="">(no mapping)</option>
                         {% for a in accounts_active %}
@@ -153,7 +168,9 @@
           </table>
         </div>
       </div>
+      {% endif %}
 
+      {% if _tab == 'project_mapping' %}
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Cost category account mapping</h3>
         <p class="inv-hint">Used when splitting incoming invoices into subaccounts (cost categories).</p>
@@ -173,7 +190,7 @@
                   <td>{{ m.cost_category_name }}</td>
                   <td class="muted">{{ m.budget_category_key or '' }}</td>
                   <td>
-                    <form method="post" action="{{ url_for('economy.economy_cost_category_map', cost_category_id=m.cost_category_id) }}" style="display:flex; gap:8px; align-items:center;">
+                    <form method="post" action="{{ url_for('economy.economy_cost_category_map', cost_category_id=m.cost_category_id, tab=active_tab) }}" style="display:flex; gap:8px; align-items:center;">
                       <select class="inv-input" name="account_number" style="max-width: 420px;">
                         <option value="">(no mapping)</option>
                         {% for a in accounts_active %}
@@ -194,11 +211,13 @@
           </table>
         </div>
       </div>
+      {% endif %}
 
+      {% if _tab == 'workflow' %}
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Incoming invoice workflow</h3>
         <p class="inv-hint">Incoming invoices are reviewed in 3 steps: Team leader → Project manager → CEO.</p>
-        <form method="post" action="{{ url_for('economy.economy_incoming_workflow_settings') }}">
+        <form method="post" action="{{ url_for('economy.economy_incoming_workflow_settings', tab=active_tab) }}">
           <label class="inv-label">Project ID extraction regex</label>
           <input class="inv-input" name="incoming_project_id_regex" value="{{ workflow_settings.incoming_project_id_regex or '' }}">
           <div class="inv-hint">The first capture group must contain the numeric project id.</div>
@@ -221,6 +240,7 @@
           Project approvers (team leader / project manager) are configured per project in the Project details view.
         </div>
       </div>
+      {% endif %}
     </div>
   </section>
 {% endblock %}

@@ -1,14 +1,14 @@
 settings:
   app_title: "Scaffolding Workspace"
   max_panels: 4
-  default_route: /dashboard
+  default_route: /home
 
 sidebar:
-  - id: dashboard
-    label: Dashboard
-    icon: layout-dashboard
-    route: /dashboard
-    fragment: dashboard.html
+  - id: home
+    label: Home
+    icon: home
+    route: /home
+    fragment: homepage.html
 
   - id: projects
     label: Projects
@@ -44,4 +44,3 @@ sidebar:
     icon: settings
     route: /settings
     fragment: settings.html
-

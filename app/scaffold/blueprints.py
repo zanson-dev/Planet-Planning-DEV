@@ -12,6 +12,16 @@ from views.system.system_views import system_bp
 from views.generated.generated_views import GENERATED_BLUEPRINTS
 from views.api.api_views import task_bp
 from views.api.gantt_views import gantt_api_bp
+from blueprints.dashboard import hr_dashboard_bp
+from blueprints.employees import hr_employees_bp
+from blueprints.leave import hr_leave_bp
+from blueprints.time import hr_time_bp
+from blueprints.documents import hr_documents_bp
+from blueprints.cases import hr_cases_bp
+from blueprints.onboarding import hr_onboarding_bp
+from blueprints.audit import hr_audit_bp
+from blueprints.api import hr_api_bp
+from blueprints.legacy import hr_legacy_bp
 from views.economy.economy_views import economy_bp
 from services.project_service import ProjectService
 from scaffold.navigation import get_filtered_navigation
@@ -34,6 +44,16 @@ def register_blueprints(app):
     app.register_blueprint(settings_bp)
     app.register_blueprint(system_bp)
     app.register_blueprint(economy_bp)
+    app.register_blueprint(hr_dashboard_bp)
+    app.register_blueprint(hr_employees_bp)
+    app.register_blueprint(hr_leave_bp)
+    app.register_blueprint(hr_time_bp)
+    app.register_blueprint(hr_documents_bp)
+    app.register_blueprint(hr_cases_bp)
+    app.register_blueprint(hr_onboarding_bp)
+    app.register_blueprint(hr_audit_bp)
+    app.register_blueprint(hr_api_bp)
+    app.register_blueprint(hr_legacy_bp)
     app.register_blueprint(dashboards_bp)
     app.register_blueprint(dashboards_api_bp)
     app.register_blueprint(display_bp)
@@ -79,6 +99,15 @@ def register_blueprints(app):
         except Exception:
             recent_projects = []
         return render_template("main.html", recent_projects=recent_projects)
+
+    @app.route("/home")
+    @app.route("/home/")
+    @app.route("/homepage")
+    @app.route("/homepage/")
+    def homepage_fragment():
+        if not session.get("user"):
+            return redirect("/auth/login")
+        return render_template("fragments/homepage.html")
 
     @app.route("/")
     def shell_root():

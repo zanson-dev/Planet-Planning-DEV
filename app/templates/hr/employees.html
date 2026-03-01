@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/forms.css">
+<link rel="stylesheet" href="/static/css/blocks/overview-table.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-employees">
+  <header class="layout-section hr-employees__header">
+    <h2>Medarbetare</h2>
+    <p class="hr-employees__subtitle">Skapa och hantera medarbetare.</p>
+  </header>
+
+  <section class="layout-section hr-employees__form">
+    <form method="post" class="hr-form">
+      <input class="forms__input" name="first_name" placeholder="Förnamn" required>
+      <input class="forms__input" name="last_name" placeholder="Efternamn" required>
+      <input class="forms__input" name="email" placeholder="E-post">
+      <input class="forms__input" name="phone" placeholder="Telefon">
+      <input class="forms__input" name="department" placeholder="Avdelning">
+      <input class="forms__input" name="title" placeholder="Titel">
+      <input class="forms__input" name="status" placeholder="Status" value="active">
+      <input class="forms__input" name="hire_date" type="date" placeholder="Anställningsdatum">
+      <button class="btn btn--primary" type="submit">Lägg till</button>
+    </form>
+  </section>
+
+  <section class="layout-section hr-table">
+    <div class="overview-table">
+      <div class="overview-table__head">
+        <div>Medarbetare</div>
+        <div>Avdelning</div>
+        <div>Titel</div>
+        <div>Status</div>
+        <div>Kontakt</div>
+      </div>
+      <div class="overview-table__body">
+        {% for e in employees %}
+          <div class="overview-table__row">
+            <div>{{ e.first_name }} {{ e.last_name }}</div>
+            <div>{{ e.department or "-" }}</div>
+            <div>{{ e.title or "-" }}</div>
+            <div>{{ e.status or "-" }}</div>
+            <div>{{ e.email or "-" }}</div>
+          </div>
+        {% else %}
+          <div class="overview-table__row">
+            <div>Inga medarbetare än.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}

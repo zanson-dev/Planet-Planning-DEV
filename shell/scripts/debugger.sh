@@ -24,11 +24,6 @@ run_bash() {
   export IS_TEST="${IS_TEST:-0}"
   export IS_BUILD="${IS_BUILD:-0}"
   export IS_PROD="${IS_PROD:-0}"
-  if [ -d "$HOME/.deno/bin" ]; then
-    export DENO_INSTALL="${DENO_INSTALL:-$HOME/.deno}"
-    export PATH="$DENO_INSTALL/bin:$PATH"
-  fi
-
   printf 'debugger: log file %s\n' "$log_file" | tee -a "$log_file"
 
   if ! bash "$REPO_ROOT/shell/install.sh" --check >/dev/null 2>&1; then
@@ -95,11 +90,6 @@ $env:IS_DEBUG = "1"
 $env:IS_TEST = if ($env:IS_TEST) { $env:IS_TEST } else { "0" }
 $env:IS_BUILD = if ($env:IS_BUILD) { $env:IS_BUILD } else { "0" }
 $env:IS_PROD = if ($env:IS_PROD) { $env:IS_PROD } else { "0" }
-$denoInstall = if ($env:DENO_INSTALL) { $env:DENO_INSTALL } else { Join-Path $HOME ".deno" }
-if (Test-Path (Join-Path $denoInstall "bin\\deno") -or (Test-Path (Join-Path $denoInstall "bin/deno"))) {
-  $env:DENO_INSTALL = $denoInstall
-  $env:PATH = (Join-Path $denoInstall "bin") + ";" + $env:PATH
-}
 
 Write-Host ("debugger: log file " + $logFile)
 Add-Content -Path $logFile -Value ("debugger: log file " + $logFile)

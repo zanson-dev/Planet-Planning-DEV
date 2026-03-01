@@ -8,13 +8,6 @@
       "required": { "debug": 1, "test": 1, "build": 1, "prod": 1 }
     },
     {
-      "name": "deno",
-      "kind": "command",
-      "command": "deno",
-      "env": "DENO_BIN",
-      "required": { "debug": 1, "test": 0, "build": 1, "prod": 1 }
-    },
-    {
       "name": "venv_dir",
       "kind": "path",
       "path_type": "dir",

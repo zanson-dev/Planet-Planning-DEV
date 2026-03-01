@@ -11,6 +11,7 @@ from utils.auth import login_required
 
 
 economy_bp = Blueprint("economy", __name__, url_prefix="/settings/economy")
+_ECONOMY_TABS = {"general", "accounts", "pricing", "project_mapping", "workflow"}
 
 
 def _ensure_admin():
@@ -32,11 +33,19 @@ def _user_id() -> int | None:
         return None
 
 
+def _active_tab(default: str = "general") -> str:
+    tab = (request.args.get("tab") or "").strip().lower()
+    if tab in _ECONOMY_TABS:
+        return tab
+    return default
+
+
 @economy_bp.get("")
 @economy_bp.get("/")
 @login_required
 def economy_settings():
     _ensure_admin()
+    active_tab = _active_tab()
     store = AccountsStore(g.db)
     accounts_all = store.list_accounts(active_only=False)
     accounts_active = [a for a in accounts_all if int(a.get("is_active") or 0) == 1]
@@ -50,8 +59,41 @@ def economy_settings():
     workflow_settings = wf_store.get_settings()
     users = g.db.execute("SELECT user_id, username FROM user ORDER BY username").fetchall()
     users = [dict(r) for r in users]
+    if active_tab == "pricing":
+        try:
+            g.db.execute(
+                """
+                CREATE TABLE IF NOT EXISTS economy_role_pricing (
+                    role_id INTEGER PRIMARY KEY,
+                    hourly_rate REAL NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL,
+                    updated_by INTEGER
+                )
+                """
+            )
+            role_pricing = g.db.execute(
+                """
+                SELECT r.role_id,
+                       r.role_name,
+                       r.role_description,
+                       COALESCE(p.hourly_rate, 0) AS hourly_rate
+                  FROM role r
+                  LEFT JOIN economy_role_pricing p ON p.role_id = r.role_id
+                 ORDER BY lower(r.role_name)
+                """
+            ).fetchall()
+            role_pricing = [dict(r) for r in role_pricing]
+        except Exception:
+            role_pricing = []
+        return render_template(
+            "views/economy_pricing.html",
+            active_tab=active_tab,
+            role_pricing=role_pricing,
+        )
+
     return render_template(
         "views/economy_settings.html",
+        active_tab=active_tab,
         accounts=accounts_all,
         accounts_active=accounts_active,
         acct_settings=settings,
@@ -71,7 +113,7 @@ def economy_defaults():
     default_main = (request.form.get("default_main_account") or "").strip() or None
     default_misc = (request.form.get("default_misc_account") or "").strip() or None
     store.set_settings(default_main_account=default_main, default_misc_account=default_misc)
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))
 
 
 @economy_bp.post("/accounts/upsert")
@@ -85,7 +127,7 @@ def economy_accounts_upsert():
     if not acct or not name:
         abort(400, "account_number and name are required")
     store.upsert(account_number=acct, name=name, kind=kind, is_active=1)
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))
 
 
 @economy_bp.post("/accounts/<account_number>/archive")
@@ -94,7 +136,7 @@ def economy_account_archive(account_number: str):
     _ensure_admin()
     store = AccountsStore(g.db)
     store.set_active(account_number, is_active=False)
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))
 
 
 @economy_bp.post("/projects/<int:project_id>/map")
@@ -167,7 +209,7 @@ def economy_project_map(project_id: int):
         )
         g.db.commit()
 
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))
 
 
 @economy_bp.post("/cost-categories/<int:cost_category_id>/map")
@@ -176,7 +218,53 @@ def economy_cost_category_map(cost_category_id: int):
     _ensure_admin()
     acct = (request.form.get("account_number") or "").strip() or None
     CostCategoryAccountMapStore(g.db).set_mapping(cost_category_id, account_number=acct, updated_by=_user_id())
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))
+
+
+@economy_bp.post("/pricing/hourly")
+@login_required
+def economy_pricing_hourly():
+    _ensure_admin()
+    now = datetime.utcnow().replace(microsecond=0).isoformat()
+    actor_user_id = _user_id()
+
+    g.db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS economy_role_pricing (
+            role_id INTEGER PRIMARY KEY,
+            hourly_rate REAL NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL,
+            updated_by INTEGER
+        )
+        """
+    )
+
+    rows = g.db.execute("SELECT role_id FROM role").fetchall()
+    role_ids = [int(r["role_id"]) for r in rows]
+
+    for role_id in role_ids:
+        raw = (request.form.get(f"hourly_rate_{role_id}") or "").strip()
+        try:
+            hourly_rate = float(raw) if raw else 0.0
+        except Exception:
+            hourly_rate = 0.0
+        if hourly_rate < 0:
+            hourly_rate = 0.0
+
+        g.db.execute(
+            """
+            INSERT INTO economy_role_pricing (role_id, hourly_rate, updated_at, updated_by)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(role_id) DO UPDATE SET
+                hourly_rate=excluded.hourly_rate,
+                updated_at=excluded.updated_at,
+                updated_by=excluded.updated_by
+            """,
+            (role_id, hourly_rate, now, actor_user_id),
+        )
+
+    g.db.commit()
+    return redirect(url_for("economy.economy_settings", tab="pricing"))
 
 
 @economy_bp.post("/incoming-workflow")
@@ -196,4 +284,4 @@ def economy_incoming_workflow_settings():
 
     wf_store.set_settings(incoming_project_id_regex=regex, incoming_ceo_user_id=ceo_user_id)
     wf_store.apply_ceo_to_pending_workflows(ceo_user_id, actor_user_id=_user_id())
-    return redirect(url_for("economy.economy_settings"))
+    return redirect(url_for("economy.economy_settings", tab=_active_tab()))

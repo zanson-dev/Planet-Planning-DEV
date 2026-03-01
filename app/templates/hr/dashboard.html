@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/cards.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page hr-dashboard">
+  <header class="layout-section hr-dashboard__header">
+    <h2>HR-översikt</h2>
+    <p class="hr-dashboard__subtitle">Nyckeltal och snabbgenvägar.</p>
+  </header>
+  <section class="layout-section hr-dashboard__cards">
+    <div class="hr-card">
+      <div class="hr-card__label">Medarbetare</div>
+      <div class="hr-card__value">{{ summary.employees }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Frånvaroärenden</div>
+      <div class="hr-card__value">{{ summary.leave_requests }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Tidrapporter</div>
+      <div class="hr-card__value">{{ summary.time_entries }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">HR-ärenden</div>
+      <div class="hr-card__value">{{ summary.cases }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Dokument</div>
+      <div class="hr-card__value">{{ summary.documents }}</div>
+    </div>
+  </section>
+</section>
+{% endblock %}
