@@ -9,6 +9,10 @@
   gap: 12px;
 }
 
+.admin-roles__hero {
+  margin-bottom: 18px;
+}
+
 .admin-roles__subtitle {
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.72);
@@ -21,13 +25,12 @@
 }
 
 .admin-roles__sidebar {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.10);
   border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 520px;
+  padding: 0;
 }
 
 .admin-roles__search {
@@ -118,9 +121,7 @@
 }
 
 .admin-roles__card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.10);
   overflow: hidden;
 }
 

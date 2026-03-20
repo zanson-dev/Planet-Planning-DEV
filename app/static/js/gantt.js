@@ -1,5 +1,9 @@
 (function () {
     const data = window.GANTT_DATA || {};
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
     const projectId = data.projectId;
     const ganttEl = document.getElementById("gantt");
     const noticeEl = document.getElementById("ganttNotice");
@@ -525,7 +529,7 @@
     async function createTask(payload, insertAt = null) {
         const res = await fetch(`/project/${projectId}/schedule/tasks`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
             body: JSON.stringify(payload),
         });
         const json = await res.json();
@@ -557,7 +561,7 @@
     async function updateTask(id, payload, shouldRender = true) {
         const res = await fetch(`/project/schedule/tasks/${id}`, {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
             body: JSON.stringify(payload),
         });
         const json = await res.json();
@@ -576,7 +580,10 @@
     }
 
     async function deleteTask(id) {
-        const res = await fetch(`/project/schedule/tasks/${id}`, { method: "DELETE" });
+        const res = await fetch(`/project/schedule/tasks/${id}`, {
+            method: "DELETE",
+            headers: { "X-CSRF-Token": csrfToken() },
+        });
         const json = await res.json();
         if (!res.ok) {
             throw new Error(json.message || "Kunde inte ta bort aktiviteten");
@@ -1145,7 +1152,7 @@
         try {
             const res = await fetch(`/project/${projectId}/schedule/reorder`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                 body: JSON.stringify({ order: orderIds }),
             });
             const json = await res.json();

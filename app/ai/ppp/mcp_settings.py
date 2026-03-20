@@ -9,19 +9,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from .sandbox import PPPSandboxError, ensure_within_ppp, resolve_ppp_path, safe_source_path
+
 
 _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[3]
-
-
 def _resolve_path(value: str) -> Path:
-    path = Path(value.strip().strip('"')).expanduser()
-    if not path.is_absolute():
-        path = _repo_root() / path
-    return path
+    return ensure_within_ppp(value.strip().strip('"'))
 
 
 def _is_local_url(value: str | None) -> bool:
@@ -52,15 +47,6 @@ def _merge_servers(raw: dict[str, Any]) -> dict[str, Any]:
             servers.update(mcp_settings["servers"])
 
     return servers
-
-
-def _safe_source_path(path: Path) -> str:
-    try:
-        return str(path.relative_to(_repo_root()))
-    except Exception:
-        return path.name
-
-
 def _sanitize_server(name: str, config: dict[str, Any]) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "name": str(name),
@@ -98,13 +84,17 @@ def _sanitize_server(name: str, config: dict[str, Any]) -> dict[str, Any]:
 def load_mcp_settings() -> dict[str, Any]:
     """Load and sanitize MCP settings from the configured JSON file."""
     path_value = os.getenv("PPP_MCP_JSON") or os.getenv("MCP_JSON") or ""
-    if path_value:
-        path = _resolve_path(path_value)
-    else:
-        path = _repo_root() / ".vscode" / "mcp.json"
+    try:
+        path = _resolve_path(path_value) if path_value else resolve_ppp_path("config", "mcp.json")
+    except PPPSandboxError as exc:
+        return {
+            "enabled": False,
+            "error": str(exc),
+            "servers": [],
+        }
 
     if not path.exists():
-        safe_path = _safe_source_path(path)
+        safe_path = safe_source_path(path)
         return {
             "enabled": False,
             "error": f"MCP config not found: {safe_path}",
@@ -114,7 +104,7 @@ def load_mcp_settings() -> dict[str, Any]:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        safe_path = _safe_source_path(path)
+        safe_path = safe_source_path(path)
         return {
             "enabled": False,
             "error": f"MCP config parse failed ({safe_path}): {exc}",
@@ -128,7 +118,7 @@ def load_mcp_settings() -> dict[str, Any]:
 
     return {
         "enabled": True,
-        "source": _safe_source_path(path),
+        "source": safe_source_path(path),
         "server_count": len(servers),
         "servers": servers,
     }

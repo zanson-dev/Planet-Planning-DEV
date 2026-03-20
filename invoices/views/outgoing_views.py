@@ -1,22 +1,13 @@
 from __future__ import annotations
 
-from datetime import datetime
-
 from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, request, url_for
 
-from invoices.models.outgoing_invoice import OutgoingInvoiceStore
-from invoices.services.email_sender import EmailSender
-from invoices.services.invoice_generator import compute_totals
-from invoices.services.pdf_service import render_outgoing_invoice_pdf, write_pdf
-from invoices.services.storage import get_invoice_mode, outgoing_current_pdf, outgoing_version_pdf, relpath_for
+from invoices.services.storage import get_invoice_mode
 from scaffold.permissions import user_roles
-from services.project_service import ProjectService
+from services.outgoing_invoice_mutation_service import OutgoingInvoiceMutationService
+from services.outgoing_invoice_query_service import OutgoingInvoiceQueryService
 from utils.auth import login_required
-
-try:
-    from logging_system.services.audit_service import safe_log_invoice_event
-except Exception:  # pragma: no cover
-    safe_log_invoice_event = None  # type: ignore[assignment]
+from utils.csrf import validate_csrf
 
 
 outgoing_invoices_bp = Blueprint(
@@ -54,6 +45,7 @@ def _app_logger():
         return None
 
 
+<<<<<<< Updated upstream
 def _persist_pdf_version(store: OutgoingInvoiceStore, invoice_id: int, created_by: int | None):
     current = store.get(invoice_id)
     if not current:
@@ -118,6 +110,14 @@ def _persist_pdf_version(store: OutgoingInvoiceStore, invoice_id: int, created_b
                 after={"status": current.get("status"), "current_version": version},
                 meta={"pdf_sha256": pdf.sha256, "total_gross": float(totals.gross)},
             )
+=======
+def _query_service() -> OutgoingInvoiceQueryService:
+    return OutgoingInvoiceQueryService(g.db)
+
+
+def _mutation_service() -> OutgoingInvoiceMutationService:
+    return OutgoingInvoiceMutationService(g.db, actor_user_id=_user_id(), logger=_app_logger())
+>>>>>>> Stashed changes
 
 
 @outgoing_invoices_bp.get("")
@@ -125,15 +125,14 @@ def _persist_pdf_version(store: OutgoingInvoiceStore, invoice_id: int, created_b
 @login_required
 def list_outgoing():
     _ensure_invoice_creator()
-    store = OutgoingInvoiceStore(g.db)
-    invoices = store.list()
-    return render_template("outgoing/list.html", invoices=invoices, invoice_mode=get_invoice_mode())
+    return render_template("outgoing/list.html", **_query_service().list_outgoing_bundle())
 
 
 @outgoing_invoices_bp.get("/create")
 @login_required
 def create_from_project_form():
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     project_id = request.args.get("project_id", type=int)
     svc = ProjectService(g.db)
 
@@ -155,12 +154,17 @@ def create_from_project_form():
         today=datetime.utcnow().date().isoformat(),
         invoice_mode=get_invoice_mode(),
     )
+=======
+    bundle = _query_service().get_create_from_project_bundle(request.args.get("project_id", type=int))
+    return render_template("outgoing/create_from_project.html", **bundle)
+>>>>>>> Stashed changes
 
 
 @outgoing_invoices_bp.post("/create")
 @login_required
 def create_from_project_submit():
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     project_id = request.form.get("project_id", type=int)
     if not project_id:
         abort(400, "project_id is required")
@@ -291,6 +295,11 @@ def create_from_project_submit():
                 meta={"project_id": int(project_id), "pdf_sha256": pdf.sha256},
             )
 
+=======
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
+    invoice_id = _mutation_service().create_from_project(request.form)
+>>>>>>> Stashed changes
     return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))
 
 
@@ -298,144 +307,20 @@ def create_from_project_submit():
 @login_required
 def view_outgoing(invoice_id: int):
     _ensure_invoice_creator()
-    store = OutgoingInvoiceStore(g.db)
-    invoice = store.get(invoice_id)
-    if not invoice:
+    bundle = _query_service().get_outgoing_detail_bundle(invoice_id)
+    if not bundle:
         abort(404)
-    return render_template("outgoing/detail.html", invoice=invoice, invoice_mode=get_invoice_mode())
+    return render_template("outgoing/detail.html", **bundle)
 
 
 @outgoing_invoices_bp.post("/<int:invoice_id>/update")
 @login_required
 def update_outgoing(invoice_id: int):
     _ensure_invoice_creator()
-    store = OutgoingInvoiceStore(g.db)
-    current = store.get(invoice_id)
-    if not current:
-        abort(404)
-    if current.get("locked_at"):
-        abort(409, "Invoice is locked")
-
-    customer_name = (request.form.get("customer_name") or "").strip() or "Customer"
-    customer_email = (request.form.get("customer_email") or "").strip() or None
-    customer_address = (request.form.get("customer_address") or "").strip() or None
-    currency = (request.form.get("currency") or (current.get("currency") or "SEK")).strip().upper()
-    vat_rate = float(request.form.get("vat_rate") or (current.get("vat_rate") or 25))
-    discount_rate = float(request.form.get("discount_rate") or (current.get("discount_rate") or 0))
-    notes = (request.form.get("notes") or "").strip() or None
-    issue_date = (request.form.get("issue_date") or "").strip() or None
-    due_date = (request.form.get("due_date") or "").strip() or None
-
-    descs = request.form.getlist("line_description")
-    qtys = request.form.getlist("line_quantity")
-    units = request.form.getlist("line_unit")
-    prices = request.form.getlist("line_unit_price")
-    types = request.form.getlist("line_type")
-    source_ids = request.form.getlist("line_source_id")
-
-    lines = []
-    for i in range(max(len(descs), len(qtys), len(prices))):
-        desc = (descs[i] if i < len(descs) else "").strip()
-        if not desc:
-            continue
-        try:
-            qty = float(qtys[i]) if i < len(qtys) and qtys[i] not in ("", None) else 0.0
-        except Exception:
-            qty = 0.0
-        try:
-            price = float(prices[i]) if i < len(prices) and prices[i] not in ("", None) else 0.0
-        except Exception:
-            price = 0.0
-        unit = (units[i] if i < len(units) else "").strip()
-        ltype = (types[i] if i < len(types) else "manual").strip() or "manual"
-        sid_raw = source_ids[i] if i < len(source_ids) else ""
-        try:
-            sid = int(sid_raw) if sid_raw not in ("", None) else None
-        except Exception:
-            sid = None
-        lines.append(
-            {
-                "line_type": ltype,
-                "source_id": sid,
-                "description": desc,
-                "quantity": qty,
-                "unit": unit,
-                "unit_price": price,
-                "vat_rate": vat_rate,
-            }
-        )
-
-    totals = compute_totals(lines, vat_rate=vat_rate, discount_rate=discount_rate)
-    version = int(current.get("current_version") or 0) + 1
-
-    invoice_snapshot = {
-        **{k: v for k, v in current.items() if k not in {"lines", "versions"}},
-        "customer_name": customer_name,
-        "customer_email": customer_email,
-        "customer_address": customer_address,
-        "currency": currency,
-        "vat_rate": vat_rate,
-        "discount_rate": discount_rate,
-        "notes": notes,
-        "issue_date": issue_date,
-        "due_date": due_date,
-        "total_net": float(totals.net),
-        "total_vat": float(totals.vat),
-        "total_gross": float(totals.gross),
-        "status": current.get("status"),
-    }
-
-    pdf_version_path = outgoing_version_pdf(invoice_id, version)
-    pdf_current_path = outgoing_current_pdf(invoice_id)
-    try:
-        pdf = render_outgoing_invoice_pdf(invoice_snapshot, lines)
-    except RuntimeError as exc:
-        abort(503, str(exc))
-    write_pdf(pdf_version_path, pdf)
-    write_pdf(pdf_current_path, pdf)
-
-    store.replace_lines(invoice_id, lines)
-    store.update_header(
-        invoice_id,
-        customer_name=customer_name,
-        customer_email=customer_email,
-        customer_address=customer_address,
-        currency=currency,
-        vat_rate=vat_rate,
-        discount_rate=discount_rate,
-        notes=notes,
-        issue_date=issue_date,
-        due_date=due_date,
-        total_net=float(totals.net),
-        total_vat=float(totals.vat),
-        total_gross=float(totals.gross),
-        pdf_relpath=relpath_for(pdf_current_path),
-        current_version=version,
-    )
-    store.add_version(
-        invoice_id,
-        version=version,
-        snapshot={"invoice": invoice_snapshot, "lines": lines},
-        pdf_relpath=relpath_for(pdf_version_path),
-        pdf_sha256=pdf.sha256,
-        created_by=_user_id(),
-    )
-    if safe_log_invoice_event:
-        lg = _app_logger()
-        if lg:
-            safe_log_invoice_event(
-                logger=lg,
-                invoice_kind="outgoing",
-                invoice_id=invoice_id,
-                action="outgoing.updated",
-                actor_user_id=_user_id(),
-                before={"status": current.get("status"), "current_version": int(current.get("current_version") or 0)},
-                after={"status": current.get("status"), "current_version": version, "total_gross": float(totals.gross)},
-                meta={"pdf_sha256": pdf.sha256},
-            )
-
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
+    updated = _mutation_service().update_outgoing(invoice_id, request.form)
     if request.headers.get("X-Requested-With") == "fetch":
-        updated = store.get(invoice_id) or {}
         return jsonify(
             {
                 "status": "success",
@@ -451,30 +336,11 @@ def update_outgoing(invoice_id: int):
 @login_required
 def simulate_send(invoice_id: int):
     _ensure_invoice_creator()
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
     if get_invoice_mode() != "dev" or not current_app.config.get("INVOICE_ENABLE_DEV_SIMULATIONS", True):
         abort(404)
-    store = OutgoingInvoiceStore(g.db)
-    current = store.get(invoice_id)
-    if not current:
-        abort(404)
-    if current.get("locked_at"):
-        return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))
-    now = datetime.utcnow().replace(microsecond=0).isoformat()
-    store.set_status(invoice_id, status="sent", locked_at=now, sent_at=now)
-    _persist_pdf_version(store, invoice_id, _user_id())
-    if safe_log_invoice_event:
-        lg = _app_logger()
-        if lg:
-            safe_log_invoice_event(
-                logger=lg,
-                invoice_kind="outgoing",
-                invoice_id=invoice_id,
-                action="outgoing.sent",
-                actor_user_id=_user_id(),
-                before={"status": current.get("status")},
-                after={"status": "sent", "sent_at": now},
-                meta={"mode": "dev", "simulated": True},
-            )
+    _mutation_service().simulate_send(invoice_id)
     return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))
 
 
@@ -482,48 +348,11 @@ def simulate_send(invoice_id: int):
 @login_required
 def send_outgoing(invoice_id: int):
     _ensure_invoice_creator()
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
     if get_invoice_mode() != "prod":
         abort(404)
-
-    store = OutgoingInvoiceStore(g.db)
-    current = store.get(invoice_id)
-    if not current:
-        abort(404)
-    if current.get("locked_at"):
-        abort(409, "Invoice is locked")
-
-    to_email = (current.get("customer_email") or "").strip()
-    if not to_email:
-        abort(400, "Customer email is required to send")
-
-    pdf_current_path = outgoing_current_pdf(invoice_id)
-    if not pdf_current_path.exists():
-        abort(409, "PDF missing; save invoice first")
-
-    EmailSender(invoice_mode=get_invoice_mode()).send_pdf(
-        to_email=to_email,
-        subject=f"Invoice {current.get('invoice_number') or invoice_id}",
-        body="Please find your invoice attached.",
-        pdf_path=pdf_current_path,
-        filename=f"invoice-{current.get('invoice_number') or invoice_id}.pdf",
-    )
-
-    now = datetime.utcnow().replace(microsecond=0).isoformat()
-    store.set_status(invoice_id, status="sent", locked_at=now, sent_at=now)
-    _persist_pdf_version(store, invoice_id, _user_id())
-    if safe_log_invoice_event:
-        lg = _app_logger()
-        if lg:
-            safe_log_invoice_event(
-                logger=lg,
-                invoice_kind="outgoing",
-                invoice_id=invoice_id,
-                action="outgoing.sent",
-                actor_user_id=_user_id(),
-                before={"status": current.get("status")},
-                after={"status": "sent", "sent_at": now},
-                meta={"mode": "prod", "simulated": False},
-            )
+    _mutation_service().send_outgoing(invoice_id, invoice_mode=get_invoice_mode())
     return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))
 
 
@@ -531,32 +360,9 @@ def send_outgoing(invoice_id: int):
 @login_required
 def mark_paid(invoice_id: int):
     _ensure_invoice_creator()
-    store = OutgoingInvoiceStore(g.db)
-    current = store.get(invoice_id)
-    if not current:
-        abort(404)
-    now = datetime.utcnow().replace(microsecond=0).isoformat()
-    store.set_status(
-        invoice_id,
-        status="paid",
-        locked_at=current.get("locked_at") or now,
-        sent_at=current.get("sent_at"),
-        paid_at=now,
-        cancelled_at=None,
-    )
-    _persist_pdf_version(store, invoice_id, _user_id())
-    if safe_log_invoice_event:
-        lg = _app_logger()
-        if lg:
-            safe_log_invoice_event(
-                logger=lg,
-                invoice_kind="outgoing",
-                invoice_id=invoice_id,
-                action="outgoing.paid",
-                actor_user_id=_user_id(),
-                before={"status": current.get("status")},
-                after={"status": "paid", "paid_at": now},
-            )
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
+    _mutation_service().mark_paid(invoice_id)
     return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))
 
 
@@ -564,30 +370,7 @@ def mark_paid(invoice_id: int):
 @login_required
 def cancel(invoice_id: int):
     _ensure_invoice_creator()
-    store = OutgoingInvoiceStore(g.db)
-    current = store.get(invoice_id)
-    if not current:
-        abort(404)
-    now = datetime.utcnow().replace(microsecond=0).isoformat()
-    store.set_status(
-        invoice_id,
-        status="cancelled",
-        locked_at=current.get("locked_at") or now,
-        sent_at=current.get("sent_at"),
-        paid_at=current.get("paid_at"),
-        cancelled_at=now,
-    )
-    _persist_pdf_version(store, invoice_id, _user_id())
-    if safe_log_invoice_event:
-        lg = _app_logger()
-        if lg:
-            safe_log_invoice_event(
-                logger=lg,
-                invoice_kind="outgoing",
-                invoice_id=invoice_id,
-                action="outgoing.cancelled",
-                actor_user_id=_user_id(),
-                before={"status": current.get("status")},
-                after={"status": "cancelled", "cancelled_at": now},
-            )
+    if not validate_csrf():
+        abort(400, "invalid csrf token")
+    _mutation_service().cancel(invoice_id)
     return redirect(url_for("outgoing_invoices.view_outgoing", invoice_id=invoice_id))

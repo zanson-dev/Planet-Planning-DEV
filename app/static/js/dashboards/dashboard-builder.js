@@ -7,6 +7,11 @@
   const Renderers = window.WidgetRenderers;
   const Data = window.WidgetData;
 
+  function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+  }
+
   function init(root) {
     const scope = root || document;
     const rootEl = scope.querySelector("[data-dashboard-builder]");
@@ -328,7 +333,7 @@
       };
       fetch(`/api/dashboards/${dashboard.dashboard_id}/widgets`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
         body: JSON.stringify(payload),
       })
         .then((r) => r.json())
@@ -346,7 +351,7 @@
     function updateWidget(widgetId, patch) {
       return fetch(`/api/widgets/${widgetId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
         body: JSON.stringify(patch),
       })
         .then((r) => r.json())
@@ -359,7 +364,7 @@
     }
 
     function deleteWidget(widgetId) {
-      return fetch(`/api/widgets/${widgetId}`, { method: "DELETE" })
+      return fetch(`/api/widgets/${widgetId}`, { method: "DELETE", headers: { "X-CSRF-Token": csrfToken() } })
         .then((r) => r.json())
         .then((data) => {
           if (data.status !== "success") throw new Error(data.message);
@@ -370,7 +375,7 @@
     }
 
     function duplicateWidget(widgetId) {
-      return fetch(`/api/widgets/${widgetId}/duplicate`, { method: "POST" })
+      return fetch(`/api/widgets/${widgetId}/duplicate`, { method: "POST", headers: { "X-CSRF-Token": csrfToken() } })
         .then((r) => r.json())
         .then((data) => {
           if (data.status !== "success") throw new Error(data.message);
@@ -388,7 +393,7 @@
       }));
       fetch(`/api/dashboards/${dashboard.dashboard_id}/widgets/reorder`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
         body: JSON.stringify({ positions }),
       })
         .then((r) => r.json())
@@ -432,7 +437,7 @@
             const data = JSON.parse(reader.result);
             fetch(`/api/dashboards/${dashboard.dashboard_id}/import`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
               body: JSON.stringify({ widgets: data.widgets || [] }),
             })
               .then((r) => r.json())
@@ -459,7 +464,7 @@
     }
 
     function duplicateDashboard() {
-      fetch(`/api/dashboards/${dashboard.dashboard_id}/duplicate`, { method: "POST" })
+      fetch(`/api/dashboards/${dashboard.dashboard_id}/duplicate`, { method: "POST", headers: { "X-CSRF-Token": csrfToken() } })
         .then((r) => r.json())
         .then((data) => {
           if (data.status !== "success") throw new Error(data.message);
@@ -525,7 +530,7 @@
         };
         const res = await fetch("/api/display-routes", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
           body: JSON.stringify(payload),
         });
         const data = await res.json();
@@ -583,7 +588,10 @@
               <button class="btn btn--secondary btn--small" type="button">Remove</button>
             `;
             row.querySelector("button").addEventListener("click", () => {
-              fetch(`/api/dashboards/${dashboard.dashboard_id}/permissions/${p.perm_id}`, { method: "DELETE" })
+              fetch(`/api/dashboards/${dashboard.dashboard_id}/permissions/${p.perm_id}`, {
+                method: "DELETE",
+                headers: { "X-CSRF-Token": csrfToken() },
+              })
                 .then(() => loadPermissions());
             });
             list.appendChild(row);
@@ -606,7 +614,7 @@
         };
         fetch(`/api/dashboards/${dashboard.dashboard_id}/permissions`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
           body: JSON.stringify(payload),
         })
           .then((r) => r.json())

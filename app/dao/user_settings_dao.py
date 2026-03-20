@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 class UserSettingsDAO:
@@ -26,7 +26,7 @@ class UserSettingsDAO:
     def set(self, user_id: int, settings: dict) -> None:
         payload = settings if isinstance(settings, dict) else {}
         raw = json.dumps(payload, ensure_ascii=False)
-        ts = datetime.utcnow().isoformat(sep=" ", timespec="seconds")
+        ts = datetime.now(UTC).isoformat(sep=" ", timespec="seconds")
         self.db.execute(
             """
             INSERT INTO user_settings (user_id, settings_json, updated_at)
@@ -38,4 +38,3 @@ class UserSettingsDAO:
             (user_id, raw, ts),
         )
         self.db.commit()
-

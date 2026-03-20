@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 
 
 class ProjectDiaryDAO:
@@ -6,7 +6,7 @@ class ProjectDiaryDAO:
         self.db = db
 
     def _now(self):
-        return datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        return datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
 
     def get(self, diary_id):
         return self.db.execute(

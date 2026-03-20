@@ -1,210 +1,130 @@
-from flask import Blueprint, request, jsonify, g
-from datetime import datetime
+from flask import Blueprint, request, jsonify, g, abort
+from scaffold.permissions import user_roles
+from services.task_api_mutation_service import TaskApiMutationService
+from services.task_api_query_service import TaskApiQueryService
 from services.task_service import Task_Service
+from utils.auth import login_required
+from utils.csrf import validate_csrf
 
 task_bp = Blueprint("task", __name__, url_prefix="/task")
 
 def svc():
     return Task_Service(g.db)
 
-def now():
-    return datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+
+def _query_service():
+    return TaskApiQueryService(g.db)
 
 
-def validate_dates(start, end):
-    if start and end and start > end:
-        return False, "start_date must be <= end_date"
-    return True, ""
+def _mutation_service():
+    return TaskApiMutationService(g.db, task_service_cls=Task_Service)
 
 
-def row_to_dict(row):
-    return dict(row) if row is not None else None
+def _ensure_admin_or_manager():
+    roles = user_roles()
+    if "ADMIN" not in roles and "MANAGER" not in roles:
+        abort(403)
+
+
+def _csrf_error():
+    return jsonify({"status": "error", "message": "invalid csrf token"}), 400
 
 
 @task_bp.route("/", methods=["GET", "POST"])
+@login_required
 def gantt_task():
-    db = g.db
     if request.method == "GET":
-        rows = db.execute("SELECT * FROM gantt_task ORDER BY created_at DESC").fetchall()
-        return jsonify([row_to_dict(r) for r in rows])
+        return jsonify(_query_service().list_projects())
 
+    _ensure_admin_or_manager()
+    if not validate_csrf():
+        return _csrf_error()
     data = request.get_json() or {}
-    name = (data.get("name") or "").strip()
-    if not name:
-        return jsonify({"error": "name required"}), 400
-    start_date = data.get("start_date")
-    end_date = data.get("end_date")
-    ok, msg = validate_dates(start_date, end_date)
-    if not ok:
-        return jsonify({"error": msg}), 400
-
-    db.execute(
-        """
-        INSERT INTO gantt_task (name, description, status, start_date, end_date, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            name,
-            data.get("description"),
-            data.get("status", "planned"),
-            start_date,
-            end_date,
-            now(),
-            now(),
-        ),
-    )
-    db.commit()
-    pid = db.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
-    row = db.execute("SELECT * FROM gantt_task WHERE id=?", (pid,)).fetchone()
-    return jsonify(row_to_dict(row)), 201
+    result = _mutation_service().create_project(data)
+    if result["status"] != "success":
+        return jsonify({"error": result["message"]}), result["status_code"]
+    return jsonify(result["project"]), result["status_code"]
 
 
 @task_bp.route("/gantt_task/<int:pid>", methods=["GET", "PUT", "DELETE"])
+@login_required
 def project_detail(pid):
-    db = g.db
-    row = db.execute("SELECT * FROM gantt_task WHERE id=?", (pid,)).fetchone()
+    row = g.db.execute("SELECT * FROM gantt_task WHERE task_id=?", (pid,)).fetchone()
     if not row:
         return jsonify({"error": "not found"}), 404
 
     if request.method == "GET":
-        return jsonify(row_to_dict(row))
+        return jsonify(_query_service().get_project(pid))
 
     if request.method == "DELETE":
-        db.execute(
-            "UPDATE gantt_task SET status='archived', updated_at=? WHERE id=?", (now(), pid)
-        )
-        db.commit()
-        return jsonify({"status": "archived"})
+        _ensure_admin_or_manager()
+        if not validate_csrf():
+            return _csrf_error()
+        return jsonify(_mutation_service().archive_project(pid))
 
+    _ensure_admin_or_manager()
+    if not validate_csrf():
+        return _csrf_error()
     data = request.get_json() or {}
-    start_date = data.get("start_date", row["start_date"])
-    end_date = data.get("end_date", row["end_date"])
-    ok, msg = validate_dates(start_date, end_date)
-    if not ok:
-        return jsonify({"error": msg}), 400
-
-    db.execute(
-        """
-        UPDATE gantt_task
-        SET name=?, description=?, status=?, start_date=?, end_date=?, updated_at=?
-        WHERE id=?
-        """,
-        (
-            data.get("name", row["name"]),
-            data.get("description", row["description"]),
-            data.get("status", row["status"]),
-            start_date,
-            end_date,
-            now(),
-            pid,
-        ),
-    )
-    db.commit()
-    row = db.execute("SELECT * FROM gantt_task WHERE id=?", (pid,)).fetchone()
-    return jsonify(row_to_dict(row))
+    result = _mutation_service().update_project(pid, row, data)
+    if result["status"] != "success":
+        return jsonify({"error": result["message"]}), result["status_code"]
+    return jsonify(result["project"])
 
 
 @task_bp.route("/gantt_task/<int:pid>/tasks", methods=["GET", "POST"])
+@login_required
 def project_tasks(pid):
-    db = g.db
-    project = db.execute("SELECT * FROM gantt_task WHERE id=?", (pid,)).fetchone()
+    project = g.db.execute("SELECT * FROM gantt_task WHERE task_id=?", (pid,)).fetchone()
     if not project:
         return jsonify({"error": "project not found"}), 404
 
     if request.method == "GET":
-        rows = db.execute(
-            "SELECT * FROM tasks WHERE project_id=? ORDER BY start_date", (pid,)
-        ).fetchall()
-        return jsonify([row_to_dict(r) for r in rows])
+        return jsonify(_query_service().list_project_tasks(pid))
 
+    _ensure_admin_or_manager()
+    if not validate_csrf():
+        return _csrf_error()
     data = request.get_json() or {}
-    name = (data.get("name") or "").strip()
-    if not name:
-        return jsonify({"error": "name required"}), 400
-    start_date = data.get("start_date")
-    end_date = data.get("end_date")
-    ok, msg = validate_dates(start_date, end_date)
-    if not ok:
-        return jsonify({"error": msg}), 400
-
-    db.execute(
-        """
-        INSERT INTO tasks (project_id, name, description, start_date, end_date, progress, assignee, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            pid,
-            name,
-            data.get("description"),
-            start_date,
-            end_date,
-            int(data.get("progress", 0)),
-            data.get("assignee"),
-            data.get("status", "not_started"),
-            now(),
-            now(),
-        ),
-    )
-    db.commit()
-    tid = db.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
-    row = db.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
-    return jsonify(row_to_dict(row)), 201
+    result = _mutation_service().create_project_task(pid, data)
+    if result["status"] != "success":
+        return jsonify({"error": result["message"]}), result["status_code"]
+    return jsonify(result["task"]), result["status_code"]
 
 
 @task_bp.route("/gantt_tasks/<int:tid>", methods=["GET", "PUT", "DELETE"])
+@login_required
 def task_detail(tid):
-    db = g.db
-    row = db.execute("SELECT * FROM gantt_tasks WHERE id=?", (tid,)).fetchone()
+    row = g.db.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
     if not row:
         return jsonify({"error": "not found"}), 404
 
     if request.method == "GET":
-        return jsonify(row_to_dict(row))
+        return jsonify(_query_service().get_task(tid))
 
     if request.method == "DELETE":
-        db.execute("DELETE FROM gantt_tasks WHERE id=?", (tid,))
-        db.commit()
-        return jsonify({"status": "deleted"})
+        _ensure_admin_or_manager()
+        if not validate_csrf():
+            return _csrf_error()
+        return jsonify(_mutation_service().delete_task(tid))
 
+    _ensure_admin_or_manager()
+    if not validate_csrf():
+        return _csrf_error()
     data = request.get_json() or {}
-    start_date = data.get("start_date", row["start_date"])
-    end_date = data.get("end_date", row["end_date"])
-    ok, msg = validate_dates(start_date, end_date)
-    if not ok:
-        return jsonify({"error": msg}), 400
-
-    db.execute(
-        """
-        UPDATE gantt_tasks
-        SET name=?, description=?, start_date=?, end_date=?, progress=?, assignee=?, status=?, updated_at=?
-        WHERE id=?
-        """,
-        (
-            data.get("name", row["name"]),
-            data.get("description", row["description"]),
-            start_date,
-            end_date,
-            int(data.get("progress", row["progress"])),
-            data.get("assignee", row["assignee"]),
-            data.get("status", row["status"]),
-            now(),
-            tid,
-        ),
-    )
-    db.commit()
-    row = db.execute("SELECT * FROM gantt_tasks WHERE id=?", (tid,)).fetchone()
-    return jsonify(row_to_dict(row))
+    result = _mutation_service().update_task(tid, row, data)
+    if result["status"] != "success":
+        return jsonify({"error": result["message"]}), result["status_code"]
+    return jsonify(result["task"])
 
 
 @task_bp.route("/reorder/<int:taskId>", methods=["PUT"])
+@login_required
 def sortTaskList():
-    data = request.get_json()
-    if not data or "sort_orderId" not in data:
-            return jsonify({"status":"error", "message":"could not find sort_orderId in request"}), 400
-    
-    sorting = svc().update_sort_order(data["sort_orderId"])
-
-    if not sorting:
-        return jsonify({"status":"error", "message": "Sorting failed!"})
-    
-    return jsonify({"status":"success", "sorting": sorting})
+    _ensure_admin_or_manager()
+    if not validate_csrf():
+        return _csrf_error()
+    result = _mutation_service().sort_task_list(request.get_json())
+    if result["status"] != "success":
+        return jsonify({"status": "error", "message": result["message"]}), result.get("status_code", 400)
+    return jsonify(result)

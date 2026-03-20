@@ -5,10 +5,12 @@
 {% endblock %}
 
 {% block content %}
-  <div class="inv-page">
-    <div class="inv-header">
+  <div class="inv-page legendary-page legendary-reveal">
+    <section class="legendary-page__hero inv-header">
       <div>
-        <h2>Incoming #{{ invoice.incoming_id }}</h2>
+        <p class="legendary-page__eyebrow">Incoming invoice</p>
+        <h2 class="legendary-page__title">Incoming #{{ invoice.incoming_id }}</h2>
+        <p class="legendary-page__lead">Granska leverantörsfakturan, visa workflowsteg och bekräfta att projekt- och kontoallokering följer samma slutproduktsnära flöde som resten av demon.</p>
         <div class="inv-meta">
           <span class="inv-badge inv-badge--{{ invoice.status }}">{{ invoice.status }}</span>
           {% if invoice.received_at %}<span>Received: {{ invoice.received_at }}</span>{% endif %}
@@ -23,9 +25,22 @@
           {% endif %}
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="inv-split">
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for incoming invoice detail">
+      <p class="demo-guide__eyebrow">Demo guide</p>
+      <h3 class="demo-guide__title">Visa approval-flödet i detalj</h3>
+      <p class="demo-guide__text">Här kan du visa hur leverantörsfakturan går från inkommande dokument till verifiering, projektkoppling och aktiv accounting allocation.</p>
+      <ol class="demo-guide__list">
+        <li>Lyft status, workflow state och aktuellt steg högst upp i vyn.</li>
+        <li>Visa sedan accounting allocation och hur totalsumman matchar fakturans belopp.</li>
+        <li>Avsluta med verification workflow och admin override för att visa styrd process.</li>
+      </ol>
+    </section>
+    {% endif %}
+
+    <div class="inv-split legendary-panel">
       <div>
         {% set _locked = invoice.status in ['approved','rejected','archived'] %}
         <div class="inv-actionbar" role="toolbar" aria-label="Incoming invoice actions">

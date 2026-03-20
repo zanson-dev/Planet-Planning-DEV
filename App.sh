@@ -23,6 +23,9 @@ for arg in "$@"; do
     --list|list)
       actions+=("list")
       ;;
+    --doctor|doctor)
+      actions+=("doctor")
+      ;;
     --debug|debug)
       debug_flag=1
       ;;
@@ -40,11 +43,12 @@ done
 
 if [ "$show_help" = "1" ]; then
   cat <<'EOF'
-Usage: bash App.sh [--start] [--stop] [--list] [--install] [--debug] [--test]
+Usage: bash App.sh [--start] [--stop] [--list] [--doctor] [--install] [--debug] [--test]
 
 Examples:
   bash App.sh --start
   bash App.sh --list --stop
+  bash App.sh --doctor
   bash App.sh --install --start
 EOF
   exit 0
@@ -157,6 +161,10 @@ run_list() {
   bash "$REPO_ROOT/shell/scripts/list_servers.sh"
 }
 
+run_doctor() {
+  bash "$REPO_ROOT/shell/scripts/doctor.sh"
+}
+
 for action in "${actions[@]}"; do
   case "$action" in
     install)
@@ -170,6 +178,9 @@ for action in "${actions[@]}"; do
       ;;
     list)
       run_list
+      ;;
+    doctor)
+      run_doctor
       ;;
   esac
 done

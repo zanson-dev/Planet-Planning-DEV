@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Contract & Governance</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Visa hur projektets styrning och avtal hänger ihop med kund, portfölj, ansvar och ekonomisk uppföljning.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/contracts">Till contracts</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/details">Till projektdetalj</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project contract and governance">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa styrning och kontrakt som egen projektdel</h3>
+        <p class="demo-guide__text">Använd den här vyn för att förklara att projektet inte bara består av planering och produktion, utan också av tydliga styrroller, kundkoppling och kontraktsram.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/structure">Visa project structure</a>
+            <a class="demo-guide__action" href="/contracts">Visa hela avtalsportföljen</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/budget">Visa finance</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Governance</p>
+                <h3 class="logbook-card__title">Projektets ansvarskedja</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Roll</span>
+                <span>Ägare</span>
+                <span>Omfattning</span>
+            </div>
+            {% for row in governance %}
+            <div class="logbook-table__row">
+                <span>{{ row.role }}</span>
+                <span>{{ row.owner }}</span>
+                <span>{{ row.scope }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Contract Summary</p>
+                <h3 class="logbook-card__title">Avtalsram</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Kund</span>
+                <span>Antal avtal</span>
+                <span>Aktiva/signerade</span>
+                <span>Totalt värde</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ corporate_context.customer_company or "-" }}</span>
+                <span>{{ contract_summary.contracts }}</span>
+                <span>{{ contract_summary.active }}</span>
+                <span>{{ contract_summary.value }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Related Contracts</p>
+                <h3 class="logbook-card__title">Relaterade avtal</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Avtal</span>
+                <span>Typ</span>
+                <span>Status</span>
+                <span>Period</span>
+                <span>Värde</span>
+            </div>
+            {% for contract in contracts %}
+            <div class="logbook-table__row">
+                <span>{{ contract.title }}</span>
+                <span>{{ contract.contract_type or "-" }}</span>
+                <span>{{ contract.status or "-" }}</span>
+                <span>{{ contract.start_date or "-" }} - {{ contract.end_date or "-" }}</span>
+                <span>{% if contract.contract_value is not none %}{{ contract.contract_value }}{% else %}-{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Contract</p>
+                <h4 class="empty-state__title">Inga relaterade avtal ännu</h4>
+                <p class="empty-state__text">Koppla projektet till ett klient- eller bolagsavtal för att ge governance- och kontraktsdelen verklig enterprise-form.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

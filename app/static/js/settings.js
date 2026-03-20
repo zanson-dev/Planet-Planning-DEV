@@ -16,6 +16,11 @@
     return root.querySelector(sel);
   }
 
+  function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+  }
+
   function qsa(sel, root = document) {
     return Array.from(root.querySelectorAll(sel));
   }
@@ -215,7 +220,15 @@
   }
 
   async function fetchJson(url, opts) {
-    const res = await fetch(url, { credentials: "same-origin", ...opts });
+    const requestOptions = { credentials: "same-origin", ...(opts || {}) };
+    const headers = new Headers(requestOptions.headers || {});
+    const method = String(requestOptions.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      const token = csrfToken();
+      if (token && !headers.has("X-CSRF-Token")) headers.set("X-CSRF-Token", token);
+    }
+    requestOptions.headers = headers;
+    const res = await fetch(url, requestOptions);
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     if (!ct.includes("application/json")) return null;
     const data = await res.json();

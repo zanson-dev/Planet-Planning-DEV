@@ -18,6 +18,7 @@
     {% endif %}
 
     <form method="POST" class="auth__form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <label class="auth__label">Användarnamn</label>
         <input class="auth__input" name="username" required>

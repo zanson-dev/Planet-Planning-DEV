@@ -4,6 +4,11 @@ if (window.__MODAL_PROJECT_LOADED__) {
 } else {
     window.__MODAL_PROJECT_LOADED__ = true;
 
+function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+}
+
 // ------------------------------
 // CREATE MODAL
 // ------------------------------
@@ -108,7 +113,8 @@ async function submitProjectForm() {
     const response = await fetch("/project/create", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken()
         },
         body: JSON.stringify(data)
     });
@@ -136,7 +142,10 @@ async function submitEditProject() {
 
     const res = await fetch(`/project/${id}/update`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken()
+        },
         body: JSON.stringify(payload)
     });
 
@@ -156,7 +165,10 @@ async function deleteProject(id) {
     if (!confirm("Vill du ta bort projektet?")) return;
 
     try {
-        const res = await fetch(`/project/${id}/delete`, { method: "POST" });
+        const res = await fetch(`/project/${id}/delete`, {
+            method: "POST",
+            headers: { "X-CSRF-Token": csrfToken() }
+        });
         const data = await res.json();
 
         if (res.ok && data.status === "success") {

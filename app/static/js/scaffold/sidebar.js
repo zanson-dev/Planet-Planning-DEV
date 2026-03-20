@@ -67,6 +67,54 @@
     if (row) row.setAttribute("aria-current", "page");
   }
 
+  function navTrailForId(sidebarEl, activeId) {
+    if (!activeId) return [];
+    const row = U.qs(`.sb-row[data-nav-id="${CSS.escape(activeId)}"]`, sidebarEl);
+    if (!row) return [];
+    const labels = [];
+    let item = row.closest(".sb-item");
+    while (item) {
+      const currentRow = U.qs(`.sb-row[data-nav-id="${CSS.escape(item.dataset.navId || "")}"]`, item);
+      const label = currentRow?.getAttribute("aria-label") || currentRow?.querySelector(".sb-label")?.textContent || "";
+      if (label) labels.unshift(label.trim());
+      item = item.parentElement?.closest(".sb-item");
+    }
+    return labels;
+  }
+
+  function summaryForNavId(activeId) {
+    const summaries = {
+      projects: "Hantera projektets planering, ekonomi och produktion från en tydlig operativ startpunkt.",
+      time: "Följ upp tid, resursbelastning och rapportering utan att lämna arbetsytan.",
+      dashboards: "Visa helhetsbilden när du behöver ledningsöversikt eller demo-ready presentation.",
+      manage_clients: "Arbeta vidare med relationer, kommersiell pipeline och klientrapporter.",
+      invoices: "Växla till fakturaflödet för inkommande granskning, approvals och utgående leverans.",
+      human_resources: "Fortsätt med medarbetare, onboarding, ärenden och HR-uppföljning.",
+      config: "Justera kontrollplanet för roller, settings och systemkonfiguration.",
+      home: "Starta från command center och öppna nästa operativa panel när du är redo.",
+    };
+    return summaries[activeId] || "Öppna en panel i den aktiva sektionen för att fortsätta arbetsflödet.";
+  }
+
+  function updateSpotlight(sidebarEl, activeId) {
+    const sectionEl = U.qs("[data-sb-section]", sidebarEl);
+    const titleEl = U.qs("[data-sb-title]", sidebarEl);
+    const summaryEl = U.qs("[data-sb-summary]", sidebarEl);
+    if (!sectionEl || !titleEl || !summaryEl) return;
+
+    const trail = navTrailForId(sidebarEl, activeId);
+    if (!trail.length) {
+      sectionEl.textContent = "Workspace Overview";
+      titleEl.textContent = "Välj en operativ yta";
+      summaryEl.textContent = "Öppna Projekt, Dashboards eller Settings för att fortsätta i rätt arbetsflöde.";
+      return;
+    }
+
+    sectionEl.textContent = trail[0];
+    titleEl.textContent = trail[trail.length - 1];
+    summaryEl.textContent = summaryForNavId(activeId);
+  }
+
   function applyExpanded(sidebarEl, expandedIds) {
     const expanded = new Set(expandedIds || []);
     U.qsa(".sb-item.is-parent", sidebarEl).forEach((li) => {
@@ -116,6 +164,7 @@
     setTooltips(sidebarEl, !!state.collapsed);
     applyExpanded(sidebarEl, state.expanded || []);
     updateActive(sidebarEl, state.activeId);
+    updateSpotlight(sidebarEl, state.activeId);
     toggleEl.setAttribute("aria-pressed", state.collapsed ? "true" : "false");
 
     function persist() {
@@ -168,6 +217,7 @@
         const ctrl = e.ctrlKey || e.metaKey;
         state.activeId = id;
         updateActive(sidebarEl, id);
+        updateSpotlight(sidebarEl, id);
         expandParentsForBtn(btn, sidebarEl, state);
         persist();
 
@@ -227,6 +277,7 @@
       if (navId) {
         state.activeId = navId;
         updateActive(sidebarEl, navId);
+        updateSpotlight(sidebarEl, navId);
         const btn = U.qs(`.sb-row[data-nav-id="${CSS.escape(navId)}"]`, sidebarEl);
         if (btn) expandParentsForBtn(btn, sidebarEl, state);
         persist();
@@ -238,11 +289,27 @@
         if (btn?.dataset?.navId) {
           state.activeId = btn.dataset.navId;
           updateActive(sidebarEl, state.activeId);
+          updateSpotlight(sidebarEl, state.activeId);
           expandParentsForBtn(btn, sidebarEl, state);
           persist();
         }
       }
     });
+
+    const currentPath = window.__SCAFFOLD_CURRENT_PATH__;
+    if (!state.activeId && currentPath) {
+      const currentRoute = String(currentPath).split("?", 1)[0];
+      const btn = U.qs(`.sb-row[data-route="${CSS.escape(currentRoute)}"]`, sidebarEl);
+      if (btn?.dataset?.navId) {
+        state.activeId = btn.dataset.navId;
+        updateActive(sidebarEl, state.activeId);
+        updateSpotlight(sidebarEl, state.activeId);
+        expandParentsForBtn(btn, sidebarEl, state);
+        persist();
+      }
+    } else {
+      updateSpotlight(sidebarEl, state.activeId);
+    }
 
     function navSignature(nav) {
       const parts = [];

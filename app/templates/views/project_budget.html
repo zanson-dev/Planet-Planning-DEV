@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="/static/css/blocks/project-list.css">
 <link rel="stylesheet" href="/static/css/blocks/project-edit.css">
 <link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <style>
   .budget-card { background: var(--bg-card, #0b1220); border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); max-width: 1080px; margin: 0 auto; border: 1px solid rgba(255,255,255,0.06); }
   .budget-summary { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
@@ -29,8 +30,19 @@
 
 {% block content %}
 <div class="project-list" style="margin-bottom: 48px;">
+    <header class="ops-shell__hero" style="max-width: 1080px; margin: 0 auto 12px;">
+        <div class="ops-shell__hero-inner">
+            <div>
+                <p class="ops-shell__eyebrow">ERP budget structure</p>
+                <h3 class="ops-shell__title">Budget för {{ project.name }}</h3>
+                <p class="ops-shell__subtitle">Visa hur projektets ekonomiska ram sätts upp innan produktionen startar. I slutdemon är detta den tydligaste interna motsvarigheten till ekonomisk projektstruktur och kostnadsställen.</p>
+            </div>
+            <div class="ops-shell__actions">
+                <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Budget and cost center logic</div>
+            </div>
+        </div>
+    </header>
     <div class="wrapper project-list__header" style="max-width: calc(1080px + 48px); width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center; padding: 0; box-sizing: border-box;">
-        <h3 class="project-list-page__title">Budget för {{ project.name }}</h3>
         <div class="project-list-page__actions" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;">
             <a class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" href="/project" title="Tillbaka" aria-label="Tillbaka">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
@@ -56,6 +68,18 @@
     </div>
 
     <div class="budget-card">
+        {% if demo_mode.enabled %}
+        <section class="demo-guide" aria-label="Demo guide for budget" style="margin-bottom: 16px;">
+            <p class="demo-guide__eyebrow">Demo guide</p>
+            <h3 class="demo-guide__title">Visa hur budgeten blir projektets ekonomiska ram</h3>
+            <p class="demo-guide__text">Använd den här vyn för att förklara hur kalkylspåret landar i en intern ERP-struktur med budgetrader, kategorier och vidare mapping mot ekonomi- och invoice-flödet.</p>
+            <ol class="demo-guide__list">
+                <li>Lyft total budget först som projektets ekonomiska ram.</li>
+                <li>Visa sedan budgetkategorierna som intern motsvarighet till kostnadsstruktur.</li>
+                <li>Knyt vidare till cost estimate och project economy overview för att visa hur strukturen används i verkligt återflöde.</li>
+            </ol>
+        </section>
+        {% endif %}
         {% if budget %}
         {% set budget_total = budget.total_amount or 0 %}
         {% set allocated = summary.total or 0 %}

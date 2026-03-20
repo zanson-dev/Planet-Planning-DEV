@@ -1,5 +1,9 @@
 (() => {
     const selectAll = (root, sel) => Array.from(root.querySelectorAll(sel));
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
 
     const getRowState = (row) => {
         const allDay = row.querySelector('input[name="all_day"]')?.checked || false;
@@ -94,7 +98,7 @@
             try {
                 const res = await fetch(`/system/api/timers/${encodeURIComponent(jobKey)}`, {
                     method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();

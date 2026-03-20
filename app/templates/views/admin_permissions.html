@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="/static/css/blocks/forms.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <link rel="stylesheet" href="/static/css/blocks/admin-perms.css">
 {% endblock %}
 
@@ -13,15 +14,21 @@
 {% block content %}
 <section class="layout-page admin-perms">
   <div class="wrapper wrapper--full">
-    <header class="layout-section admin-perms__header">
-      <div>
-        <h2>Permissions</h2>
-        <p class="admin-perms__subtitle">Hantera beh&#246;righeter och grupper.</p>
+    <header class="ops-shell__hero admin-perms__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Permission Control Surface</p>
+          <h2 class="ops-shell__title">Permission Command Matrix</h2>
+          <p class="ops-shell__subtitle">Hantera behörigheter och grupper i samma premiumshell som användare, settings och ekonomi. Det här ska kännas som policy-orkestrering, inte bara rå CRUD.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Policy and group orchestration</div>
+        </div>
       </div>
     </header>
 
     <section class="layout-section admin-perms__grid">
-      <aside class="admin-perms__sidebar" aria-label="Permission groups">
+      <aside class="admin-perms__sidebar ops-shell__surface ops-shell__surface--padded" aria-label="Permission groups">
         <div class="admin-perms__search">
           <input class="forms__input" type="search" placeholder="Search groups" data-ap-group-search>
         </div>
@@ -29,7 +36,7 @@
       </aside>
 
       <main class="admin-perms__main" aria-label="Permissions list">
-        <div class="admin-perms__toolbar">
+        <div class="admin-perms__toolbar ops-shell__surface ops-shell__surface--padded">
           <div class="admin-perms__toolbar-left">
             <div class="admin-perms__active" data-ap-active-label>All permissions</div>
           </div>
@@ -38,7 +45,7 @@
           </div>
         </div>
 
-        <div class="admin-perms__table" role="table" aria-label="Permissions">
+        <div class="admin-perms__table ops-shell__surface" role="table" aria-label="Permissions">
           <div class="admin-perms__thead" role="rowgroup">
             <div class="admin-perms__tr admin-perms__tr--head" role="row">
               <div class="admin-perms__th" role="columnheader">Name</div>
@@ -57,4 +64,3 @@
   {{ {"groups": groups, "permissions": permissions} | tojson }}
 </script>
 {% endblock %}
-

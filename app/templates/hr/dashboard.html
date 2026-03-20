@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/cards.css">
+<link rel="stylesheet" href="/static/css/blocks/hr.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+{% set total_items = summary.employees + summary.leave_requests + summary.time_entries + summary.cases + summary.documents %}
+<section class="layout-page hr-dashboard">
+  <header class="layout-section hr-dashboard__header">
+    <h2>HR-översikt</h2>
+    <p class="hr-dashboard__subtitle">Nyckeltal och snabbgenvägar.</p>
+  </header>
+  {% if demo_mode.enabled %}
+  <section class="layout-section demo-guide" aria-label="Demo guide for HR">
+    <p class="demo-guide__eyebrow">Demo guide</p>
+    <h3 class="demo-guide__title">Visa personalöversikten</h3>
+    <p class="demo-guide__text">Här visar du att HR-delen redan är seedad med medarbetare, frånvaro och ärenden som går att demonstrera direkt.</p>
+    <ol class="demo-guide__list">
+      <li>Bekräfta antal medarbetare och frånvaroärenden i korten ovan.</li>
+      <li>Fortsätt till medarbetarlistan för att visa de seedade personerna.</li>
+      <li>Gå sedan vidare till dashboards eller fakturor beroende på demoordningen.</li>
+    </ol>
+    <div class="demo-guide__actions">
+      <a class="demo-guide__action" href="/hr/employees">Visa medarbetare</a>
+      {% if feature_flags.dashboards %}
+      <a class="demo-guide__action" href="/dashboards">Visa dashboards</a>
+      {% endif %}
+      {% if feature_flags.invoices %}
+      <a class="demo-guide__action" href="/invoices/outgoing">Visa fakturor</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="layout-section hr-dashboard__cards">
+    <div class="hr-card">
+      <div class="hr-card__label">Medarbetare</div>
+      <div class="hr-card__value">{{ summary.employees }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Frånvaroärenden</div>
+      <div class="hr-card__value">{{ summary.leave_requests }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Tidrapporter</div>
+      <div class="hr-card__value">{{ summary.time_entries }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">HR-ärenden</div>
+      <div class="hr-card__value">{{ summary.cases }}</div>
+    </div>
+    <div class="hr-card">
+      <div class="hr-card__label">Dokument</div>
+      <div class="hr-card__value">{{ summary.documents }}</div>
+    </div>
+  </section>
+  {% if total_items == 0 %}
+  <section class="layout-section">
+    <div class="empty-state">
+      <p class="empty-state__eyebrow">HR-flöde</p>
+      <h3 class="empty-state__title">Ingen HR-data ännu</h3>
+      <p class="empty-state__text">Lägg upp en första medarbetare eller gå tillbaka till projektflödet för att fylla på demo- eller testdata innan du visar HR-delen.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="/hr/employees">Visa medarbetare</a>
+        <a class="btn" href="/project">Till projekt</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

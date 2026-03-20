@@ -43,9 +43,7 @@ class UserService:
 
         # Validate password
         try:
-            print(stored_hash)
             if bcrypt.checkpw(password.encode("utf-8"), stored_hash.encode("utf-8")):
-                print(user)
                 user_dict = dict(user)
                 user_dict["roles"] = self.get_roles(user_dict.get("user_id"))
                 return user_dict

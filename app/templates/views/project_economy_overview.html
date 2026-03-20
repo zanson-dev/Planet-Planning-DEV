@@ -7,15 +7,17 @@
   <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
   <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
   <link rel="stylesheet" href="/static/invoices/invoices.css">
+  <link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
-  <section class="layout-page">
+  <section class="layout-page legendary-page legendary-reveal">
     <div class="wrapper wrapper--full">
-      <header class="layout-section" style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+      <header class="legendary-page__hero layout-section" style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
         <div>
-          <h2>Project economy overview</h2>
-          <p class="muted" style="margin-top:6px;">Budget, cost estimate, outgoing invoices, and incoming invoice approvals per project.</p>
+          <p class="legendary-page__eyebrow">ERP structure</p>
+          <h2 class="legendary-page__title">Project economy overview</h2>
+          <p class="legendary-page__lead muted" style="margin-top:6px;">Budget, cost estimate, outgoing invoices and incoming approvals per project i en gemensam operativ vy som nu också bär den interna ERP-berättelsen för ekonomisk projektstruktur och kostnadsställen.</p>
         </div>
         <a class="btn btn--secondary btn--icon" href="{{ url_for('project.list_projects') }}" title="Back" aria-label="Back">
           <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
@@ -23,7 +25,20 @@
         </a>
       </header>
 
-      <div class="inv-split" style="grid-template-columns: 1fr 1fr; margin-bottom: 14px;">
+      {% if demo_mode.enabled %}
+      <section class="demo-guide" aria-label="Demo guide for project economy">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa den ekonomiska projektstrukturen</h3>
+        <p class="demo-guide__text">Här knyter du ihop kalkyl, budget, cost estimate och inkommande/utgående fakturor i en enda vy som fungerar som intern SAP-motsvarighet i demon.</p>
+        <ol class="demo-guide__list">
+          <li>Lyft totalerna först för att ge en snabb ledningsöversikt över ekonomisk projektstruktur.</li>
+          <li>Öppna sedan ett seedat projekt med både budget-, estimate- och invoice-data.</li>
+          <li>Knyt tillbaka till economy settings och förklara att konto- och mapping-logiken motsvarar kostnadsställen och ERP-struktur i demon.</li>
+        </ol>
+      </section>
+      {% endif %}
+
+      <div class="inv-split legendary-panel" style="grid-template-columns: 1fr 1fr; margin-bottom: 14px;">
         <div class="inv-form">
           <h3 class="inv-subtitle">Totals</h3>
           <div class="inv-grid">
@@ -55,13 +70,24 @@
         </div>
 
         <div class="inv-form">
-          <h3 class="inv-subtitle">Invoice approvals</h3>
+          <h3 class="inv-subtitle">ERP logic</h3>
           <div class="inv-hint">Incoming pending is calculated from workflow state. Incoming approved is based on active accounting allocations.</div>
-          <div class="inv-hint">Tip: open an invoice from `Invoices -> Incoming` to approve it and see the numbers update.</div>
+          <div class="inv-hint">Use this as the internal SAP-motsvarighet i demon: budget, mapping, account logic and approvals all converge here.</div>
         </div>
       </div>
 
-      <div class="inv-table-wrap">
+      <div class="inv-table-wrap legendary-panel">
+        {% if not projects %}
+        <section class="empty-state" style="margin-bottom: 16px;">
+          <p class="empty-state__eyebrow">Project economy</p>
+          <h3 class="empty-state__title">No active projects yet</h3>
+          <p class="empty-state__text">Create a project first or return to outgoing and incoming invoices once you want to show budget, cost estimate, and invoice totals together.</p>
+          <div class="empty-state__actions">
+            <a class="btn btn--primary" href="{{ url_for('project.list_projects') }}">Go to projects</a>
+            <a class="btn" href="{{ url_for('outgoing_invoices.list_outgoing') }}">Outgoing invoices</a>
+          </div>
+        </section>
+        {% endif %}
         <table class="inv-table">
           <thead>
             <tr>
@@ -109,7 +135,7 @@
                 </td>
               </tr>
             {% else %}
-              <tr><td colspan="9" class="inv-empty">No active projects found.</td></tr>
+              <tr><td colspan="9" class="inv-empty">Project economy is empty until at least one active project exists.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -117,4 +143,3 @@
     </div>
   </section>
 {% endblock %}
-

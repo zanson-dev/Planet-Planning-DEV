@@ -3,13 +3,13 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Iterable
 
 from invoices.models.schema import ensure_invoice_schema
 
 def _utcnow_iso() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat()
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
 @dataclass(frozen=True)
@@ -128,7 +128,7 @@ class OutgoingInvoiceStore:
         )
         self.db.commit()
         invoice_id = int(cur.lastrowid)
-        invoice_number = f"INV-{datetime.utcnow().year}-{invoice_id:05d}"
+        invoice_number = f"INV-{datetime.now(UTC).year}-{invoice_id:05d}"
         self.db.execute("UPDATE outgoing_invoice SET invoice_number=? WHERE invoice_id=?", (invoice_number, invoice_id))
         self.db.commit()
         return invoice_id

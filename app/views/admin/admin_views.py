@@ -1,7 +1,12 @@
-from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, session
 
 from utils.auth import login_required
 from scaffold.permissions import user_roles
+<<<<<<< Updated upstream
+=======
+from services.admin_mutation_service import AdminMutationService
+from services.admin_query_service import AdminQueryService
+>>>>>>> Stashed changes
 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -13,13 +18,15 @@ def _ensure_admin():
         abort(403)
 
 
-@admin_bp.route("/roles")
-@login_required
-def admin_roles():
-    _ensure_admin()
+def _actor_user_id() -> int | None:
+    user = session.get("user") or {}
+    return user.get("user_id")
 
+
+def _query_service() -> AdminQueryService:
     from flask import g
 
+<<<<<<< Updated upstream
     roles = g.db.execute(
         "SELECT role_id, role_name, role_description FROM role ORDER BY lower(role_name)"
     ).fetchall()
@@ -49,14 +56,15 @@ def admin_roles():
         permissions=[dict(r) for r in permissions],
         role_permission_map=[dict(r) for r in mappings],
     )
+=======
+    return AdminQueryService(g.db, actor_user_id=_actor_user_id())
+>>>>>>> Stashed changes
 
 
-@admin_bp.post("/roles/create")
-@login_required
-def admin_roles_create():
-    _ensure_admin()
+def _mutation_service() -> AdminMutationService:
     from flask import g
 
+<<<<<<< Updated upstream
     role_name = (request.form.get("role_name") or "").strip()
     role_description = (request.form.get("role_description") or "").strip()
 
@@ -441,3 +449,21 @@ def admin_user_password(user_id: int):
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify({"status": "success", "user_id": user_id})
     return redirect(url_for("admin.admin_users"))
+=======
+    return AdminMutationService(g.db, actor_user_id=_actor_user_id())
+
+
+from views.admin.admin_mutation_routes import (
+    admin_perm_group_create,
+    admin_perm_group_update,
+    admin_permission_create,
+    admin_permission_update,
+    admin_roles_create,
+    admin_roles_permissions,
+    admin_roles_update,
+    admin_user_password,
+    admin_user_roles,
+    admin_user_update,
+)
+from views.admin.admin_read_routes import admin_permissions, admin_roles, admin_users
+>>>>>>> Stashed changes

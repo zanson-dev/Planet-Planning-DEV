@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from invoices.models.accounting import IncomingAllocationStore, ensure_accounting_schema
@@ -11,7 +11,7 @@ from invoices.models.workflow import IncomingWorkflowStore, ensure_workflow_sche
 
 
 def _utcnow_iso() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat()
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
 class IncomingInvoiceStore:

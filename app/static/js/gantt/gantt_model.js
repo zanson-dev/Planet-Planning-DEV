@@ -1,5 +1,10 @@
 import { formatISODate, parseISODate, diffDays, clamp } from "./gantt_utils.js";
 
+function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+}
+
 export class GanttModel {
     constructor({ projectId, baseUrl = "/api/gantt" }) {
         this.projectId = projectId;
@@ -9,8 +14,14 @@ export class GanttModel {
     }
 
     async _request(path, options = {}) {
+        const method = String(options.method || "GET").toUpperCase();
+        const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+        if (method !== "GET" && method !== "HEAD") {
+            const token = csrfToken();
+            if (token && !headers["X-CSRF-Token"]) headers["X-CSRF-Token"] = token;
+        }
         const res = await fetch(path, {
-            headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+            headers,
             ...options,
         });
         const contentType = res.headers.get("content-type") || "";

@@ -2,6 +2,10 @@
    MAIN PAGE BLOCK (BEM)
 ------------------------------------------------------------- */
 
+.main-page__hero {
+    margin-bottom: 18px;
+}
+
 .main-page__title {
     font-size: 28px;
     margin-bottom: 8px;
@@ -11,4 +15,98 @@
 .main-page__subtitle {
     color: var(--text-muted);
     margin-bottom: 20px;
+}
+
+.main-page__quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.main-page__quick-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    padding: 18px;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.12);
+    transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+}
+
+.main-page__quick-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(109, 177, 255, 0.2);
+    background:
+        linear-gradient(180deg, rgba(109, 177, 255, 0.08), rgba(255, 255, 255, 0.03));
+}
+
+.main-page__quick-eyebrow,
+.main-page__panel-eyebrow {
+    margin: 0 0 8px;
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.main-page__quick-title {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+}
+
+.main-page__quick-text {
+    margin: 10px 0 0;
+    color: rgba(235, 241, 255, 0.78);
+    line-height: 1.55;
+}
+
+.main-page__content-grid,
+.main-page__home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.main-page__panel {
+    min-height: 100%;
+}
+
+.main-page__checklist {
+    margin: 0;
+    padding-left: 18px;
+    color: rgba(235, 241, 255, 0.8);
+    line-height: 1.7;
+}
+
+.main-page__checklist li + li {
+    margin-top: 6px;
+}
+
+.main-page__home-fragment {
+    display: grid;
+    gap: 14px;
+}
+
+.main-page__home-title {
+    margin: 0;
+    color: var(--text-main);
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+}
+
+.main-page__home-text {
+    margin: 12px 0 0;
+    color: rgba(235, 241, 255, 0.8);
+    line-height: 1.6;
 }

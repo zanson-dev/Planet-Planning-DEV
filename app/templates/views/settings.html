@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/forms.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <link rel="stylesheet" href="/static/css/blocks/settings.css">
 {% endblock %}
 
@@ -15,19 +16,25 @@
 {% block content %}
 <section class="layout-page settings" data-settings-page>
   <div class="wrapper wrapper--full">
-    <header class="layout-section settings__header">
-      <div>
-        <h2>Settings</h2>
-        <p class="muted" style="margin-top: 6px;">Anpassa utseende, workspace och tillgänglighet.</p>
-      </div>
-      <div class="settings__header-actions">
-        <button type="button" class="btn btn--primary btn--small" data-action="save-now" disabled>Save</button>
-        <div class="settings__status" data-settings-status aria-live="polite"></div>
+    <header class="ops-shell__hero settings__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Personal Control Surface</p>
+          <h2 class="ops-shell__title">Settings Command Deck</h2>
+          <p class="ops-shell__subtitle">Anpassa utseende, workspace och tillgänglighet i samma premiumshell som resten av Planet Planner. Här ska profil- och arbetsmiljöinställningar kännas lika färdiga som kärnflödena.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Live preferences</div>
+          <div class="settings__header-actions">
+            <button type="button" class="btn btn--primary btn--small" data-action="save-now" disabled>Save</button>
+            <div class="settings__status" data-settings-status aria-live="polite"></div>
+          </div>
+        </div>
       </div>
     </header>
 
     <div class="settings__grid">
-      <section class="settings__card">
+      <section class="settings__card ops-shell__surface ops-shell__surface--padded">
         <div class="settings__card-head">
           <h3>Appearance</h3>
           <p>Theme, accent color, and typography.</p>
@@ -83,7 +90,7 @@
         </div>
       </section>
 
-      <section class="settings__card">
+      <section class="settings__card ops-shell__surface ops-shell__surface--padded">
         <div class="settings__card-head">
           <h3>Workspace</h3>
           <p>Startup view and panel behavior.</p>
@@ -116,7 +123,7 @@
         </div>
       </section>
 
-      <section class="settings__card">
+      <section class="settings__card ops-shell__surface ops-shell__surface--padded">
         <div class="settings__card-head">
           <h3>Accessibility</h3>
           <p>Motion and contrast preferences.</p>
@@ -140,7 +147,7 @@
         </div>
       </section>
 
-      <section class="settings__card">
+      <section class="settings__card ops-shell__surface ops-shell__surface--padded">
         <div class="settings__card-head">
           <h3>Import / Export</h3>
           <p>Move settings between devices.</p>
@@ -160,7 +167,7 @@
         </div>
       </section>
 
-      <section class="settings__card">
+      <section class="settings__card ops-shell__surface ops-shell__surface--padded">
         <div class="settings__card-head">
           <h3>Account</h3>
           <p>Profile and session controls.</p>

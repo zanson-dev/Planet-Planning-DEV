@@ -7,6 +7,7 @@
       </button>
     </div>
     <div class="ppp__title">
+      <span class="ppp__eyebrow">AI copilot</span>
       <span class="ppp__name">Planet Planner Pal</span>
       <span class="ppp__status">Ready to help</span>
     </div>
@@ -16,6 +17,55 @@
     </button>
   </div>
   <div class="ppp__body" data-ppp-body id="pppBody" hidden>
+    <div class="ppp__intro">
+      <p class="ppp__intro-title">PAL-läge aktivt</p>
+      <p class="ppp__intro-text">PPP arbetar lokalt, med backend-medierad kontext och read-only som standard tills du uttryckligen godkänner en åtgärd.</p>
+      <div class="ppp__policy-strip" aria-label="PPP policy highlights">
+        <span class="ppp__policy-pill">Local-only</span>
+        <span class="ppp__policy-pill">Read-only default</span>
+        <span class="ppp__policy-pill">Approval-gated actions</span>
+      </div>
+      <dl class="ppp__status-grid" data-ppp-status-grid>
+        <div class="ppp__status-item">
+          <dt>LLM</dt>
+          <dd data-ppp-status-llm>Kontrollerar...</dd>
+        </div>
+        <div class="ppp__status-item">
+          <dt>Policy</dt>
+          <dd data-ppp-status-policy>Kontrollerar...</dd>
+        </div>
+        <div class="ppp__status-item">
+          <dt>MCP</dt>
+          <dd data-ppp-status-mcp>Kontrollerar...</dd>
+        </div>
+        <div class="ppp__status-item">
+          <dt>Context7</dt>
+          <dd data-ppp-status-context7>Kontrollerar...</dd>
+        </div>
+      </dl>
+      <div class="ppp__mode-card" data-ppp-mode-card>
+        <p class="ppp__mode-eyebrow">Current mode</p>
+        <p class="ppp__mode-title" data-ppp-mode-title>Safe assist</p>
+        <p class="ppp__mode-text" data-ppp-mode-text>Ställ en fråga om aktuell vy, be om nästa steg eller granska förslag innan du bekräftar någon åtgärd.</p>
+      </div>
+    </div>
+    <section class="ppp__guide" aria-label="How to use PPP">
+      <p class="ppp__guide-eyebrow">How to use PPP</p>
+      <div class="ppp__guide-list">
+        <article class="ppp__guide-item">
+          <h3>1. Fråga om läget</h3>
+          <p>Be PPP sammanfatta aktuell vy, status eller risker innan du ändrar något.</p>
+        </article>
+        <article class="ppp__guide-item">
+          <h3>2. Granska förslag</h3>
+          <p>PPP visar varför ett svar ges och vilken data som använts, så att nästa steg går att försvara.</p>
+        </article>
+        <article class="ppp__guide-item">
+          <h3>3. Bekräfta vid behov</h3>
+          <p>Muterande kommandon kräver uttrycklig bekräftelse och går inte igenom tyst i bakgrunden.</p>
+        </article>
+      </div>
+    </section>
     <div class="ppp__messages" data-ppp-messages role="log" aria-live="polite"></div>
     <div class="ppp__repo" data-ppp-repo hidden>
       <div class="ppp__repo-header">

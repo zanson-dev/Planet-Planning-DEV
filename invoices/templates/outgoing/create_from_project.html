@@ -30,11 +30,15 @@
         <div class="inv-grid">
           <div>
             <label class="inv-label">Customer name</label>
-            <input class="inv-input" name="customer_name" value="{{ project.name or '' }}">
+            <input class="inv-input" name="customer_name" value="{{ customer_defaults.customer_name or project.name or '' }}">
           </div>
           <div>
             <label class="inv-label">Customer email</label>
-            <input class="inv-input" name="customer_email" placeholder="billing@example.com">
+            <input class="inv-input" name="customer_email" value="{{ customer_defaults.customer_email or '' }}" placeholder="billing@example.com">
+          </div>
+          <div>
+            <label class="inv-label">Customer address</label>
+            <input class="inv-input" name="customer_address" value="{{ customer_defaults.customer_address or '' }}" placeholder="Street, ZIP, City">
           </div>
           <div>
             <label class="inv-label">Currency</label>

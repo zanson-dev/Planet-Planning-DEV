@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -110,7 +111,15 @@
                 </div>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga timmar registrerade annu.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Tidregistrering</p>
+                <h4 class="empty-state__title">Inga tidrader ännu</h4>
+                <p class="empty-state__text">Registrera en första tidrad för att visa arbetad tid, aktivitet och eventuell avvikelse direkt på projektet.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/time">Registrera tid</a>
+                    <a class="btn" href="/project/{{ project.id }}/diary">Visa dagbok</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

@@ -10,6 +10,8 @@
 <html lang="sv">
 <head>
     {% set bem_blocks = [
+    "header",
+    "footer",
     "toolbar",
     "modal",
     "wrapper",
@@ -17,12 +19,14 @@
     "layout-grid",
     "layout-page",
     "layout-section",
+    "legendary-shell",
     "text-fields",
-    "header",
     "gradient-background",
-    "section",
-    "ppp"
+    "section"
 ]   %}
+    {% if feature_flags.ppp %}
+      {% set bem_blocks = bem_blocks + ["ppp"] %}
+    {% endif %}
 
     {% if bem_blocks %}
     {% for block in bem_blocks %}
@@ -30,10 +34,12 @@
     {% endfor %}
     {% endif %}
     <link rel="stylesheet" href="/static/css/blocks/button.css">
+    <link rel="stylesheet" href="/static/css/blocks/demo-banner.css">
     <link rel="stylesheet" href="/static/css/base.css" >
     <meta charset="UTF-8">
     <title>{{ app_name }}{% if title %} – {{ title }}{% endif %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
 
     <!-- PAGE-SPECIFIC CSS (auto conditional) -->
@@ -63,29 +69,48 @@
     <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
 
 </head>
-<body class="layout">
+<body class="layout layout--legendary">
     {% include "additions/hugeicons_sprite.html" %}
+    <div class="legendary-shell">
+        <div class="legendary-shell__ambient legendary-shell__ambient--aurora" aria-hidden="true"></div>
+        <div class="legendary-shell__ambient legendary-shell__ambient--grid" aria-hidden="true"></div>
+        <div class="legendary-shell__ambient legendary-shell__ambient--spotlight" aria-hidden="true"></div>
 
-    <!-- header     -->
-    
-    {% include "additions/header.html" %}
+        {% include "additions/header.html" %}
 
-    <main class="layout__content space-blue">
-        {% block back_button %}
-            <div class="layout__back">
-                <div class="wrapper wrapper--full layout__back-inner">
-                    <button id="layoutBackBtn" type="button" class="btn btn--secondary btn--small btn--icon" title="Tillbaka" aria-label="Tillbaka" onclick="window.history.back()">
-                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
-                        <span class="sr-only">Tillbaka</span>
-                    </button>
+        <main class="layout__content legendary-shell__content space-blue">
+            {% if demo_mode.enabled %}
+                <section class="demo-banner" aria-label="Demo guidance">
+                    <div class="demo-banner__inner wrapper wrapper--full">
+                        <div class="demo-banner__copy">
+                            <p class="demo-banner__eyebrow">{{ demo_mode.title }}</p>
+                            <h2 class="demo-banner__title">{{ demo_mode.username }}</h2>
+                            <p class="demo-banner__subtitle">{{ demo_mode.subtitle }}</p>
+                            <p class="demo-banner__hint">{{ demo_mode.hint }}</p>
+                        </div>
+                        <div class="demo-banner__actions">
+                            {% for link in demo_mode.links %}
+                                <a class="demo-banner__link" href="{{ link.href }}">{{ link.label }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+            {% endif %}
+            {% block back_button %}
+                <div class="layout__back">
+                    <div class="wrapper wrapper--full layout__back-inner">
+                        <button id="layoutBackBtn" type="button" class="btn btn--secondary btn--small btn--icon" title="Tillbaka" aria-label="Tillbaka" onclick="window.history.back()">
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                            <span class="sr-only">Tillbaka</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
-        {% endblock %}
-        {% block content %}{% endblock %}
-    </main>
-    <!-- footer -->
-     {% include "additions/footer.html" %}
-    {% if session.get("user") %}
+            {% endblock %}
+            {% block content %}{% endblock %}
+        </main>
+        {% include "additions/footer.html" %}
+    </div>
+    {% if session.get("user") and feature_flags.ppp %}
       {% include "components/ppp-widget.html" %}
     {% endif %}
 
@@ -118,14 +143,43 @@
         }
     })();
     </script>
+    <script>
+    (function() {
+        function ensureCsrfFields(root) {
+            const tokenEl = document.querySelector('meta[name="csrf-token"]');
+            const token = tokenEl ? (tokenEl.getAttribute("content") || "") : "";
+            if (!token || !root || !root.querySelectorAll) return;
+            root.querySelectorAll("form").forEach((form) => {
+                const method = String(form.getAttribute("method") || "get").toLowerCase();
+                if (method !== "post") return;
+                if (form.querySelector('input[name="csrf_token"]')) return;
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "csrf_token";
+                input.value = token;
+                form.appendChild(input);
+            });
+        }
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () => ensureCsrfFields(document));
+        } else {
+            ensureCsrfFields(document);
+        }
+        window.addEventListener("scaffold:fragmentLoaded", (e) => ensureCsrfFields(e.detail?.root || document));
+    })();
+    </script>
 
     <script src="/static/js/settings.js"></script>
     <script>window.__APP_LOGGER__ = {{ app_logger_ui | tojson }};</script>
     <script src="/static/logging/logger.js"></script>
+    {% if feature_flags.invoices %}
     <script src="/static/invoices/invoices.js"></script>
+    {% endif %}
+    {% if feature_flags.ppp %}
     <script src="/static/js/ppp/ppp-state.js"></script>
     <script src="/static/js/ppp/ppp-api.js"></script>
     <script src="/static/js/ppp/ppp-widget.js"></script>
+    {% endif %}
     {% block scripts %}{% endblock %}
 
 </body>

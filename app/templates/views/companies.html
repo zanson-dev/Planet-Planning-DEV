@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 12px; }
+  .mc-kpi { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; background:rgba(8,18,46,.35); }
+  .mc-kpi__label { opacity:.8; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .mc-kpi__value { font-size:24px; font-weight:700; margin-top:6px; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .companies-table { table-layout: fixed; min-width: 1200px; }
+  .companies-table th, .companies-table td { vertical-align: top; overflow-wrap: anywhere; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set ns = namespace(active=0, with_area=0) %}
+{% for c in companies or [] %}
+  {% if c.status == 'active' %}{% set ns.active = ns.active + 1 %}{% endif %}
+  {% if c.area_id %}{% set ns.with_area = ns.with_area + 1 %}{% endif %}
+{% endfor %}
+<div class="project-list mc-shell">
+  <div class="wrapper project-list__header" style="width: 100%; margin: 0 0 12px; justify-content: space-between; align-items: center; max-width: none;">
+    <h2 class="project-list-page__title">Företag</h2>
+    <p class="muted">Företagsregister för entreprenadpartners, kundbolag och samarbetsnätverk.</p>
+  </div>
+
+  {% if demo_mode.enabled %}
+  <section class="demo-guide" aria-label="Demo guide for companies">
+    <p class="demo-guide__eyebrow">Demo guide</p>
+    <h3 class="demo-guide__title">Visa bolagsstrukturen</h3>
+    <p class="demo-guide__text">Här visar du vilka företag som bär klient- och fakturaflödet och hur de seedade bolagen redan är klara för demo.</p>
+    <ol class="demo-guide__list">
+      <li>Lyft de seedade bolagen och visa att de är aktiva i registret.</li>
+      <li>Koppla tillbaka till klientvyn för att visa relationen mellan bolag och kundkontakt.</li>
+      <li>Fortsätt därefter till fakturor om du vill visa hela kedjan från bolag till debitering.</li>
+    </ol>
+    <div class="demo-guide__actions">
+      <a class="demo-guide__action" href="/clients">Visa klienter</a>
+      {% if feature_flags.invoices %}
+      <a class="demo-guide__action" href="/invoices/outgoing">Visa fakturor</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if error or created or updated or deleted %}
+  <section style="width: 100%; margin: 0 0 12px;"><div class="logbook__notice">{% if error %}{{ error }}{% elif created %}Företag skapat.{% elif updated %}Företag uppdaterat.{% elif deleted %}Företag borttaget.{% endif %}</div></section>
+  {% endif %}
+
+  <section class="mc-grid" style="width:100%; max-width:none;">
+    <article class="mc-kpi"><div class="mc-kpi__label">Totala företag</div><div class="mc-kpi__value">{{ companies|length }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Aktiva företag</div><div class="mc-kpi__value">{{ ns.active }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Kopplade till område</div><div class="mc-kpi__value">{{ ns.with_area }}</div></article>
+  </section>
+
+  <section class="mc-card" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Skapa nytt företag</h3>
+    <form id="create-company-form" class="logbook-form" method="post" action="{{ url_for('companies_page.companies_create') }}">
+      <div class="logbook-form__grid">
+        <label class="logbook-form__field"><span>Företagsnamn</span><input name="company_name" required></label>
+        <label class="logbook-form__field"><span>Org.nr</span><input name="org_number"></label>
+        <label class="logbook-form__field"><span>E-post</span><input name="email_address" type="email"></label>
+        <label class="logbook-form__field"><span>Telefon</span><input name="phone_number"></label>
+        <label class="logbook-form__field"><span>Adress</span><input name="address"></label>
+        <label class="logbook-form__field"><span>Område</span>
+          <select name="area_id"><option value="" selected>-</option>{% for a in areas or [] %}<option value="{{ a.area_id }}">{{ a.area_name }}</option>{% endfor %}</select>
+        </label>
+        <label class="logbook-form__field"><span>Status</span><select name="status"><option value="active" selected>Aktiv</option><option value="inactive">Inaktiv</option></select></label>
+      </div>
+      <label class="logbook-form__field logbook-form__field--wide"><span>Noteringar</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="logbook-form__actions"><button class="btn btn--primary" type="submit">Skapa företag</button></div>
+    </form>
+  </section>
+
+  <section class="mc-card" style="width: 100%; margin: 0;">
+    {% if not (companies or []) %}
+    <div class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Bolagsstruktur</p>
+      <h3 class="empty-state__title">Inga företag ännu</h3>
+      <p class="empty-state__text">Skapa ett företag för att visa hur klienter, bolag och fakturor hänger ihop i prototypens affärsflöde.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="#create-company-form">Skapa första företaget</a>
+        <a class="btn" href="/clients">Visa klienter</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="project-list__grid" style="width: 100%; max-width: none; padding: 0; overflow-x: auto;">
+      <table class="project-table companies-table">
+        <thead>
+          <tr>
+            <th>Företagsnamn</th>
+            <th>Org.nr</th>
+            <th>E-post</th>
+            <th>Telefon</th>
+            <th>Adress</th>
+            <th>Område</th>
+            <th>Status</th>
+            <th>Noteringar</th>
+            <th>Skapad</th>
+            <th>Åtgärder</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in companies or [] %}
+          <tr class="project-row" data-company-id="{{ c.company_id }}">
+            <td data-field="company_name">{{ c.company_name or "-" }}</td>
+            <td data-field="org_number">{{ c.org_number or "-" }}</td>
+            <td data-field="email_address">{{ c.email_address or "-" }}</td>
+            <td data-field="phone_number">{{ c.phone_number or "-" }}</td>
+            <td data-field="address">{{ c.address or "-" }}</td>
+            <td data-field="area_id" data-value="{{ c.area_id or '' }}">{{ c.area_name or "-" }}</td>
+            <td data-field="status">{{ c.status or "-" }}</td>
+            <td data-field="notes" style="white-space: pre-wrap;">{{ c.notes or "-" }}</td>
+            <td>{{ c.create_date or "-" }}</td>
+            <td>
+              <form method="post" action="{{ url_for('companies_page.companies_delete', company_id=c.company_id) }}" onsubmit="return confirm('Ta bort företag {{ c.company_name|e }}?');">
+                <button class="btn btn--danger btn--small" type="submit">Ta bort</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" style="opacity:.8;">Företagslistan är tom. Skapa ett företag för att kunna koppla klienter och fakturor vidare.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" data-scaffold-context="companies_inline">
+  {{ {"areas": areas} | tojson }}
+</script>
+<script src="/static/js/companies.js"></script>
+{% endblock %}

@@ -3,6 +3,11 @@
 
   const cache = new Map();
 
+  function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+  }
+
   function hashOptions(options) {
     const str = JSON.stringify(options || {});
     let hash = 0;
@@ -31,7 +36,7 @@
     cache.set(key, Object.assign(entry, { controller }));
     const res = await fetch("/api/widgets/data", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
       body: JSON.stringify({
         widget_id: widget.widget_id,
         dashboard_id: dashboardId,

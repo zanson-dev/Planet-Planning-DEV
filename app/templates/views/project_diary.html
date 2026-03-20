@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -165,7 +166,15 @@
             </div>
             {% endfor %}
             {% else %}
-            <p class="logbook__empty">Inga dagboksnoteringar annu.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Dagbok</p>
+                <h4 class="empty-state__title">Inga dagboksnoteringar ännu</h4>
+                <p class="empty-state__text">Skapa dagens första anteckning för att visa framdrift, hinder och bilder i projektets dagliga uppföljning.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/diary">Lägg till anteckning</a>
+                    <a class="btn" href="/project/{{ project.id }}/time">Visa tid</a>
+                </div>
+            </div>
             {% endif %}
         </div>
     </section>

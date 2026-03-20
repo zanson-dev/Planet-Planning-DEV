@@ -1,0 +1,160 @@
+{% extends "layout.html" %}
+{% macro thsep(v) -%}{{ "{:,.0f}".format((v if v is not none else 0)|float).replace(",", " ") }}{%- endmacro %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 12px; }
+  .mc-kpi { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; background:rgba(8,18,46,.35); }
+  .mc-kpi__label { opacity:.8; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .mc-kpi__value { font-size:24px; font-weight:700; margin-top:6px; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .mc-table { width:100%; }
+  .mc-table th, .mc-table td { vertical-align: top; white-space: normal; overflow-wrap:anywhere; }
+  .mc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list mc-shell">
+  <header class="ops-shell__hero" style="margin-bottom:12px;">
+    <div class="ops-shell__hero-inner">
+      <div>
+        <p class="ops-shell__eyebrow">Pipeline Control Surface</p>
+        <h2 class="ops-shell__title">Client Report Command Deck</h2>
+        <p class="ops-shell__subtitle">Pipeline, filtrering och export ska nu presenteras som en riktig kommersiell arbetsyta. Här ska användaren snabbare förstå hur framtida affärer följs upp och presenteras.</p>
+      </div>
+      <div class="ops-shell__actions">
+        <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Pipeline and export orchestration</div>
+      </div>
+    </div>
+  </header>
+
+  {% if error or created or updated or deleted %}
+  <section style="width:100%; margin:0 0 12px;"><div class="logbook__notice">{% if error %}{{ error }}{% elif created %}Projektmöjlighet skapad.{% elif updated %}Projektmöjlighet uppdaterad.{% elif deleted %}Projektmöjlighet borttagen.{% endif %}</div></section>
+  {% endif %}
+
+  <section class="mc-grid" style="width:100%; max-width:none;">
+    <article class="mc-kpi"><div class="mc-kpi__label">Pipeline brutto</div><div class="mc-kpi__value">{{ thsep(pipeline_stats.pipeline_total) }} kr</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Pipeline viktad</div><div class="mc-kpi__value">{{ thsep(pipeline_stats.pipeline_weighted) }} kr</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Antal leads/projekt</div><div class="mc-kpi__value">{{ thsep(pipeline_stats.opportunity_count) }}</div></article>
+  </section>
+
+  <section class="mc-card ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Filter och export</h3>
+    <form class="logbook-form" method="get" action="{{ url_for('manage_clients_page.client_reports_view') }}">
+      <div class="logbook-form__grid">
+        <label class="logbook-form__field"><span>Klient</span>
+          <select name="client_id">
+            <option value="">Alla</option>
+            {% for c in clients or [] %}
+              <option value="{{ c.client_id }}" {% if selected_client_id and selected_client_id|string == c.client_id|string %}selected{% endif %}>{{ c.fullname }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="logbook-form__field"><span>Steg</span>
+          <select name="stage">
+            <option value="" {% if not selected_stage %}selected{% endif %}>Alla</option>
+            {% for s in ['lead','qualified','proposal','negotiation','won','lost','on_hold'] %}
+              <option value="{{ s }}" {% if selected_stage == s %}selected{% endif %}>
+                {% if s == 'lead' %}Lead{% elif s == 'qualified' %}Kvalificerad{% elif s == 'proposal' %}Offert{% elif s == 'negotiation' %}Förhandling{% elif s == 'won' %}Vunnen{% elif s == 'lost' %}Förlorad{% elif s == 'on_hold' %}Pausad{% else %}{{ s }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="logbook-form__actions">
+        <button class="btn btn--secondary" type="submit">Filtrera</button>
+        <a class="btn btn--primary" href="{{ url_for('manage_clients_page.client_reports_export_csv', client_id=selected_client_id or '', stage=selected_stage or '') }}">Exportera CSV</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="mc-card ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Nytt framtida projekt</h3>
+    <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.opportunities_create') }}">
+      <div class="logbook-form__grid">
+        <label class="logbook-form__field"><span>Projektnamn</span><input name="project_name" required></label>
+        <label class="logbook-form__field"><span>Klient</span><select name="client_id"><option value="">-</option>{% for c in clients or [] %}<option value="{{ c.client_id }}">{{ c.fullname }}</option>{% endfor %}</select></label>
+        <label class="logbook-form__field"><span>Företag</span><select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}">{{ co.company_name }}</option>{% endfor %}</select></label>
+        <label class="logbook-form__field"><span>Steg</span><select name="stage"><option value="lead">Lead</option><option value="qualified">Kvalificerad</option><option value="proposal">Offert</option><option value="negotiation">Förhandling</option><option value="won">Vunnen</option><option value="lost">Förlorad</option><option value="on_hold">Pausad</option></select></label>
+        <label class="logbook-form__field"><span>Sannolikhet (%)</span><input type="number" min="0" max="100" name="probability" value="20"></label>
+        <label class="logbook-form__field"><span>Estimerat värde</span><input type="number" step="0.01" min="0" name="estimated_value"></label>
+        <label class="logbook-form__field"><span>Förväntad start</span><input type="date" name="expected_start_date"></label>
+        <label class="logbook-form__field"><span>Beslutsdatum</span><input type="date" name="decision_date"></label>
+        <label class="logbook-form__field"><span>Prioritet</span><select name="priority"><option value="low">low</option><option value="medium" selected>medium</option><option value="high">high</option><option value="critical">critical</option></select></label>
+      </div>
+      <label class="logbook-form__field"><span>Noteringar</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="logbook-form__actions"><button class="btn btn--primary" type="submit">Skapa projektmöjlighet</button></div>
+    </form>
+  </section>
+
+  <section class="ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none; margin-bottom:12px;">
+    <div class="project-list__grid" style="overflow-x:auto; width:100%; padding:0;">
+      <table class="project-table mc-table">
+        <thead>
+          <tr><th>Projekt</th><th>Klient</th><th>Steg</th><th>Sannolikhet</th><th>Värde</th><th>Start</th><th>Beslut</th><th>Prioritet</th><th>Åtgärder</th></tr>
+        </thead>
+        <tbody>
+          {% for o in opportunities or [] %}
+          <tr class="project-row">
+            <td>{{ o.project_name or '-' }}</td>
+            <td>{{ o.client_name or '-' }}</td>
+            <td>{{ o.stage or '-' }}</td>
+            <td>{{ o.probability or 0 }}%</td>
+            <td>{{ thsep(o.estimated_value) }} kr</td>
+            <td>{{ o.expected_start_date or '-' }}</td>
+            <td>{{ o.decision_date or '-' }}</td>
+            <td>{{ o.priority or '-' }}</td>
+            <td>
+              <div class="mc-actions">
+                <details>
+                  <summary class="btn btn--secondary btn--small">Redigera</summary>
+                  <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.opportunities_update', opportunity_id=o.opportunity_id) }}" style="min-width:320px; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px; margin-top:8px;">
+                    <div class="logbook-form__grid">
+                      <label class="logbook-form__field"><span>Projektnamn</span><input name="project_name" value="{{ o.project_name or '' }}" required></label>
+                      <label class="logbook-form__field"><span>Klient</span><select name="client_id"><option value="">-</option>{% for c in clients or [] %}<option value="{{ c.client_id }}" {% if o.client_id and o.client_id|string == c.client_id|string %}selected{% endif %}>{{ c.fullname }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>Företag</span><select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}" {% if o.company_id and o.company_id|string == co.company_id|string %}selected{% endif %}>{{ co.company_name }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>Steg</span><input name="stage" value="{{ o.stage or '' }}"></label>
+                      <label class="logbook-form__field"><span>Sannolikhet</span><input type="number" min="0" max="100" name="probability" value="{{ o.probability or 0 }}"></label>
+                      <label class="logbook-form__field"><span>Värde</span><input type="number" step="0.01" name="estimated_value" value="{{ o.estimated_value or '' }}"></label>
+                      <label class="logbook-form__field"><span>Start</span><input type="date" name="expected_start_date" value="{{ o.expected_start_date or '' }}"></label>
+                      <label class="logbook-form__field"><span>Beslut</span><input type="date" name="decision_date" value="{{ o.decision_date or '' }}"></label>
+                      <label class="logbook-form__field"><span>Prioritet</span><input name="priority" value="{{ o.priority or '' }}"></label>
+                    </div>
+                    <label class="logbook-form__field"><span>Noteringar</span><textarea name="notes" rows="2">{{ o.notes or '' }}</textarea></label>
+                    <div class="logbook-form__actions"><button class="btn btn--primary btn--small" type="submit">Spara</button></div>
+                  </form>
+                </details>
+                <form method="post" action="{{ url_for('manage_clients_page.opportunities_delete', opportunity_id=o.opportunity_id) }}" onsubmit="return confirm('Ta bort möjlighet {{ o.project_name|e }}?');"><button class="btn btn--danger btn--small" type="submit">Ta bort</button></form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" style="opacity:.8;">Inga framtida projekt ännu.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mc-card ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Kontraktsöversikt (filtrerad klient)</h3>
+    <div class="project-list__grid" style="overflow-x:auto; width:100%; padding:0;">
+      <table class="project-table mc-table">
+        <thead><tr><th>Avtal</th><th>Klient</th><th>Status</th><th>Värde</th><th>Slutdatum</th></tr></thead>
+        <tbody>
+          {% for c in contracts or [] %}
+          <tr class="project-row"><td>{{ c.title or '-' }}</td><td>{{ c.client_name or '-' }}</td><td>{{ c.status or '-' }}</td><td>{{ thsep(c.contract_value) }} kr</td><td>{{ c.end_date or '-' }}</td></tr>
+          {% else %}
+          <tr><td colspan="5" style="opacity:.8;">Inga avtal för valt urval.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

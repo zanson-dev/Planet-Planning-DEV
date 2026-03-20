@@ -1,0 +1,104 @@
+.ops-shell__hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at top right, rgba(110, 178, 255, 0.18), transparent 34%),
+    linear-gradient(180deg, rgba(13, 22, 40, 0.92), rgba(8, 14, 28, 0.94));
+  padding: 24px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+}
+
+.ops-shell__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 45%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.02), transparent 50%);
+  pointer-events: none;
+}
+
+.ops-shell__hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ops-shell__eyebrow {
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ops-shell__title {
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.ops-shell__subtitle {
+  margin: 14px 0 0;
+  max-width: 64ch;
+  color: rgba(235, 241, 255, 0.8);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ops-shell__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ops-shell__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(235, 241, 255, 0.82);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ops-shell__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #78e6b0, #38bf8b);
+  box-shadow: 0 0 14px rgba(120, 230, 176, 0.42);
+}
+
+.ops-shell__surface {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.14);
+}
+
+.ops-shell__surface--padded {
+  padding: 18px;
+}
+
+@media (max-width: 900px) {
+  .ops-shell__hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-shell__actions {
+    justify-content: flex-start;
+  }
+}

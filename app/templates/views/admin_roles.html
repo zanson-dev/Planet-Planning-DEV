@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="/static/css/blocks/forms.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <link rel="stylesheet" href="/static/css/blocks/admin-roles.css">
 {% endblock %}
 
@@ -13,15 +14,21 @@
 {% block content %}
 <section class="layout-page admin-roles">
   <div class="wrapper wrapper--full">
-    <header class="layout-section admin-roles__header">
-      <div>
-        <h2>Roles</h2>
-        <p class="admin-roles__subtitle">Skapa roller och tilldela beh&#246;righeter.</p>
+    <header class="ops-shell__hero admin-roles__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Role Control Surface</p>
+          <h2 class="ops-shell__title">Role Command Matrix</h2>
+          <p class="ops-shell__subtitle">Skapa roller, förfina beskrivningar och tilldela behörigheter i ett shell som nu matchar resten av ERP-systemets premiumlager.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Role and permission orchestration</div>
+        </div>
       </div>
     </header>
 
     <section class="layout-section admin-roles__grid">
-      <aside class="admin-roles__sidebar" aria-label="Roles list">
+      <aside class="admin-roles__sidebar ops-shell__surface ops-shell__surface--padded" aria-label="Roles list">
         <div class="admin-roles__search">
           <input class="forms__input" type="search" placeholder="Search roles" data-ar-search>
         </div>
@@ -29,13 +36,13 @@
       </aside>
 
       <main class="admin-roles__main" aria-label="Role editor">
-        <div class="admin-roles__empty" data-ar-empty>
+        <div class="admin-roles__empty ops-shell__surface ops-shell__surface--padded" data-ar-empty>
           <h3>Select a role</h3>
           <p>Click a role on the left to edit name, description and permissions.</p>
         </div>
 
         <div class="admin-roles__editor" data-ar-editor hidden>
-          <div class="admin-roles__card">
+          <div class="admin-roles__card ops-shell__surface">
             <div class="admin-roles__card-head">
               <div>
                 <div class="admin-roles__kicker" data-ar-role-id></div>
@@ -59,7 +66,7 @@
             </div>
           </div>
 
-          <div class="admin-roles__card">
+          <div class="admin-roles__card ops-shell__surface">
             <div class="admin-roles__card-head">
               <div>
                 <div class="admin-roles__title">Permissions</div>

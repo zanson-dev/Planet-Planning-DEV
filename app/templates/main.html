@@ -6,55 +6,99 @@
 <link rel="stylesheet" href="/static/css/blocks/main-section.css">
 <link rel="stylesheet" href="/static/css/blocks/button.css">
 <link rel="stylesheet" href="/static/css/blocks/auth.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 {% endblock %}
 
 {% block content %}
-<div class="main-page">
-    <h2 class="main-page__title">Valkommen!</h2>
-    <p class="main-page__subtitle">
-        Har hittar du genvagar till alla funktioner i systemet.
-    </p>
-
-    <div class="main-actions">
-        {% if session.user %}
-            <a href="/project" class="btn btn--primary btn--icon main-actions__btn" title="Projekt" aria-label="Projekt">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
-                <span class="sr-only">Projekt</span>
-            </a>
-            <a href="/kalkyl" class="btn btn--secondary btn--icon main-actions__btn" title="Kalkyl" aria-label="Kalkyl">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calculator"></use></svg>
-                <span class="sr-only">Kalkyl</span>
-            </a>
-            <a href="/team" class="btn btn--secondary btn--icon main-actions__btn" title="Team" aria-label="Team">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-user-group"></use></svg>
-                <span class="sr-only">Team</span>
-            </a>
-        {% else %}
-            <a href="/auth/login" class="btn btn--primary btn--icon main-actions__btn" title="Logga in" aria-label="Logga in">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-login"></use></svg>
-                <span class="sr-only">Logga in</span>
-            </a>
-            <a href="/auth/register" class="btn btn--secondary btn--icon main-actions__btn" title="Skapa konto" aria-label="Skapa konto">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-register"></use></svg>
-                <span class="sr-only">Skapa konto</span>
-            </a>
-        {% endif %}
-    </div>
-
-    <div class="main-se    ction">
-        <h3 class="main-section__title">Senaste projekt</h3>
-        <div class="main-section__content">
-            {% for p in recent_projects or [] %}
-            <div class="main-section__item">
-                <a href="/project/{{ p.id }}" class="main-section__link">
-                    {{ p.name }}
-                </a>
-                <span class="main-section__date">Senast andrad: {{ p.updated_at }}</span>
+<section class="layout-page main-page">
+    <div class="wrapper wrapper--full">
+        <header class="ops-shell__hero main-page__hero">
+            <div class="ops-shell__hero-inner">
+                <div>
+                    <p class="ops-shell__eyebrow">Operational Overview</p>
+                    <h2 class="ops-shell__title">Welcome to Kalkyl Command Center</h2>
+                    <p class="ops-shell__subtitle">Här börjar arbetsdagen. Gå vidare till projekt, kalkyl, team och senaste aktivitet via en tydligare startyta som ger bättre orientering än den tidigare minimiversionen.</p>
+                </div>
+                <div class="ops-shell__actions">
+                    <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Startyta för dagens arbete</div>
+                </div>
             </div>
+        </header>
+
+        <section class="main-page__quick-grid">
+            {% if session.user %}
+                <a href="/project" class="main-page__quick-card">
+                    <p class="main-page__quick-eyebrow">Byggstyrning</p>
+                    <h3 class="main-page__quick-title">Projekt</h3>
+                    <p class="main-page__quick-text">Öppna projektlistan och gå vidare till ekonomi, schema, dagbok och produktion.</p>
+                </a>
+                <a href="/kalkyl" class="main-page__quick-card">
+                    <p class="main-page__quick-eyebrow">Kärnflöde</p>
+                    <h3 class="main-page__quick-title">Kalkyl</h3>
+                    <p class="main-page__quick-text">Hoppa direkt till kalkylvyn när du behöver ett snabbare ekonomiskt arbetsflöde.</p>
+                </a>
+                <a href="/team" class="main-page__quick-card">
+                    <p class="main-page__quick-eyebrow">Organisation</p>
+                    <h3 class="main-page__quick-title">Team</h3>
+                    <p class="main-page__quick-text">Se hur roller, bemanning och operativa team är organiserade i systemet.</p>
+                </a>
             {% else %}
-            <p class="main-section__empty">Inga projekt att visa annu.</p>
-            {% endfor %}
-        </div>
+                <a href="/auth/login" class="main-page__quick-card">
+                    <p class="main-page__quick-eyebrow">Access</p>
+                    <h3 class="main-page__quick-title">Logga in</h3>
+                    <p class="main-page__quick-text">Öppna systemet och gå vidare till arbetsytorna.</p>
+                </a>
+                <a href="/auth/register" class="main-page__quick-card">
+                    <p class="main-page__quick-eyebrow">Provisioning</p>
+                    <h3 class="main-page__quick-title">Skapa konto</h3>
+                    <p class="main-page__quick-text">Skapa en användare när du vill testa auth- och adminflöden från början.</p>
+                </a>
+            {% endif %}
+        </section>
+
+        <section class="main-page__content-grid">
+            <section class="main-page__panel ops-shell__surface ops-shell__surface--padded">
+                <p class="main-page__panel-eyebrow">Snabbstart</p>
+                <h3 class="main-section__title">Vad vill du göra nu?</h3>
+                <div class="main-actions">
+                    {% if session.user %}
+                        <a href="/project" class="btn btn--primary main-actions__btn">Öppna projekt</a>
+                        <a href="/dashboards" class="btn btn--secondary main-actions__btn">Visa dashboards</a>
+                        <a href="/settings" class="btn btn--secondary main-actions__btn">Justera workspace</a>
+                    {% else %}
+                        <a href="/auth/login" class="btn btn--primary main-actions__btn">Logga in</a>
+                        <a href="/auth/register" class="btn btn--secondary main-actions__btn">Skapa konto</a>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="main-page__panel ops-shell__surface ops-shell__surface--padded">
+                <p class="main-page__panel-eyebrow">Orientering</p>
+                <h3 class="main-section__title">Rekommenderad riktning</h3>
+                <ul class="main-page__checklist">
+                    <li>Börja i projektlistan för att få överblick över aktiva projekt och ekonomi.</li>
+                    <li>Fortsätt till dashboards när du vill visa helhetsbilden för ledning och demo.</li>
+                    <li>Använd settings och admin för att visa hur systemet styrs, inte bara hur det används.</li>
+                </ul>
+            </section>
+        </section>
+
+        <section class="main-page__panel ops-shell__surface ops-shell__surface--padded">
+            <p class="main-page__panel-eyebrow">Aktivitet</p>
+            <h3 class="main-section__title">Senaste projekt</h3>
+            <div class="main-section__content">
+                {% for p in recent_projects or [] %}
+                <div class="main-section__item">
+                    <a href="/project/{{ p.id }}" class="main-section__link">
+                        {{ p.name }}
+                    </a>
+                    <span class="main-section__date">Senast ändrad: {{ p.updated_at }}</span>
+                </div>
+                {% else %}
+                <p class="main-section__empty">Inga projekt att visa ännu.</p>
+                {% endfor %}
+            </div>
+        </section>
     </div>
-</div>
+</section>
 {% endblock %}

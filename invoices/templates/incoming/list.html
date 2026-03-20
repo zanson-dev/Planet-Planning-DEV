@@ -2,6 +2,7 @@
 
 {% block styles %}
   <link rel="stylesheet" href="/static/invoices/invoices.css">
+  <link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -29,6 +30,18 @@
       <div class="inv-hint">
         Inbox poll: {{ poll_stats.messages }} messages, {{ poll_stats.pdf_saved }} PDFs saved, {{ poll_stats.non_pdf_skipped }} skipped.
       </div>
+    {% endif %}
+
+    {% if not invoices %}
+    <section class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Incoming invoices</p>
+      <h3 class="empty-state__title">No incoming invoices yet</h3>
+      <p class="empty-state__text">Upload a supplier PDF or return to outgoing invoices and project economy to demonstrate the full invoice loop in the prototype.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="{{ url_for('incoming_invoices.upload_form') }}">Upload PDF</a>
+        <a class="btn" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+      </div>
+    </section>
     {% endif %}
 
     <div class="inv-table-wrap">
@@ -80,7 +93,7 @@
               <td><a class="btn btn--secondary btn--small" href="{{ url_for('incoming_invoices.view_incoming', incoming_id=inv.incoming_id) }}">Open</a></td>
             </tr>
           {% else %}
-            <tr><td colspan="8" class="inv-empty">No incoming invoices yet.</td></tr>
+            <tr><td colspan="8" class="inv-empty">Incoming invoice list is empty. Upload a PDF to continue the approval flow.</td></tr>
           {% endfor %}
         </tbody>
       </table>

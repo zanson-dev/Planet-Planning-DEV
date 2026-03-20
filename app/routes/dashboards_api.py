@@ -4,6 +4,7 @@ import re
 from flask import Blueprint, jsonify, request, g, session, current_app
 
 from utils.auth import login_required
+from utils.csrf import validate_csrf
 from dao.display_routes_dao import DisplayRoutesDAO
 from services.dashboards_service import DashboardsService
 from services.permissions_service import PermissionsService
@@ -60,6 +61,10 @@ def _slugify(text):
     return base or "display"
 
 
+def _csrf_error():
+    return jsonify({"status": "error", "message": "invalid csrf token"}), 400
+
+
 @dashboards_api_bp.get("/dashboards")
 @login_required
 def list_dashboards():
@@ -75,6 +80,8 @@ def list_dashboards():
 @dashboards_api_bp.post("/dashboards")
 @login_required
 def create_dashboard():
+    if not validate_csrf():
+        return _csrf_error()
     user_id = _user_id()
     if not user_id:
         return jsonify({"status": "error", "message": "invalid user"}), 400
@@ -121,6 +128,8 @@ def get_dashboard(dashboard_id):
 @dashboards_api_bp.patch("/dashboards/<int:dashboard_id>")
 @login_required
 def update_dashboard(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     svc = DashboardsService(g.db)
     perms = PermissionsService(g.db)
     user_id = _user_id()
@@ -152,6 +161,8 @@ def update_dashboard(dashboard_id):
 @dashboards_api_bp.delete("/dashboards/<int:dashboard_id>")
 @login_required
 def delete_dashboard(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     svc = DashboardsService(g.db)
     perms = PermissionsService(g.db)
     user_id = _user_id()
@@ -184,6 +195,8 @@ def delete_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/duplicate")
 @login_required
 def duplicate_dashboard(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     svc = DashboardsService(g.db)
     perms = PermissionsService(g.db)
     user_id = _user_id()
@@ -197,6 +210,8 @@ def duplicate_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/import")
 @login_required
 def import_dashboard(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     svc = DashboardsService(g.db)
     perms = PermissionsService(g.db)
     roles = _roles()
@@ -241,6 +256,8 @@ def list_widgets(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/widgets")
 @login_required
 def create_widget(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     perms = PermissionsService(g.db)
     user_id = _user_id()
     roles = _roles()
@@ -273,6 +290,8 @@ def create_widget(dashboard_id):
 @dashboards_api_bp.patch("/widgets/<int:widget_id>")
 @login_required
 def update_widget(widget_id):
+    if not validate_csrf():
+        return _csrf_error()
     ws = WidgetsService(g.db)
     widget = ws.get_widget(widget_id)
     if not widget:
@@ -306,6 +325,8 @@ def update_widget(widget_id):
 @dashboards_api_bp.delete("/widgets/<int:widget_id>")
 @login_required
 def delete_widget(widget_id):
+    if not validate_csrf():
+        return _csrf_error()
     ws = WidgetsService(g.db)
     widget = ws.get_widget(widget_id)
     if not widget:
@@ -331,6 +352,8 @@ def delete_widget(widget_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/widgets/reorder")
 @login_required
 def reorder_widgets(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     perms = PermissionsService(g.db)
     user_id = _user_id()
     roles = _roles()
@@ -355,6 +378,8 @@ def reorder_widgets(dashboard_id):
 @dashboards_api_bp.post("/widgets/<int:widget_id>/duplicate")
 @login_required
 def duplicate_widget(widget_id):
+    if not validate_csrf():
+        return _csrf_error()
     ws = WidgetsService(g.db)
     widget = ws.get_widget(widget_id)
     if not widget:
@@ -419,6 +444,8 @@ def list_display_routes():
 @dashboards_api_bp.post("/display-routes")
 @login_required
 def create_display_route():
+    if not validate_csrf():
+        return _csrf_error()
     payload = request.get_json(silent=True) or {}
     dashboard_id = payload.get("dashboard_id")
     if not dashboard_id:
@@ -463,6 +490,8 @@ def create_display_route():
 @dashboards_api_bp.patch("/display-routes/<int:display_id>")
 @login_required
 def update_display_route(display_id):
+    if not validate_csrf():
+        return _csrf_error()
     dao = DisplayRoutesDAO(g.db)
     route = dao.get(display_id)
     if not route:
@@ -505,6 +534,8 @@ def update_display_route(display_id):
 @dashboards_api_bp.delete("/display-routes/<int:display_id>")
 @login_required
 def delete_display_route(display_id):
+    if not validate_csrf():
+        return _csrf_error()
     dao = DisplayRoutesDAO(g.db)
     route = dao.get(display_id)
     if not route:
@@ -540,6 +571,8 @@ def list_permissions(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/permissions")
 @login_required
 def add_permission(dashboard_id):
+    if not validate_csrf():
+        return _csrf_error()
     perms = PermissionsService(g.db)
     user_id = _user_id()
     roles = _roles()
@@ -571,6 +604,8 @@ def add_permission(dashboard_id):
 @dashboards_api_bp.delete("/dashboards/<int:dashboard_id>/permissions/<int:perm_id>")
 @login_required
 def delete_permission(dashboard_id, perm_id):
+    if not validate_csrf():
+        return _csrf_error()
     perms = PermissionsService(g.db)
     user_id = _user_id()
     roles = _roles()

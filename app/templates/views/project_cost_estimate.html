@@ -3,6 +3,7 @@
 {% block styles %}
 <link rel="stylesheet" href="/static/css/blocks/project-edit.css">
 <link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <style>
   .ce-card { background: var(--bg-card, #0b1220); border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.06); color: #f9fafb; max-width: 1080px; margin: 0 auto; }
   .ce-summary { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
@@ -48,8 +49,19 @@
 {% block content %}
 {% set unit_options = ["st", "m", "m2", "m3", "kg", "ton", "tim", "dgr", "pkt", "set", "l", "kWh", "par", "rulle"] %}
 <div class="project-list" style="margin-bottom: 48px;">
+    <header class="ops-shell__hero" style="max-width: 1080px; margin: 0 auto 12px;">
+        <div class="ops-shell__hero-inner">
+            <div>
+                <p class="ops-shell__eyebrow">ERP cost structure</p>
+                <h3 class="ops-shell__title">Kostnadskalkyl för {{ project.name }}</h3>
+                <p class="ops-shell__subtitle">Här bryts budgeten ner till kostnadskategorier, kontologik och allokering. I demon fungerar detta som intern motsvarighet till kalkyl som övergår i ekonomisk projektstruktur.</p>
+            </div>
+            <div class="ops-shell__actions">
+                <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Estimate and account orchestration</div>
+            </div>
+        </div>
+    </header>
     <div class="wrapper project-list__header" style="max-width: calc(1080px + 48px); width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center; padding: 0; box-sizing: border-box;">
-        <h3 class="project-list-page__title">Kostnadskalkyl för {{ project.name }}</h3>
         <div class="project-list-page__actions" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;">
             <a class="btn btn--secondary btn--small btn--icon" style="padding:8px 12px;font-size:12px; white-space: nowrap;" href="/project" title="Tillbaka" aria-label="Tillbaka">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
@@ -79,6 +91,18 @@
     </div>
 
     <div class="ce-card" style="max-width: 1080px; margin: 0 auto;">
+        {% if demo_mode.enabled %}
+        <section class="demo-guide" aria-label="Demo guide for cost estimate" style="margin-bottom: 16px;">
+            <p class="demo-guide__eyebrow">Demo guide</p>
+            <h3 class="demo-guide__title">Visa hur budgeten bryts ner till verklig kostnadsstruktur</h3>
+            <p class="demo-guide__text">Här visar du nästa steg efter budget: kostnadskategorier, konton och allokeringar som sedan påverkar ekonomiöversikt, approvals och inkommande fakturor.</p>
+            <ol class="demo-guide__list">
+                <li>Visa total budget mot allokerad estimate för att ge snabb ekonomisk överblick.</li>
+                <li>Öppna en kategori och visa hur kostnadskategorier och konton hänger ihop.</li>
+                <li>Knyt tillbaka till project economy overview för att visa att samma struktur lever vidare i hela ERP-flödet.</li>
+            </ol>
+        </section>
+        {% endif %}
         {% if cost_estimate %}
         {% set ce_total = summary.total or 0 %}
         {% set budget_total = budget_total_sum or 0 %}

@@ -114,4 +114,22 @@ def get_blueprint() -> Blueprint:
             event = None
         return jsonify({"event": event})
 
+    @ppp_bp.get("/status")
+    def ppp_status() -> Any:
+        user = session.get("user") or {}
+        roles = session.get("roles") or []
+        permissions = user.get("permissions") or []
+        if isinstance(permissions, str):
+            try:
+                permissions = json.loads(permissions)
+            except Exception:
+                permissions = []
+        agent = PPPAgent(
+            db=getattr(g, "db", None),
+            user=user,
+            roles=roles,
+            permissions=permissions,
+        )
+        return jsonify(agent.describe_status())
+
     return ppp_bp

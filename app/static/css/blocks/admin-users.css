@@ -2,6 +2,10 @@
    ADMIN USERS (BEM)
 ------------------------------------------------------------- */
 
+.admin-users__hero {
+  margin-bottom: 18px;
+}
+
 .admin-users__table {
   width: 100%;
   border-collapse: separate;

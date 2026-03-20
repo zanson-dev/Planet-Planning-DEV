@@ -1,16 +1,13 @@
-
-
 <footer class="footer">
     <div class="wrapper footer__inner flex flex--row flex--between flex--center">
-
         <div class="footer__left">
-            <p class="footer__text">© {{ current_year }} Kalkylsystemet</p>
+            <p class="footer__text">© {{ current_year }} Kalkylsystemet. Slutproduktsnära demo för Construction ERP och operativ projektstyrning.</p>
         </div>
 
         <div class="footer__right flex flex--row flex--gap-md">
             <a href="/project" class="footer__link">Projekt</a>
+            <a href="/dashboards" class="footer__link">Dashboards</a>
             <a href="/team" class="footer__link">Team</a>
-
             {% if session.user %}
                 <a href="/auth/logout" class="footer__link footer__link--logout">Logga ut</a>
             {% else %}

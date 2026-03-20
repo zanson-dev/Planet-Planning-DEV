@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+{% macro thsep(v) -%}{{ "{:,.0f}".format((v if v is not none else 0)|float).replace(",", " ") }}{%- endmacro %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 12px; }
+  .mc-kpi { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; background:rgba(8,18,46,.35); }
+  .mc-kpi__label { opacity:.8; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .mc-kpi__value { font-size:24px; font-weight:700; margin-top:6px; }
+  .mc-kpi__sub { opacity:.8; margin-top:4px; }
+  .mc-two { display:grid; gap:12px; grid-template-columns: 2fr 1fr; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; }
+  .mc-table { width:100%; }
+  .mc-table th, .mc-table td { vertical-align: top; white-space: normal; overflow-wrap:anywhere; }
+  @media (max-width: 1000px) { .mc-two { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list mc-shell">
+  <div class="wrapper project-list__header" style="width:100%; margin:0 0 12px; max-width:none; justify-content:space-between; align-items:center;">
+    <h2 class="project-list-page__title">Klientekonomi - översikt</h2>
+    <p class="muted">Samlad bild av löpande avtal, pipeline och kommande affärsvärde.</p>
+  </div>
+
+  <section class="mc-grid" style="width:100%; max-width:none;">
+    <article class="mc-kpi"><div class="mc-kpi__label">Kontraktsvärde</div><div class="mc-kpi__value">{{ thsep(contract_stats.total_contract_value) }} kr</div><div class="mc-kpi__sub">{{ thsep(contract_stats.contract_count) }} avtal</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Aktiva avtal</div><div class="mc-kpi__value">{{ thsep(contract_stats.active_contracts) }}</div><div class="mc-kpi__sub">{{ thsep(contract_stats.expiring_90) }} löper ut inom 90 dagar</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Pipeline (brutto)</div><div class="mc-kpi__value">{{ thsep(pipeline_stats.pipeline_total) }} kr</div><div class="mc-kpi__sub">{{ thsep(pipeline_stats.opportunity_count) }} framtida projekt</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Pipeline (viktad)</div><div class="mc-kpi__value">{{ thsep(pipeline_stats.pipeline_weighted) }} kr</div><div class="mc-kpi__sub">sannolikhetsjusterad prognos</div></article>
+  </section>
+
+  <section class="mc-two" style="width:100%; max-width:none; margin-bottom:12px;">
+    <article class="mc-card">
+      <h3 style="margin-top:0;">Kundvärde per klient</h3>
+      {% if not (client_rows or []) %}
+      <div class="empty-state" style="margin-bottom: 16px;">
+        <p class="empty-state__eyebrow">Klientekonomi</p>
+        <h3 class="empty-state__title">Ingen klientekonomi ännu</h3>
+        <p class="empty-state__text">Skapa klienter, avtal eller pipelineposter först för att kunna visa kundvärde och framtida potential i den här översikten.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="/clients">Visa klienter</a>
+          <a class="btn" href="/companies">Visa företag</a>
+        </div>
+      </div>
+      {% endif %}
+      <div class="project-list__grid" style="overflow-x:auto; width:100%; padding:0;">
+        <table class="project-table mc-table">
+          <thead><tr><th>Klient</th><th>Avtal</th><th>Avtalsvärde</th><th>Pipeline</th><th>Total potential</th></tr></thead>
+          <tbody>
+            {% for row in client_rows or [] %}
+            <tr class="project-row">
+              <td>{{ row.client_name }}</td>
+              <td>{{ row.contracts }}</td>
+              <td>{{ thsep(row.contract_value) }} kr</td>
+              <td>{{ thsep(row.pipeline) }} kr</td>
+              <td><strong>{{ thsep(row.total) }} kr</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="opacity:.8;">Klientekonomin är tom tills klienter, avtal eller pipelineposter finns.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="mc-card">
+      <h3 style="margin-top:0;">Pipeline per steg</h3>
+      <div style="display:grid; gap:8px;">
+        {% for stage, count in (pipeline_stats.by_stage or {}).items() %}
+        <div style="display:flex; justify-content:space-between; border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:8px;">
+          <span>{{ stage|capitalize }}</span><strong>{{ count }}</strong>
+        </div>
+        {% else %}
+        <p class="muted">Inga pipeline-steg registrerade ännu.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="mc-card" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Risköversikt för framtida projekt</h3>
+    <div class="project-list__grid" style="overflow-x:auto; width:100%; padding:0;">
+      <table class="project-table mc-table">
+        <thead><tr><th>Projekt</th><th>Klient</th><th>Steg</th><th>Sannolikhet</th><th>Värde</th><th>Beslutsdatum</th><th>Start</th></tr></thead>
+        <tbody>
+          {% for o in opportunities or [] %}
+          <tr class="project-row">
+            <td>{{ o.project_name or '-' }}</td>
+            <td>{{ o.client_name or '-' }}</td>
+            <td>{{ o.stage or '-' }}</td>
+            <td>{{ o.probability or 0 }}%</td>
+            <td>{{ thsep(o.estimated_value) }} kr</td>
+            <td>{{ o.decision_date or '-' }}</td>
+            <td>{{ o.expected_start_date or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="opacity:.8;">Inga framtida projekt ännu. Lägg till pipelineposter för att fylla risköversikten.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .project-list__grid { overflow-x: auto; }
+  .client-table { table-layout: fixed; min-width: 1600px; }
+  .client-table th, .client-table td { vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
+  .client-table th { position: relative; }
+  .client-col-resizer { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 3; }
+  .client-table--resizing, .client-table--resizing * { cursor: col-resize !important; user-select: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set ns = namespace(active=0, with_company=0) %}
+{% for c in clients or [] %}
+  {% if c.status == 'active' %}{% set ns.active = ns.active + 1 %}{% endif %}
+  {% if c.company_id %}{% set ns.with_company = ns.with_company + 1 %}{% endif %}
+{% endfor %}
+<div class="project-list mc-shell">
+  <div class="wrapper legendary-page legendary-reveal" style="max-width: none;">
+  <section class="legendary-page__hero">
+    <div>
+      <p class="legendary-page__eyebrow">CRM command</p>
+      <h2 class="legendary-page__title">Klienter</h2>
+      <p class="legendary-page__lead">Hantera kundbas, kontaktdata och kopplingar till företag i ett sammanhållet CRM-flöde som leder vidare till projekt och fakturering.</p>
+    </div>
+    <div class="legendary-page__hero-actions">
+      <a class="btn btn--secondary btn--small" href="/companies">Företag</a>
+      {% if feature_flags.invoices %}
+      <a class="btn btn--primary btn--small" href="/invoices/outgoing">Fakturor</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if demo_mode.enabled %}
+  <section class="demo-guide" aria-label="Demo guide for clients">
+    <p class="demo-guide__eyebrow">Demo guide</p>
+    <h3 class="demo-guide__title">Visa kundrelationerna</h3>
+    <p class="demo-guide__text">Här visar du att seedade klienter redan är kopplade till företag och redo att användas i projekt- och fakturaflödet.</p>
+    <ol class="demo-guide__list">
+      <li>Lyft de seedade klienterna och deras företagskopplingar.</li>
+      <li>Öppna sedan företagsvyn för att visa samma relation från andra hållet.</li>
+      <li>Fortsätt därefter till fakturor för att visa hur kunddata används operativt.</li>
+    </ol>
+    <div class="demo-guide__actions">
+      <a class="demo-guide__action" href="/companies">Visa företag</a>
+      {% if feature_flags.invoices %}
+      <a class="demo-guide__action" href="/invoices/outgoing">Visa fakturor</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if error or created or updated or deleted %}
+  <section style="width: 100%; margin: 0 0 12px; max-width: none;">
+    <div class="logbook__notice">
+      {% if error %}
+        {{ error }}
+      {% elif created %}
+        Klient skapad.
+      {% elif updated %}
+        Klient uppdaterad.
+      {% elif deleted %}
+        Klient borttagen.
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="legendary-kpi-grid" style="width:100%; max-width:none;">
+    <article class="legendary-kpi"><div class="legendary-kpi__label">Totala klienter</div><div class="legendary-kpi__value">{{ clients|length }}</div></article>
+    <article class="legendary-kpi"><div class="legendary-kpi__label">Aktiva klienter</div><div class="legendary-kpi__value">{{ ns.active }}</div></article>
+    <article class="legendary-kpi"><div class="legendary-kpi__label">Kopplade till företag</div><div class="legendary-kpi__value">{{ ns.with_company }}</div></article>
+  </section>
+
+  <section class="legendary-panel" style="width:100%; max-width:none;">
+    <div class="legendary-panel__header">
+      <div>
+        <h3 class="legendary-panel__title" style="margin-top:0;">Skapa ny klient</h3>
+        <p class="legendary-panel__text">Lägg upp kundkort med kontaktdata, status och företagskoppling direkt i samma vy.</p>
+      </div>
+    </div>
+    <form class="logbook-form" method="post" action="{{ url_for('clients_page.clients_create') }}">
+      <div class="logbook-form__grid">
+        <label class="logbook-form__field"><span>Namn</span><input name="fullname" required></label>
+        <label class="logbook-form__field"><span>E-post</span><input name="email_address" type="email" required></label>
+        <label class="logbook-form__field"><span>Telefon</span><input name="phone_number"></label>
+        <label class="logbook-form__field"><span>Adress</span><input name="address" placeholder="Fakturaadress"></label>
+        <label class="logbook-form__field"><span>Status</span><select name="status"><option value="active" selected>Aktiv</option><option value="inactive">Inaktiv</option></select></label>
+        <label class="logbook-form__field"><span>Kundtyp</span><input name="client_type" placeholder="t.ex. Privat / Företag"></label>
+        <label class="logbook-form__field"><span>Företag</span>
+          <select name="company_id"><option value="" selected>-</option>{% for comp in companies or [] %}<option value="{{ comp.company_id }}">{{ comp.company_name }}</option>{% endfor %}</select>
+          <a href="/companies" class="muted" style="display:inline-block; margin-top:4px;">Hantera företag</a>
+        </label>
+      </div>
+      <label class="logbook-form__field logbook-form__field--wide"><span>Noteringar</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="logbook-form__actions"><button class="btn btn--primary" type="submit">Skapa klient</button></div>
+    </form>
+  </section>
+
+  <section class="legendary-panel" style="width: 100%; margin: 0; max-width: none;">
+    {% if not (clients or []) %}
+    <div class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Klientflöde</p>
+      <h3 class="empty-state__title">Inga klienter ännu</h3>
+      <p class="empty-state__text">Lägg upp en första klient för att kunna visa relationen mellan kontaktperson, företag och senare fakturaflöde i prototypen.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="#create-client-form">Skapa första klienten</a>
+        <a class="btn" href="/companies">Visa företag</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="project-list__grid" style="width: 100%; max-width: none; padding: 0;">
+      <table class="project-table client-table">
+        <thead>
+          <tr>
+            <th>Namn</th>
+            <th>E-post</th>
+            <th>Telefon</th>
+            <th>Adress</th>
+            <th>Status</th>
+            <th>Kundtyp</th>
+            <th>Företag</th>
+            <th>Noteringar</th>
+            <th>Skapad</th>
+            <th>Åtgärder</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clients or [] %}
+          <tr class="project-row" data-client-id="{{ c.client_id }}">
+            <td data-field="fullname">{{ c.fullname or "-" }}</td>
+            <td data-field="email_address">{{ c.email_address or "-" }}</td>
+            <td data-field="phone_number">{{ c.phone_number or "-" }}</td>
+            <td data-field="address">{{ c.address or "-" }}</td>
+            <td data-field="status">{{ c.status or "-" }}</td>
+            <td data-field="client_type">{{ c.client_type or "-" }}</td>
+            <td data-field="company_id" data-value="{{ c.company_id or '' }}">{{ c.company_name_display or "-" }}</td>
+            <td data-field="notes" style="white-space: pre-wrap;">{{ c.notes or "-" }}</td>
+            <td>{{ c.created_display or "-" }}</td>
+            <td>
+              <form method="post" action="{{ url_for('clients_page.clients_delete', client_id=c.client_id) }}" onsubmit="return confirm('Ta bort klient {{ c.fullname|e }}?');">
+                <button class="btn btn--danger btn--small" type="submit">Ta bort</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" style="opacity: .8;">Klientlistan är tom. Skapa en klient för att koppla ihop företag, projekt och fakturor.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" data-scaffold-context="clients_inline">
+  {{ {"companies": companies} | tojson }}
+</script>
+<script src="/static/js/clients.js"></script>
+{% endblock %}

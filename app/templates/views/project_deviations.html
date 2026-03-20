@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -88,7 +89,15 @@
                 </div>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga avvikelser registrerade.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Avvikelser</p>
+                <h4 class="empty-state__title">Inga avvikelser ännu</h4>
+                <p class="empty-state__text">Skapa en första avvikelse för att visa extraarbeten, påverkan och fortsatt uppföljning i projektet.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/deviations">Lägg till avvikelse</a>
+                    <a class="btn" href="/project/{{ project.id }}/issues">Visa issues</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

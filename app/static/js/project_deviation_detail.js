@@ -2,6 +2,10 @@
     let state = window.DEVIATION_DETAIL || {};
     let projectId = state.projectId;
     let deviationId = state.deviationId;
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
 
     const setNotice = (msg) => {
         const el = document.getElementById("deviationNoteNotice");
@@ -73,7 +77,7 @@
             try {
                 const res = await fetch(`/project/${projectId}/deviations/${deviationId}/notes`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify({ note }),
                 });
                 const data = await res.json();
@@ -107,7 +111,10 @@
             if (!noteId) return;
             if (!confirm("Ta bort anteckningen?")) return;
             try {
-                const res = await fetch(`/project/${projectId}/deviations/${deviationId}/notes/${noteId}`, { method: "DELETE" });
+                const res = await fetch(`/project/${projectId}/deviations/${deviationId}/notes/${noteId}`, {
+                    method: "DELETE",
+                    headers: { "X-CSRF-Token": csrfToken() },
+                });
                 if (res.ok) {
                     btn.closest("[data-note-id]")?.remove();
                 }

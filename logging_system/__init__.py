@@ -13,6 +13,7 @@ from .services.logger import AppLogger
 from .middleware.request_logger import init_request_logger
 from .middleware.response_logger import init_response_logger
 from .views.logs_view import get_blueprint as _get_logs_blueprint
+from scaffold.diagnostics import record_warning
 
 
 def init_app(app) -> AppLogger | None:
@@ -32,10 +33,11 @@ def init_app(app) -> AppLogger | None:
         init_request_logger(app, logger)
         init_response_logger(app, logger)
         return logger
-    except Exception:
+    except Exception as exc:
+        warning = record_warning(app, "STARTUP_WARNINGS", "logging_init", exc)
+        app.logger.warning("[logging_init] %s", warning["error"])
         return None
 
 
 def get_blueprints():
     return [_get_logs_blueprint()]
-

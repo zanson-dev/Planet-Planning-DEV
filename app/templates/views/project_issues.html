@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -91,7 +92,15 @@
                 </button>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga issues registrerade.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Issues</p>
+                <h4 class="empty-state__title">Inga issues ännu</h4>
+                <p class="empty-state__text">Lägg till ett första ärende för att visa ansvar, status och uppföljning i projektets kvalitetsflöde.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/issues">Lägg till issue</a>
+                    <a class="btn" href="/project/{{ project.id }}/time">Visa tid</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

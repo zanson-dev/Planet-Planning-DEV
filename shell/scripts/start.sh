@@ -38,10 +38,18 @@ fi
 
 FLASK_HOST="${FLASK_HOST:-127.0.0.1}"
 FLASK_PORT="${FLASK_PORT:-5000}"
+<<<<<<< Updated upstream
 DENO_HOST="${DENO_HOST:-127.0.0.1}"
 DENO_PORT="${DENO_PORT:-8000}"
+=======
+APP_DEBUG="${APP_DEBUG:-${DEBUG:-${IS_DEBUG:-0}}}"
+>>>>>>> Stashed changes
 
 # Get JSON files from .env before startup.
+# shellcheck disable=SC1091
+. "$REPO_ROOT/shell/scripts/commands.sh"
+
+# Load .env-derived values and JSON path aliases.
 # shellcheck disable=SC1091
 . "$REPO_ROOT/shell/scripts/commands.sh"
 
@@ -55,18 +63,6 @@ if [ -f "$ENV_YML" ]; then
       export "$key=$value"
     fi
   done < <(grep -E '^[[:space:]]*LLM_[A-Z0-9_]+:' "$ENV_YML")
-fi
-
-# Load LLM settings from .env if present (supports LLM_* and PPP_LLM_*).
-DOTENV_FILE="${DOTENV_FILE:-$REPO_ROOT/.env}"
-if [ -f "$DOTENV_FILE" ]; then
-  while IFS='=' read -r key value; do
-    key="$(echo "$key" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-    value="$(echo "$value" | sed 's/#.*$//; s/^[[:space:]]*//; s/[[:space:]]*$//; s/^\"//; s/\"$//')"
-    if [ -n "$key" ] && [ -z "${!key-}" ] && [ -n "$value" ]; then
-      export "$key=$value"
-    fi
-  done < <(grep -E '^[[:space:]]*(PPP_)?LLM_[A-Z0-9_]+[[:space:]]*=' "$DOTENV_FILE")
 fi
 
 # Map PPP_LLM_* to LLM_* if LLM_* is not already set.
@@ -100,6 +96,7 @@ fi
 
 
 
+<<<<<<< Updated upstream
 cleanup() {
   echo "Shutting down Flask PID $FLASK_PID"
   if kill -0 "$FLASK_PID" >/dev/null 2>&1; then
@@ -113,3 +110,6 @@ FLASK_PID=$!
 
 SERVER_GATE="$DENO_PORT" SERVER_PATH="$DENO_HOST" FLASK_HOST="$FLASK_HOST" FLASK_PORT="$FLASK_PORT" \
   "$DENO_BIN" run --allow-net --allow-read --allow-env app/deno_server.ts
+=======
+exec env APP_DEBUG="$APP_DEBUG" SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py
+>>>>>>> Stashed changes

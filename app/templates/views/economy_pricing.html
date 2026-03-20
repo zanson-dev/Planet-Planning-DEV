@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+  <link rel="stylesheet" href="/static/css/blocks/button.css">
+  <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+  <link rel="stylesheet" href="/static/css/blocks/section.css">
+  <link rel="stylesheet" href="/static/css/blocks/forms.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
+  <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+  <link rel="stylesheet" href="/static/invoices/invoices.css">
+  <link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+  <section class="layout-page">
+    <div class="wrapper wrapper--full">
+      <header class="layout-section">
+        <h2>Economic settings: Pricing</h2>
+        <p class="muted" style="margin-top:6px;">Set hourly pricing per role. These rates are used as global defaults.</p>
+      </header>
+
+      <div class="inv-form" style="margin-top:14px;">
+        <h3 class="inv-subtitle">Hourly rate by role</h3>
+        <form method="post" action="{{ url_for('economy.economy_pricing_hourly', tab='pricing') }}">
+          {% if not (role_pricing or []) %}
+          <section class="empty-state" style="margin-bottom: 16px;">
+            <p class="empty-state__eyebrow">Pricing</p>
+            <h3 class="empty-state__title">No roles available for pricing yet</h3>
+            <p class="empty-state__text">Add roles before setting hourly defaults, then return here to connect pricing to staffing and project economy flows.</p>
+            <div class="empty-state__actions">
+              <a class="btn btn--primary" href="{{ url_for('project.list_projects') }}">Go to projects</a>
+              <a class="btn" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+            </div>
+          </section>
+          {% endif %}
+          <div class="inv-table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Description</th>
+                  <th>Hourly rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in role_pricing or [] %}
+                  <tr>
+                    <td>{{ r.role_name }}</td>
+                    <td class="muted">{{ r.role_description or '' }}</td>
+                    <td style="max-width: 220px;">
+                      <input
+                        class="inv-input"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        name="hourly_rate_{{ r.role_id }}"
+                        value="{{ '%.2f'|format((r.hourly_rate or 0)|float) }}"
+                      >
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="3" class="inv-empty">Pricing table is empty until roles have been defined.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="inv-actions" style="margin-top:10px;">
+            <button class="btn btn--primary btn--small" type="submit">Save pricing</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

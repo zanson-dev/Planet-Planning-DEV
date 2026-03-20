@@ -7,15 +7,31 @@
   <link rel="stylesheet" href="/static/css/blocks/forms.css">
   <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
   <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+  <link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
   <link rel="stylesheet" href="/static/invoices/invoices.css">
+  <link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
   <section class="layout-page">
     <div class="wrapper wrapper--full">
+<<<<<<< Updated upstream
       <header class="layout-section">
         <h2>Economic settings</h2>
         <p class="muted" style="margin-top:6px;">Configure accounts, defaults, and project-to-account mappings used when approving incoming invoices.</p>
+=======
+      <header class="ops-shell__hero">
+        <div class="ops-shell__hero-inner">
+          <div>
+            <p class="ops-shell__eyebrow">Economic Control Surface</p>
+            <h2 class="ops-shell__title">Economy Settings: {{ _tab_title }}</h2>
+            <p class="ops-shell__subtitle">Använd Economy-menyn för att växla mellan defaults, konton, prissättning, projektmappning och workflow. Den här ytan ska nu kännas som ett riktigt finansiellt kontrollrum, inte bara en teknisk inställningssida.</p>
+          </div>
+          <div class="ops-shell__actions">
+            <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Financial operations</div>
+          </div>
+        </div>
+>>>>>>> Stashed changes
       </header>
 
       <div class="inv-split">
@@ -79,6 +95,17 @@
 
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Accounts</h3>
+        {% if not accounts %}
+        <section class="empty-state" style="margin-bottom: 16px;">
+          <p class="empty-state__eyebrow">Accounts</p>
+          <h3 class="empty-state__title">No accounts configured yet</h3>
+          <p class="empty-state__text">Create the first economy account to make defaults, project mapping, and invoice flows easier to demonstrate.</p>
+          <div class="empty-state__actions">
+            <a class="btn btn--primary" href="{{ url_for('economy.economy_settings', tab='accounts') }}">Add account</a>
+            <a class="btn" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+          </div>
+        </section>
+        {% endif %}
         <div class="inv-table-wrap">
           <table class="inv-table">
             <thead>
@@ -108,7 +135,7 @@
                   </td>
                 </tr>
               {% else %}
-                <tr><td colspan="5" class="inv-empty">No accounts configured.</td></tr>
+                <tr><td colspan="5" class="inv-empty">Accounts list is empty. Add one to continue with defaults and mappings.</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -118,6 +145,17 @@
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Project account mapping</h3>
         <p class="inv-hint">New projects auto-create the next sequential project account number by default; override mappings here if needed.</p>
+        {% if not mappings %}
+        <section class="empty-state" style="margin-bottom: 16px;">
+          <p class="empty-state__eyebrow">Project mapping</p>
+          <h3 class="empty-state__title">No projects available for mapping</h3>
+          <p class="empty-state__text">Create a project first, then come back here to connect it to an economy account for reporting and invoice tracking.</p>
+          <div class="empty-state__actions">
+            <a class="btn btn--primary" href="{{ url_for('project.list_projects') }}">Go to projects</a>
+            <a class="btn" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+          </div>
+        </section>
+        {% endif %}
         <div class="inv-table-wrap">
           <table class="inv-table">
             <thead>
@@ -147,7 +185,7 @@
                   <td class="muted">{{ m.updated_at or '' }}</td>
                 </tr>
               {% else %}
-                <tr><td colspan="3" class="inv-empty">No projects found.</td></tr>
+                <tr><td colspan="3" class="inv-empty">Project mapping is empty until at least one project exists.</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -157,6 +195,17 @@
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Cost category account mapping</h3>
         <p class="inv-hint">Used when splitting incoming invoices into subaccounts (cost categories).</p>
+        {% if not (cost_category_mappings or []) %}
+        <section class="empty-state" style="margin-bottom: 16px;">
+          <p class="empty-state__eyebrow">Cost categories</p>
+          <h3 class="empty-state__title">No cost categories available yet</h3>
+          <p class="empty-state__text">Add budget or cost categories before mapping them to accounts for deeper invoice and project-economy demos.</p>
+          <div class="empty-state__actions">
+            <a class="btn btn--primary" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+            <a class="btn" href="{{ url_for('economy.economy_settings', tab='project_mapping') }}">Stay on mapping</a>
+          </div>
+        </section>
+        {% endif %}
         <div class="inv-table-wrap">
           <table class="inv-table">
             <thead>
@@ -188,7 +237,7 @@
                   <td class="muted">{{ m.updated_at or '' }}</td>
                 </tr>
               {% else %}
-                <tr><td colspan="4" class="inv-empty">No cost categories found.</td></tr>
+                <tr><td colspan="4" class="inv-empty">Cost category mapping is empty until categories have been defined.</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -198,7 +247,22 @@
       <div class="inv-form" style="margin-top:14px;">
         <h3 class="inv-subtitle">Incoming invoice workflow</h3>
         <p class="inv-hint">Incoming invoices are reviewed in 3 steps: Team leader → Project manager → CEO.</p>
+<<<<<<< Updated upstream
         <form method="post" action="{{ url_for('economy.economy_incoming_workflow_settings') }}">
+=======
+        {% if not (users or []) or not workflow_settings.incoming_project_id_regex or not workflow_settings.incoming_ceo_user_id %}
+        <section class="empty-state" style="margin-bottom: 16px;">
+          <p class="empty-state__eyebrow">Workflow</p>
+          <h3 class="empty-state__title">Workflow setup is not complete yet</h3>
+          <p class="empty-state__text">Set a project-id regex and CEO approver, and make sure users exist, before demonstrating the incoming approval flow end to end.</p>
+          <div class="empty-state__actions">
+            <a class="btn btn--primary" href="{{ url_for('incoming_invoices.list_incoming') }}">Incoming invoices</a>
+            <a class="btn" href="{{ url_for('project.project_economy_overview') }}">Project economy</a>
+          </div>
+        </section>
+        {% endif %}
+        <form method="post" action="{{ url_for('economy.economy_incoming_workflow_settings', tab=active_tab) }}">
+>>>>>>> Stashed changes
           <label class="inv-label">Project ID extraction regex</label>
           <input class="inv-input" name="incoming_project_id_regex" value="{{ workflow_settings.incoming_project_id_regex or '' }}">
           <div class="inv-hint">The first capture group must contain the numeric project id.</div>

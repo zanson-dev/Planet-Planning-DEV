@@ -1,0 +1,123 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 12px; }
+  .mc-kpi { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; background:rgba(8,18,46,.35); }
+  .mc-kpi__label { opacity:.8; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .mc-kpi__value { font-size:24px; font-weight:700; margin-top:6px; }
+  .mc-table { width:100%; }
+  .mc-table th, .mc-table td { vertical-align: top; white-space: normal; overflow-wrap:anywhere; }
+  .mc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; margin-bottom:12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list mc-shell">
+  <header class="ops-shell__hero" style="margin-bottom:12px;">
+    <div class="ops-shell__hero-inner">
+      <div>
+        <p class="ops-shell__eyebrow">Relationship Control Surface</p>
+        <h2 class="ops-shell__title">Contact Command Deck</h2>
+        <p class="ops-shell__subtitle">Hantera nyckelpersoner hos klienter och företag med tydligare koppling till beslut, drift och fakturaflöde. Kontaktytan ska nu kännas som en riktig CRM-kommandoyta.</p>
+      </div>
+      <div class="ops-shell__actions">
+        <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Contact and stakeholder orchestration</div>
+      </div>
+    </div>
+  </header>
+
+  {% if error or created or updated or deleted %}
+  <section style="width:100%; margin:0 0 12px;"><div class="logbook__notice">{% if error %}{{ error }}{% elif created %}Kontakt skapad.{% elif updated %}Kontakt uppdaterad.{% elif deleted %}Kontakt borttagen.{% endif %}</div></section>
+  {% endif %}
+
+  <section class="mc-grid" style="width:100%; max-width:none;">
+    <article class="mc-kpi"><div class="mc-kpi__label">Totala kontakter</div><div class="mc-kpi__value">{{ contacts|length }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Primära kontakter</div><div class="mc-kpi__value">{{ primary_count }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Beslutsfattare</div><div class="mc-kpi__value">{{ decision_makers }}</div></article>
+  </section>
+
+  <section class="mc-card ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Skapa kontakt</h3>
+    <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.contacts_create') }}">
+      <div class="logbook-form__grid">
+        <label class="logbook-form__field"><span>Namn</span><input name="full_name" required></label>
+        <label class="logbook-form__field"><span>Roll</span><input name="role_title" placeholder="Platschef / Inköpare / VD"></label>
+        <label class="logbook-form__field"><span>Klient</span><select name="client_id"><option value="">-</option>{% for c in clients or [] %}<option value="{{ c.client_id }}">{{ c.fullname }}</option>{% endfor %}</select></label>
+        <label class="logbook-form__field"><span>Företag</span><select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}">{{ co.company_name }}</option>{% endfor %}</select></label>
+        <label class="logbook-form__field"><span>E-post</span><input name="email" type="email"></label>
+        <label class="logbook-form__field"><span>Telefon</span><input name="phone"></label>
+        <label class="logbook-form__field"><span>Beslutsnivå</span><input name="decision_level" placeholder="Ägare / Beslutsfattare / Påverkare"></label>
+        <label class="logbook-form__field" style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="is_primary" value="1"><span>Primär kontakt</span></label>
+      </div>
+      <label class="logbook-form__field"><span>Noteringar</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="logbook-form__actions"><button class="btn btn--primary" type="submit">Skapa kontakt</button></div>
+    </form>
+  </section>
+
+  <section class="ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    {% if not (contacts or []) %}
+    <div class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Kontakter</p>
+      <h3 class="empty-state__title">Inga kontakter ännu</h3>
+      <p class="empty-state__text">Skapa en första kontakt för att kunna visa beslutsvägar mellan klienter, företag och kontrakt i prototypen.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="/contacts">Skapa kontakt</a>
+        <a class="btn" href="/clients">Visa klienter</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="project-list__grid" style="width:100%; max-width:none; padding:0; overflow-x:auto;">
+      <table class="project-table mc-table">
+        <thead>
+          <tr><th>Namn</th><th>Roll</th><th>Klient</th><th>Företag</th><th>E-post</th><th>Telefon</th><th>Beslutsnivå</th><th>Primär</th><th>Åtgärder</th></tr>
+        </thead>
+        <tbody>
+          {% for c in contacts or [] %}
+          <tr class="project-row">
+            <td>{{ c.full_name or '-' }}</td>
+            <td>{{ c.role_title or '-' }}</td>
+            <td>{{ c.client_name or '-' }}</td>
+            <td>{{ c.company_name or '-' }}</td>
+            <td>{{ c.email or '-' }}</td>
+            <td>{{ c.phone or '-' }}</td>
+            <td>{{ c.decision_level or '-' }}</td>
+            <td>{% if c.is_primary %}Ja{% else %}-{% endif %}</td>
+            <td>
+              <div class="mc-actions">
+                <details>
+                  <summary class="btn btn--secondary btn--small">Redigera</summary>
+                  <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.contacts_update', contact_id=c.contact_id) }}" style="min-width:320px; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px; margin-top:8px;">
+                    <div class="logbook-form__grid">
+                      <label class="logbook-form__field"><span>Namn</span><input name="full_name" value="{{ c.full_name or '' }}" required></label>
+                      <label class="logbook-form__field"><span>Roll</span><input name="role_title" value="{{ c.role_title or '' }}"></label>
+                      <label class="logbook-form__field"><span>Klient</span><select name="client_id"><option value="">-</option>{% for cl in clients or [] %}<option value="{{ cl.client_id }}" {% if c.client_id and c.client_id|string == cl.client_id|string %}selected{% endif %}>{{ cl.fullname }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>Företag</span><select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}" {% if c.company_id and c.company_id|string == co.company_id|string %}selected{% endif %}>{{ co.company_name }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>E-post</span><input name="email" type="email" value="{{ c.email or '' }}"></label>
+                      <label class="logbook-form__field"><span>Telefon</span><input name="phone" value="{{ c.phone or '' }}"></label>
+                      <label class="logbook-form__field"><span>Beslutsnivå</span><input name="decision_level" value="{{ c.decision_level or '' }}"></label>
+                      <label class="logbook-form__field" style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="is_primary" value="1" {% if c.is_primary %}checked{% endif %}><span>Primär kontakt</span></label>
+                    </div>
+                    <label class="logbook-form__field"><span>Noteringar</span><textarea name="notes" rows="2">{{ c.notes or '' }}</textarea></label>
+                    <div class="logbook-form__actions"><button class="btn btn--primary btn--small" type="submit">Spara</button></div>
+                  </form>
+                </details>
+                <form method="post" action="{{ url_for('manage_clients_page.contacts_delete', contact_id=c.contact_id) }}" onsubmit="return confirm('Ta bort kontakt {{ c.full_name|e }}?');"><button class="btn btn--danger btn--small" type="submit">Ta bort</button></form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" style="opacity:.8;">Kontaktlistan är tom. Lägg till en kontakt för att koppla klienter och företag till rätt personer.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

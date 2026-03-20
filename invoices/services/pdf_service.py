@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from typing import Any, Iterable
@@ -118,7 +118,7 @@ def render_outgoing_invoice_pdf(invoice: dict[str, Any], lines: Iterable[dict[st
     )
     y -= 6 * mm
     c.setFont("Helvetica", 9)
-    c.drawRightString(width - margin, y, f"Generated: {datetime.utcnow().replace(microsecond=0).isoformat()}Z")
+    c.drawRightString(width - margin, y, f"Generated: {datetime.now(UTC).replace(microsecond=0).isoformat()}Z")
 
     c.showPage()
     c.save()

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -75,7 +76,15 @@
                 <span>{{ e.notes or "-" }}</span>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga tidregistreringar funna.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Tidsöversikt</p>
+                <h4 class="empty-state__title">Inga tidregistreringar ännu</h4>
+                <p class="empty-state__text">Registrera tid först eller gå tillbaka till projektflödet för att skapa ett konkret exempel som sedan syns här i översikten.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/time">Registrera tid</a>
+                    <a class="btn" href="/project">Till projekt</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

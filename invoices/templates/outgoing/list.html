@@ -2,6 +2,8 @@
 
 {% block styles %}
   <link rel="stylesheet" href="/static/invoices/invoices.css">
+  <link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+  <link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -14,6 +16,37 @@
     <div class="inv-hint">
       Mode: <strong>{{ invoice_mode }}</strong>
     </div>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for outgoing invoices">
+      <p class="demo-guide__eyebrow">Demo guide</p>
+      <h3 class="demo-guide__title">Visa fakturaflödet</h3>
+      <p class="demo-guide__text">Här kan du visa att en utgående demofaktura redan finns med kund, totaler och rader redo för genomgång.</p>
+      <ol class="demo-guide__list">
+        <li>Öppna den seedade fakturan för att visa detaljvyn.</li>
+        <li>Bekräfta att kundnamn och fakturarader redan är ifyllda.</li>
+        <li>Knyt tillbaka flödet till projekt eller klienter om du vill visa hela kedjan.</li>
+      </ol>
+      <div class="demo-guide__actions">
+        <a class="demo-guide__action" href="/project">Till projekt</a>
+        {% if feature_flags.clients %}
+        <a class="demo-guide__action" href="/clients">Till klienter</a>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if not invoices %}
+    <section class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Fakturaflöde</p>
+      <h3 class="empty-state__title">Inga utgående fakturor ännu</h3>
+      <p class="empty-state__text">Skapa en första faktura från projekt eller gå tillbaka till klient- och projektflödet för att bygga upp debiteringskedjan i prototypen.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="{{ url_for('outgoing_invoices.create_from_project_form') }}">Skapa från projekt</a>
+        <a class="btn" href="/project">Till projekt</a>
+      </div>
+    </section>
+    {% endif %}
 
     <div class="inv-table-wrap">
       <table class="inv-table">
@@ -38,11 +71,10 @@
               <td><a class="btn btn--secondary btn--small" href="{{ url_for('outgoing_invoices.view_outgoing', invoice_id=inv.invoice_id) }}">Open</a></td>
             </tr>
           {% else %}
-            <tr><td colspan="6" class="inv-empty">No outgoing invoices yet.</td></tr>
+            <tr><td colspan="6" class="inv-empty">Invoice list is empty. Create one from a project to continue the billing flow.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 {% endblock %}
-

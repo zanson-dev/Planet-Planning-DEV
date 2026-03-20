@@ -2,6 +2,10 @@
   "use strict";
 
   const U = window.ScaffoldUtils;
+  function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+  }
 
   function init(root) {
     if (!root || root.nodeType !== 1) return;
@@ -56,9 +60,12 @@
     }
 
     async function post(url, data) {
+      const headers = { "X-Requested-With": "fetch", Accept: "application/json" };
+      const token = csrfToken();
+      if (token) headers["X-CSRF-Token"] = token;
       const res = await fetch(url, {
         method: "POST",
-        headers: { "X-Requested-With": "fetch", Accept: "application/json" },
+        headers,
         body: encode(data),
         credentials: "same-origin",
       });
@@ -545,4 +552,3 @@
   document.addEventListener("DOMContentLoaded", () => init(document));
   window.addEventListener("scaffold:fragmentLoaded", (e) => init(e?.detail?.root));
 })();
-

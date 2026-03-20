@@ -7,7 +7,7 @@ import sqlite3
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
 from flask import g
@@ -21,11 +21,11 @@ Level = Literal["debug", "info", "warning", "error"]
 
 
 def _utcnow_iso() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat()
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 def _cutoff_iso(*, retention_days: int) -> str:
-    dt = datetime.utcnow() - timedelta(days=max(1, int(retention_days or 180)))
+    dt = datetime.now(timezone.utc) - timedelta(days=max(1, int(retention_days or 180)))
     return dt.replace(microsecond=0).isoformat()
 
 

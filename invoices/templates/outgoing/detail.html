@@ -6,17 +6,19 @@
 
 {% block content %}
   {% set locked = invoice.locked_at %}
-  <div class="inv-page">
-    <div class="inv-header">
+  <div class="inv-page legendary-page legendary-reveal">
+    <section class="legendary-page__hero inv-header">
       <div>
-        <h2>{{ invoice.invoice_number or ("Invoice #" ~ invoice.invoice_id) }}</h2>
+        <p class="legendary-page__eyebrow">Outgoing invoice</p>
+        <h2 class="legendary-page__title">{{ invoice.invoice_number or ("Invoice #" ~ invoice.invoice_id) }}</h2>
+        <p class="legendary-page__lead">Visa fakturans kund, rader, PDF-preview och versionshistorik i en sammanhållen premiumyta som känns redo för slutdemon.</p>
         <div class="inv-meta">
           <span class="inv-badge inv-badge--{{ invoice.status }}">{{ invoice.status }}</span>
           <span>Project: #{{ invoice.project_id }}</span>
           {% if locked %}<span class="inv-lock">Locked</span>{% endif %}
         </div>
       </div>
-      <div class="inv-actions">
+      <div class="legendary-page__hero-actions inv-actions">
         <a class="btn btn--secondary btn--icon btn--small" href="{{ url_for('outgoing_invoices.list_outgoing') }}" title="Back" aria-label="Back">
           <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
           <span class="sr-only">Back</span>
@@ -26,11 +28,24 @@
           <span class="sr-only">Open PDF</span>
         </a>
       </div>
-    </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for outgoing invoice detail">
+      <p class="demo-guide__eyebrow">Demo guide</p>
+      <h3 class="demo-guide__title">Visa den färdiga kundfakturan</h3>
+      <p class="demo-guide__text">Detaljvyn visar att kunddata, fakturarader, PDF och versioner redan är sammanlänkade och redo för en slutproduktsnära demo.</p>
+      <ol class="demo-guide__list">
+        <li>Bekräfta fakturans nummer, kund och status i hero-sektionen.</li>
+        <li>Visa därefter raderna och PDF-previewen sida vid sida.</li>
+        <li>Avsluta med versionshistoriken för att visa spårbarhet i fakturaflödet.</li>
+      </ol>
+    </section>
+    {% endif %}
 
     <div class="inv-flash" data-inv-flash hidden></div>
 
-    <div class="inv-split">
+    <div class="inv-split legendary-panel">
       <div>
         <form id="invEditForm" method="post" data-inv-ajax-save action="{{ url_for('outgoing_invoices.update_outgoing', invoice_id=invoice.invoice_id) }}">
           <div class="inv-grid">

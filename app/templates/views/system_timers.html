@@ -8,19 +8,26 @@
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
 <link rel="stylesheet" href="/static/css/blocks/system-timers.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 {% endblock %}
 
 {% block content %}
 <div class="wrapper wrapper--full logbook system-timers" data-system-timers>
-    <div class="logbook__header">
-        <div>
-            <p class="logbook__eyebrow">System</p>
-            <h2 class="logbook__title">Timers</h2>
-            <p class="logbook__subtitle">Control background jobs and set allowed time windows.</p>
+    <header class="ops-shell__hero">
+        <div class="ops-shell__hero-inner">
+            <div>
+                <p class="ops-shell__eyebrow">Runtime Control Surface</p>
+                <h2 class="ops-shell__title">System Timer Command Deck</h2>
+                <p class="ops-shell__subtitle">Styr bakgrundsjobb, tillåtna körfönster och operativa dagar från ett tydligare kontrollrum. Den här ytan ska bära samma premiumhierarki som övriga drift- och adminvyer.</p>
+            </div>
+            <div class="ops-shell__actions">
+                <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Background job orchestration</div>
+            </div>
         </div>
-    </div>
+    </header>
 
-    <section class="logbook-card">
+    <section class="logbook-card ops-shell__surface ops-shell__surface--padded">
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Job control</p>
@@ -85,7 +92,15 @@
                 </div>
             </form>
             {% else %}
-            <p class="logbook__empty">No timers configured.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">System timers</p>
+                <h4 class="empty-state__title">No timers configured yet</h4>
+                <p class="empty-state__text">Add background jobs before using this view to demonstrate scheduling windows, allowed days, and runtime controls.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/__health">Open health</a>
+                    <a class="btn" href="/project">Go to projects</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

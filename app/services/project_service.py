@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from dao.project_dao import ProjectDAO
 from dao.gantt_task_dao import GanttTaskDAO
@@ -767,7 +767,7 @@ class ProjectService:
         in_progress = sum(1 for t in tasks if 0 < t["progress"] < 100)
         not_started = sum(1 for t in tasks if t["progress"] == 0)
         delayed = 0
-        today = datetime.utcnow().date()
+        today = datetime.now(UTC).date()
         for t in tasks:
             try:
                 end = datetime.fromisoformat(str(t["end"])).date()

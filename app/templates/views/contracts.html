@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+{% macro thsep(v) -%}{{ "{:,.0f}".format((v if v is not none else 0)|float).replace(",", " ") }}{%- endmacro %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 12px; }
+  .mc-kpi { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; background:rgba(8,18,46,.35); }
+  .mc-kpi__label { opacity:.8; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .mc-kpi__value { font-size:24px; font-weight:700; margin-top:6px; }
+  .mc-table { width:100%; }
+  .mc-table th, .mc-table td { vertical-align: top; white-space: normal; overflow-wrap:anywhere; }
+  .mc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; }
+  .mc-two { display:grid; gap:12px; grid-template-columns: 2fr 1fr; }
+  @media (max-width: 1000px) { .mc-two { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list mc-shell">
+  <header class="ops-shell__hero" style="margin-bottom:12px;">
+    <div class="ops-shell__hero-inner">
+      <div>
+        <p class="ops-shell__eyebrow">Commercial Control Surface</p>
+        <h2 class="ops-shell__title">Contract Command Deck</h2>
+        <p class="ops-shell__subtitle">Visa avtalsvärde, förnyelsefönster, risk och betalningsvillkor i en yta som nu känns som en kommersiell kontrollpanel och inte bara en tabell med formulär.</p>
+      </div>
+      <div class="ops-shell__actions">
+        <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Contract and renewal orchestration</div>
+      </div>
+    </div>
+  </header>
+
+  {% if error or created or updated or deleted %}
+  <section style="width:100%; margin:0 0 12px;">
+    <div class="logbook__notice">
+      {% if error %}{{ error }}{% elif created %}Avtal skapat.{% elif updated %}Avtal uppdaterat.{% elif deleted %}Avtal borttaget.{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="mc-grid" style="width:100%; max-width:none;">
+    <article class="mc-kpi"><div class="mc-kpi__label">Totalt avtalsvärde</div><div class="mc-kpi__value">{{ thsep(stats.total_contract_value) }} kr</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Aktiva avtal</div><div class="mc-kpi__value">{{ stats.active_contracts or 0 }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Löper ut inom 90 dagar</div><div class="mc-kpi__value">{{ stats.expiring_90 or 0 }}</div></article>
+    <article class="mc-kpi"><div class="mc-kpi__label">Totalt antal avtal</div><div class="mc-kpi__value">{{ stats.contract_count or 0 }}</div></article>
+  </section>
+
+  <section class="mc-two" style="width:100%; max-width:none; margin-bottom:12px;">
+    <article class="mc-card ops-shell__surface ops-shell__surface--padded">
+      <h3 style="margin-top:0;">Skapa nytt avtal</h3>
+      <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.contracts_create') }}">
+        <div class="logbook-form__grid">
+          <label class="logbook-form__field"><span>Avtalsnamn</span><input name="title" required placeholder="t.ex. Ramavtal VS installation"></label>
+          <label class="logbook-form__field"><span>Klient</span>
+            <select name="client_id"><option value="">-</option>{% for c in clients or [] %}<option value="{{ c.client_id }}">{{ c.fullname }}</option>{% endfor %}</select>
+          </label>
+          <label class="logbook-form__field"><span>Företag</span>
+            <select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}">{{ co.company_name }}</option>{% endfor %}</select>
+          </label>
+          <label class="logbook-form__field"><span>Typ</span><input name="contract_type" placeholder="AB04 / ABT06 / Serviceavtal"></label>
+          <label class="logbook-form__field"><span>Status</span>
+            <select name="status"><option value="draft">Utkast</option><option value="signed">Signerat</option><option value="active">Aktivt</option><option value="on_hold">Pausat</option><option value="expired">Utgånget</option></select>
+          </label>
+          <label class="logbook-form__field"><span>Startdatum</span><input type="date" name="start_date" value="{{ today }}"></label>
+          <label class="logbook-form__field"><span>Slutdatum</span><input type="date" name="end_date"></label>
+          <label class="logbook-form__field"><span>Förnyelsevarsel (dagar)</span><input type="number" min="1" name="renewal_notice_days" value="60"></label>
+          <label class="logbook-form__field"><span>Avtalsvärde (kr)</span><input type="number" step="0.01" min="0" name="contract_value"></label>
+          <label class="logbook-form__field"><span>Debiteringsmodell</span><input name="billing_model" placeholder="Fast pris / Löpande"></label>
+          <label class="logbook-form__field"><span>Betalningsvillkor</span><input name="payment_terms" placeholder="30 dagar netto"></label>
+        </div>
+        <label class="logbook-form__field"><span>Omfattning</span><textarea name="scope_summary" rows="2" placeholder="Vad ingår i entreprenaden?"></textarea></label>
+        <label class="logbook-form__field"><span>Risknoteringar</span><textarea name="risk_notes" rows="2" placeholder="Identifierade risker, vite, indexreglering osv"></textarea></label>
+        <div class="logbook-form__actions"><button class="btn btn--primary" type="submit">Skapa avtal</button></div>
+      </form>
+    </article>
+
+    <article class="mc-card ops-shell__surface ops-shell__surface--padded">
+      <h3 style="margin-top:0;">Förnyelsebevakning</h3>
+      {% if upcoming_renewals %}
+      <div style="display:grid; gap:8px;">
+        {% for r in upcoming_renewals %}
+        <div style="border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:8px;">
+          <div><strong>{{ r.title }}</strong></div>
+          <div class="muted">{{ r.client_name or '-' }} / {{ r.company_name or '-' }}</div>
+          <div class="muted">Slutdatum: {{ r.end_date or '-' }} | Varsel: {{ r.notice_date or '-' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Inga förnyelsehändelser inom 90 dagar.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="ops-shell__surface ops-shell__surface--padded" style="width:100%; max-width:none;">
+    {% if not (contracts or []) %}
+    <div class="empty-state" style="margin-bottom: 16px;">
+      <p class="empty-state__eyebrow">Kontrakt</p>
+      <h3 class="empty-state__title">Inga avtal ännu</h3>
+      <p class="empty-state__text">Skapa ett första avtal för att visa avtalsvärde, förnyelsebevakning och kopplingen mellan klient, företag och pipeline.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" href="/contracts">Skapa avtal</a>
+        <a class="btn" href="/clients/economy">Visa klientekonomi</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="project-list__grid" style="width:100%; max-width:none; padding:0; overflow-x:auto;">
+      <table class="project-table mc-table">
+        <thead>
+          <tr>
+            <th>Avtal</th><th>Klient</th><th>Företag</th><th>Status</th><th>Typ</th><th>Period</th><th>Värde</th><th>Betalning</th><th>Åtgärder</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in contracts or [] %}
+          <tr class="project-row">
+            <td>{{ c.title or '-' }}</td>
+            <td>{{ c.client_name or '-' }}</td>
+            <td>{{ c.company_name or '-' }}</td>
+            <td>{{ c.status or '-' }}</td>
+            <td>{{ c.contract_type or '-' }}</td>
+            <td>{{ c.start_date or '-' }} - {{ c.end_date or '-' }}</td>
+            <td>{% if c.contract_value is not none %}{{ thsep(c.contract_value) }} kr{% else %}-{% endif %}</td>
+            <td>{{ c.payment_terms or '-' }}</td>
+            <td>
+              <div class="mc-actions">
+                <details>
+                  <summary class="btn btn--secondary btn--small">Redigera</summary>
+                  <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.contracts_update', contract_id=c.contract_id) }}" style="min-width:320px; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px; margin-top:8px;">
+                    <div class="logbook-form__grid">
+                      <label class="logbook-form__field"><span>Avtalsnamn</span><input name="title" value="{{ c.title or '' }}" required></label>
+                      <label class="logbook-form__field"><span>Klient</span><select name="client_id"><option value="">-</option>{% for cl in clients or [] %}<option value="{{ cl.client_id }}" {% if c.client_id and c.client_id|string == cl.client_id|string %}selected{% endif %}>{{ cl.fullname }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>Företag</span><select name="company_id"><option value="">-</option>{% for co in companies or [] %}<option value="{{ co.company_id }}" {% if c.company_id and c.company_id|string == co.company_id|string %}selected{% endif %}>{{ co.company_name }}</option>{% endfor %}</select></label>
+                      <label class="logbook-form__field"><span>Status</span><input name="status" value="{{ c.status or '' }}"></label>
+                      <label class="logbook-form__field"><span>Typ</span><input name="contract_type" value="{{ c.contract_type or '' }}"></label>
+                      <label class="logbook-form__field"><span>Start</span><input type="date" name="start_date" value="{{ c.start_date or '' }}"></label>
+                      <label class="logbook-form__field"><span>Slut</span><input type="date" name="end_date" value="{{ c.end_date or '' }}"></label>
+                      <label class="logbook-form__field"><span>Förnyelsevarsel</span><input type="number" min="1" name="renewal_notice_days" value="{{ c.renewal_notice_days or 60 }}"></label>
+                      <label class="logbook-form__field"><span>Värde</span><input type="number" step="0.01" name="contract_value" value="{{ c.contract_value or '' }}"></label>
+                      <label class="logbook-form__field"><span>Debiteringsmodell</span><input name="billing_model" value="{{ c.billing_model or '' }}"></label>
+                      <label class="logbook-form__field"><span>Betalningsvillkor</span><input name="payment_terms" value="{{ c.payment_terms or '' }}"></label>
+                    </div>
+                    <label class="logbook-form__field"><span>Omfattning</span><textarea name="scope_summary" rows="2">{{ c.scope_summary or '' }}</textarea></label>
+                    <label class="logbook-form__field"><span>Risknoteringar</span><textarea name="risk_notes" rows="2">{{ c.risk_notes or '' }}</textarea></label>
+                    <div class="logbook-form__actions"><button class="btn btn--primary btn--small" type="submit">Spara</button></div>
+                  </form>
+                </details>
+                <form method="post" action="{{ url_for('manage_clients_page.contracts_delete', contract_id=c.contract_id) }}" onsubmit="return confirm('Ta bort avtal {{ c.title|e }}?');">
+                  <button class="btn btn--danger btn--small" type="submit">Ta bort</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" style="opacity:.8;">Avtalslistan är tom. Skapa ett avtal för att komma vidare med ekonomi- och förnyelseflödet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -7,28 +7,38 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
-<div class="wrapper wrapper--full logbook">
-    <div class="logbook__header">
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
         <div>
-            <p class="logbook__eyebrow">Projekt</p>
-            <h2 class="logbook__title">{{ project.project }}</h2>
-            <p class="logbook__subtitle">Redigera projektet och se issues/avvikelser.</p>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Projekt</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Redigera projektet och navigera vidare till tidsplan, ekonomi, ärenden, dagbok och avvikelser från samma kontrollpunkt.</p>
         </div>
-        <div class="logbook__actions">
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Project structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/contract">Contract & governance</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/resources">Resources</a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/documents" title="Dokument och ritningar" aria-label="Dokument och ritningar">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-folder"></use></svg>
+                <span class="sr-only">Dokument och ritningar</span>
+            </a>
             <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/schedule" title="Tidsplan" aria-label="Tidsplan">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
                 <span class="sr-only">Tidsplan</span>
             </a>
-            <a class="btn btn--secondary btn--icon" href="{{ url_for('project.project_economy_overview') }}" title="Economy overview" aria-label="Economy overview">
+            <a class="btn btn--secondary btn--icon" href="{{ url_for('project.project_economy_overview') }}" title="Ekonomisk översikt" aria-label="Ekonomisk översikt">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-calculator"></use></svg>
-                <span class="sr-only">Economy overview</span>
+                <span class="sr-only">Ekonomisk översikt</span>
             </a>
-            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Issues" aria-label="Issues">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Ärenden" aria-label="Ärenden">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-bug"></use></svg>
-                <span class="sr-only">Issues</span>
+                <span class="sr-only">Ärenden</span>
             </a>
             <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/deviations" title="Avvikelser" aria-label="Avvikelser">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-alert"></use></svg>
@@ -40,9 +50,74 @@
                 <span class="sr-only">{{ deviation_toggle_label }}</span>
             </button>
         </div>
-    </div>
+    </section>
 
-    <section class="logbook-card">
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project details">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa projektets nästa steg</h3>
+        <p class="demo-guide__text">Här knyter du ihop projektet med tidsplan, ekonomi, ärenden och dagbok utan att behöva hoppa runt manuellt i navigeringen.</p>
+        <ol class="demo-guide__list">
+            <li>Bekräfta att projektet redan är kopplat till klient och grunddata.</li>
+            <li>Öppna sedan tidsplan eller ekonomisk översikt från snabbknapparna ovan.</li>
+            <li>Visa därefter ärenden, avvikelser eller dagbok beroende på vilket spår du vill demonstrera.</li>
+        </ol>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/structure">Visa project structure</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/contract">Visa contract & governance</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/resources">Visa resources</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa tidsplan</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/issues">Visa ärenden</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/diary">Visa dagbok</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/documents">Visa dokument och ritningar</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="project-documents" class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Documents & Drawings</p>
+                <h3 class="logbook-card__title">Projektets dokumentyta</h3>
+                <p class="muted" style="margin-top:6px;">Använd den här ytan som intern ACC-motsvarighet för ritningar, modeller och delade projektdokument kopplade till produktionen.</p>
+            </div>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/schedule" title="Koppla till tidsplan" aria-label="Koppla till tidsplan">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                <span class="sr-only">Koppla till tidsplan</span>
+            </a>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Typ</span>
+                <span>Titel</span>
+                <span>Revision</span>
+                <span>Status</span>
+                <span>Koppling</span>
+            </div>
+            {% for doc in project_documents[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ doc.kind }}</span>
+                <span>{{ doc.title }}</span>
+                <span>{{ doc.revision }}</span>
+                <span>{{ doc.status }}</span>
+                <span>{{ doc.linked_area }}<br><small class="muted">{{ doc.source }}</small></span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Dokument och ritningar</p>
+                <h4 class="empty-state__title">Inga projektdokument ännu</h4>
+                <p class="empty-state__text">Lägg till ritningar, modeller eller arbetsdokument för att visa en tydligare ACC-liknande projektresa mellan dokument, tidplan och produktion.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/schedule">Koppla till tidsplan</a>
+                    <a class="btn" href="/project/{{ project.id }}/diary">Visa dagbok</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Information</p>
@@ -60,15 +135,15 @@
                     <input name="color" type="color" value="{{ project.color or '#4880ff' }}">
                 </label>
                 <label class="logbook-form__field">
-                    <span>Kund</span>
+                    <span>Klient</span>
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap: wrap;">
                         <select name="client_id" id="projectClientSelect" style="flex: 1; min-width: 220px;">
-                            <option value="">Laddar kunder...</option>
+                            <option value="">Laddar klienter...</option>
                         </select>
-                        <button type="button" class="btn btn--secondary btn--small btn--icon" id="clientCreateBtn" title="Ny kund" aria-label="Ny kund">
-                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-user-add"></use></svg>
-                            <span class="sr-only">Ny kund</span>
-                        </button>
+                        <a class="btn btn--secondary btn--small btn--icon" href="/clients" title="Hantera klienter" aria-label="Hantera klienter">
+                            <svg class="hi-icon" aria-hidden="true"><use href="#hi-users"></use></svg>
+                            <span class="sr-only">Hantera klienter</span>
+                        </a>
                     </div>
                 </label>
             </div>
@@ -87,29 +162,29 @@
     </section>
 
     {% if can_edit_invoice_approvers %}
-    <section class="logbook-card">
+    <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
-                <p class="logbook-card__eyebrow">Invoices</p>
-                <h3 class="logbook-card__title">Approvers</h3>
-                <p class="muted" style="margin-top:6px;">Used for the 3-step incoming invoice verification flow.</p>
+                <p class="logbook-card__eyebrow">Fakturor</p>
+                <h3 class="logbook-card__title">Godkännare</h3>
+                <p class="muted" style="margin-top:6px;">Används för den 3-stegs verifieringsprocessen för inkommande fakturor.</p>
             </div>
         </div>
         <form class="logbook-form" method="post" action="{{ url_for('project.set_invoice_approvers', pid=project.id) }}">
             <div class="logbook-form__grid">
                 <label class="logbook-form__field">
-                    <span>Team leader</span>
+                    <span>Teamledare</span>
                     <select name="team_leader_user_id">
-                        <option value="">(not set)</option>
+                        <option value="">(inte satt)</option>
                         {% for u in users or [] %}
                           <option value="{{ u.user_id }}" {% if invoice_approvers and invoice_approvers.team_leader_user_id and invoice_approvers.team_leader_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
                         {% endfor %}
                     </select>
                 </label>
                 <label class="logbook-form__field">
-                    <span>Project manager</span>
+                    <span>Projektledare</span>
                     <select name="project_manager_user_id">
-                        <option value="">(not set)</option>
+                        <option value="">(inte satt)</option>
                         {% for u in users or [] %}
                           <option value="{{ u.user_id }}" {% if invoice_approvers and invoice_approvers.project_manager_user_id and invoice_approvers.project_manager_user_id|string == u.user_id|string %}selected{% endif %}>{{ u.username }}</option>
                         {% endfor %}
@@ -117,109 +192,24 @@
                 </label>
             </div>
             <div class="logbook-form__actions">
-                <button class="btn btn--primary btn--icon" type="submit" title="Save" aria-label="Save">
+                <button class="btn btn--primary btn--icon" type="submit" title="Spara" aria-label="Spara">
                     <svg class="hi-icon" aria-hidden="true"><use href="#hi-save"></use></svg>
-                    <span class="sr-only">Save</span>
+                    <span class="sr-only">Spara</span>
                 </button>
             </div>
         </form>
     </section>
     {% endif %}
 
-    <div id="clientCreateModal" class="modal modal--hidden">
-        <div class="modal-dialog">
-            <button class="modal-close" type="button" id="clientCreateCloseBtn" title="Stäng" aria-label="Stäng">
-                <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
-                <span class="sr-only">Stäng</span>
-            </button>
-            <div>
-                <p class="logbook-card__eyebrow">Kund</p>
-                <h3 class="logbook-card__title">Skapa kund</h3>
-            </div>
-            <form id="clientCreateForm" class="logbook-form">
-                <div class="logbook-form__grid">
-                    <label class="logbook-form__field">
-                        <span>Namn</span>
-                        <input name="fullname" autocomplete="name" required>
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>E-post</span>
-                        <input name="email_address" type="email" autocomplete="email" required>
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Telefon</span>
-                        <input name="phone_number" autocomplete="tel">
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Status</span>
-                        <select name="status">
-                            <option value="active" selected>Aktiv</option>
-                            <option value="inactive">Inaktiv</option>
-                        </select>
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Kundtyp</span>
-                        <input name="client_type" placeholder="t.ex. Privat / Företag">
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Företag</span>
-                        <input name="company_name" placeholder="Företagsnamn">
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Företagsstatus</span>
-                        <select name="company_status">
-                            <option value="" selected>-</option>
-                            <option value="active">Aktiv</option>
-                            <option value="inactive">Inaktiv</option>
-                        </select>
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Område</span>
-                        <select name="area_id" id="clientAreaSelect">
-                            <option value="" selected>-</option>
-                        </select>
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Kontaktperson namn</span>
-                        <input name="contact_name" autocomplete="name">
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Kontaktperson e-post</span>
-                        <input name="contact_email" type="email" autocomplete="email">
-                    </label>
-                    <label class="logbook-form__field">
-                        <span>Kontaktperson telefon</span>
-                        <input name="contact_phone" autocomplete="tel">
-                    </label>
-                </div>
-                <label class="logbook-form__field logbook-form__field--wide">
-                    <span>Noteringar</span>
-                    <textarea name="notes" rows="3"></textarea>
-                </label>
-                <div id="clientCreateNotice" class="logbook__notice" hidden></div>
-                <div class="logbook-form__actions">
-                    <button class="btn btn--secondary btn--icon" type="button" id="clientCreateCancelBtn" title="Avbryt" aria-label="Avbryt">
-                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-cancel"></use></svg>
-                        <span class="sr-only">Avbryt</span>
-                    </button>
-                    <button class="btn btn--primary btn--icon" type="submit" title="Skapa" aria-label="Skapa">
-                        <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
-                        <span class="sr-only">Skapa</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <section class="logbook-card">
+    <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
-                <p class="logbook-card__eyebrow">Issues</p>
-                <h3 class="logbook-card__title">Senaste issues</h3>
+                <p class="logbook-card__eyebrow">Ärenden</p>
+                <h3 class="logbook-card__title">Senaste ärenden</h3>
             </div>
-            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Hantera issues" aria-label="Hantera issues">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/issues" title="Hantera ärenden" aria-label="Hantera ärenden">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-bug"></use></svg>
-                <span class="sr-only">Hantera issues</span>
+                <span class="sr-only">Hantera ärenden</span>
             </a>
         </div>
         <div class="logbook-table">
@@ -237,12 +227,20 @@
                 <span>{{ i.owner_name or "Okänd" }}</span>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga issues registrerade.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Ärenden</p>
+                <h4 class="empty-state__title">Inga ärenden ännu</h4>
+                <p class="empty-state__text">Lägg till ett första ärende för att visa uppföljning, ansvar och status i projektflödet.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/issues">Öppna ärenden</a>
+                    <a class="btn" href="/project/{{ project.id }}/schedule">Visa tidsplan</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>
 
-    <section class="logbook-card">
+    <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Dagbok</p>
@@ -273,12 +271,20 @@
                 </span>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga dagboksnoteringar.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Dagbok</p>
+                <h4 class="empty-state__title">Inga dagboksnoteringar ännu</h4>
+                <p class="empty-state__text">Skapa en första anteckning för att visa daglig uppföljning, framdrift och hinder i projektet.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/diary">Öppna dagbok</a>
+                    <a class="btn" href="/project/{{ project.id }}/issues">Visa ärenden</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>
 
-    <section class="logbook-card">
+    <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Avvikelser</p>
@@ -302,7 +308,15 @@
                 <span>{{ d.impact or "-" }}</span>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga avvikelser registrerade.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Avvikelser</p>
+                <h4 class="empty-state__title">Inga avvikelser ännu</h4>
+                <p class="empty-state__text">Registrera en första avvikelse för att kunna visa risker, påverkan och åtgärder i projektets uppföljning.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/deviations">Öppna avvikelser</a>
+                    <a class="btn" href="/project/{{ project.id }}/details">Till projektet</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

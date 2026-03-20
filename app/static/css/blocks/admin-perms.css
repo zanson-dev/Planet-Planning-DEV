@@ -9,6 +9,10 @@
   gap: 12px;
 }
 
+.admin-perms__hero {
+  margin-bottom: 18px;
+}
+
 .admin-perms__subtitle {
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.72);
@@ -21,13 +25,12 @@
 }
 
 .admin-perms__sidebar {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.10);
   border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 520px;
+  padding: 0;
 }
 
 .admin-perms__search {
@@ -115,8 +118,6 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.08);
   border-radius: 14px;
 }
 
@@ -130,8 +131,6 @@
 
 .admin-perms__table {
   margin-top: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.10);
   border-radius: 14px;
   overflow: hidden;
 }

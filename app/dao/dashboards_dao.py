@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 class DashboardsDAO:
@@ -9,7 +9,7 @@ class DashboardsDAO:
         self.db = db
 
     def _now(self):
-        return datetime.utcnow().replace(microsecond=0).isoformat()
+        return datetime.now(UTC).replace(microsecond=0).isoformat()
 
     def get(self, dashboard_id):
         return self.db.execute(

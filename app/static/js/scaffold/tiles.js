@@ -9,20 +9,31 @@
   function flattenNavigation(nav) {
     const byId = new Map();
     const byRoute = new Map(); // pathname -> item
+    const trailsById = new Map();
+    const trailsByRoute = new Map();
     const leaves = [];
 
-    function walk(items) {
+    function walk(items, trail = []) {
       for (const item of items || []) {
+        const nextTrail = trail.concat([
+          {
+            id: item.id,
+            label: item.label,
+            route: item.route || null,
+          },
+        ]);
         byId.set(item.id, item);
-        if (item.children && item.children.length) walk(item.children);
+        trailsById.set(item.id, nextTrail);
+        if (item.children && item.children.length) walk(item.children, nextTrail);
         else {
           byRoute.set(item.route, item);
+          trailsByRoute.set(item.route, nextTrail);
           leaves.push(item);
         }
       }
     }
     walk(nav.sidebar || []);
-    return { byId, byRoute, leaves };
+    return { byId, byRoute, leaves, trailsById, trailsByRoute };
   }
 
   function now() {
@@ -153,6 +164,8 @@
       this.maxPanels = getMaxPanels(nav);
       this.rootEl = null;
       this.breadcrumbEl = null;
+      this.sectionEl = null;
+      this.summaryEl = null;
       this.dropIndicator = null;
       this.cache = new Map(); // route -> html
       this._scriptInFlight = new Map();
@@ -163,9 +176,11 @@
       this._resize = null;
     }
 
-    init(rootEl, breadcrumbEl) {
+    init(rootEl, breadcrumbEl, sectionEl, summaryEl) {
       this.rootEl = rootEl;
       this.breadcrumbEl = breadcrumbEl;
+      this.sectionEl = sectionEl;
+      this.summaryEl = summaryEl;
       this.dropIndicator = document.createElement("div");
       this.dropIndicator.className = "tile-drop-indicator";
       document.body.appendChild(this.dropIndicator);
@@ -332,6 +347,19 @@
       if (this.navIndex.byRoute.has(p)) return this.navIndex.byRoute.get(p);
       if (p.endsWith("/") && this.navIndex.byRoute.has(p.slice(0, -1))) return this.navIndex.byRoute.get(p.slice(0, -1));
       if (!p.endsWith("/") && this.navIndex.byRoute.has(p + "/")) return this.navIndex.byRoute.get(p + "/");
+      let best = null;
+      let bestLen = -1;
+      for (const [route, item] of this.navIndex.byRoute.entries()) {
+        const normalizedRoute = normalizePathname(route);
+        if (normalizedRoute === "/") continue;
+        if (p === normalizedRoute || p.startsWith(`${normalizedRoute}/`)) {
+          if (normalizedRoute.length > bestLen) {
+            best = item;
+            bestLen = normalizedRoute.length;
+          }
+        }
+      }
+      if (best) return best;
       return null;
     }
 
@@ -563,10 +591,58 @@
       return html.length > 0;
     }
 
+    routeHintForSection(sectionId) {
+      const hints = {
+        projects: "Hantera planering, ekonomi och produktion utan att lämna workspace-läget.",
+        time: "Fortsätt i tidflödet för registrering, uppföljning och resurskontroll.",
+        dashboards: "Växla till visualiseringar när du behöver överblick eller demo-ready storytelling.",
+        manage_clients: "Arbeta vidare med klientrelationer, rapporter och kommersiell uppföljning.",
+        invoices: "Följ fakturaflödet från inkommande granskning till utgående leverans.",
+        human_resources: "Fortsätt med personalflöden, onboarding och HR-uppföljning.",
+        config: "Justera system, roller och settings från samma kontrollcenter.",
+        home: "Starta i command center och gå vidare till rätt operativa modul.",
+      };
+      return hints[sectionId] || "Fortsätt i den aktiva panelen eller öppna en ny vy för nästa steg.";
+    }
+
+    trailForMeta(meta) {
+      if (!meta) return [];
+      if (meta.navId && this.navIndex.trailsById.has(meta.navId)) {
+        return this.navIndex.trailsById.get(meta.navId) || [];
+      }
+      const item = this.findNavByPathname(splitRoute(meta.route).pathname);
+      if (item?.id && this.navIndex.trailsById.has(item.id)) {
+        return this.navIndex.trailsById.get(item.id) || [];
+      }
+      return [];
+    }
+
     updateBreadcrumb() {
-      if (!this.breadcrumbEl) return;
+      if (!this.breadcrumbEl && !this.sectionEl && !this.summaryEl) return;
       const meta = this.state.activePanelId ? this.state.panels[this.state.activePanelId] : null;
-      this.breadcrumbEl.textContent = meta ? meta.title : "";
+      if (!meta) {
+        if (this.sectionEl) this.sectionEl.textContent = "Workspace Overview";
+        if (this.breadcrumbEl) this.breadcrumbEl.textContent = "Välj en operativ yta";
+        if (this.summaryEl) {
+          this.summaryEl.textContent = "Öppna Projekt, Dashboards eller Settings för att fortsätta i rätt arbetsflöde.";
+        }
+        return;
+      }
+
+      const trail = this.trailForMeta(meta);
+      const section = trail[0] || null;
+      const labels = trail.map((entry) => entry.label).filter(Boolean);
+      const breadcrumb = labels.length ? `${labels.join(" / ")} / ${meta.title}` : meta.title;
+
+      if (this.sectionEl) {
+        this.sectionEl.textContent = section?.label || "Aktiv panel";
+      }
+      if (this.breadcrumbEl) {
+        this.breadcrumbEl.textContent = breadcrumb;
+      }
+      if (this.summaryEl) {
+        this.summaryEl.textContent = this.routeHintForSection(section?.id);
+      }
     }
 
     renderActiveState() {
@@ -669,6 +745,18 @@
         } else {
           this.loadDynamicScript("/static/js/gantt.js", `gantt_${panelId}`).catch(() => toast("Failed to load gantt.js"));
         }
+      }
+
+      // Clients page uses fragment-safe initializer from a dedicated script.
+      if (bodyEl.querySelector(".client-table")) {
+        this.loadDynamicScript("/static/js/clients.js", `clients_${panelId}`).catch(() => {
+          toast("Failed to load clients.js");
+        });
+      }
+      if (bodyEl.querySelector(".companies-table")) {
+        this.loadDynamicScript("/static/js/companies.js", `companies_${panelId}`).catch(() => {
+          toast("Failed to load companies.js");
+        });
       }
 
       window.dispatchEvent(new CustomEvent("scaffold:fragmentLoaded", { detail: { panelId, route, root: bodyEl } }));
@@ -1039,9 +1127,11 @@
     init(nav) {
       const root = U.qs("[data-tiles-root]");
       const breadcrumb = U.qs("[data-ws-breadcrumb]");
+      const section = U.qs("[data-ws-section]");
+      const summary = U.qs("[data-ws-summary]");
       if (!root) return;
       this.workspace = new TilesWorkspace(nav);
-      this.workspace.init(root, breadcrumb);
+      this.workspace.init(root, breadcrumb, section, summary);
     },
     openRoute(route, opts) {
       this.workspace?.openRoute(route, opts);

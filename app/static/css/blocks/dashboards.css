@@ -1,5 +1,5 @@
 .dashboards {
-    padding: 16px 0 40px;
+    padding: 10px 0 40px;
 }
 
 .dashboards__header {
@@ -35,10 +35,11 @@
 .dashboards__search {
     width: 100%;
     max-width: 420px;
-    padding: 10px 12px;
-    border-radius: 10px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
     border: 1px solid var(--border);
-    background: var(--bg-alt);
+    background: rgba(8, 16, 34, 0.8);
     color: var(--text-main);
 }
 
@@ -58,6 +59,10 @@
     margin-top: 18px;
 }
 
+.dashboards--view .dashboards__grid--view {
+    min-height: 260px;
+}
+
 .dashboards--view .widget-card__menu,
 .dashboards--view .widget-card__resize {
     display: none;
@@ -73,16 +78,27 @@
 }
 
 .dashboard-card {
-    padding: 16px;
-    background: linear-gradient(140deg, rgba(17, 30, 58, 0.9), rgba(12, 20, 40, 0.9));
+    position: relative;
+    overflow: hidden;
+    padding: 18px;
+    background:
+        linear-gradient(140deg, rgba(17, 30, 58, 0.92), rgba(12, 20, 40, 0.88)),
+        radial-gradient(circle at top right, rgba(109, 177, 255, 0.14), transparent 30%);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 24px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-height: 180px;
-    box-shadow: 0 14px 24px rgba(4, 7, 15, 0.35);
-    animation: dash-fade 0.35s ease;
+    box-shadow: var(--shadow-card);
+    animation: dash-fade 0.45s ease;
+    transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-panel);
 }
 
 .dashboard-card__header {
@@ -107,9 +123,10 @@
     align-items: center;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(58, 111, 218, 0.2);
+    background: rgba(58, 111, 218, 0.16);
     color: var(--accent);
     font-size: 12px;
+    border: 1px solid rgba(109, 177, 255, 0.16);
 }
 
 .dashboard-card__meta {
@@ -143,9 +160,9 @@
 .dashboard-modal__input,
 .dashboard-modal__textarea {
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: 14px;
     border: 1px solid var(--border);
-    background: var(--bg-alt);
+    background: rgba(8, 16, 34, 0.82);
     color: var(--text-main);
 }
 

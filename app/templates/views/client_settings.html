@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/project-list.css">
+<link rel="stylesheet" href="/static/css/blocks/project-edit.css">
+<style>
+  .mc-shell { max-width: 1500px; margin: 0 auto; }
+  .mc-card { border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .mc-grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="project-list mc-shell">
+  <div class="wrapper project-list__header" style="width:100%; margin:0 0 12px; max-width:none; justify-content:space-between; align-items:center;">
+    <h2 class="project-list-page__title">Klientinställningar</h2>
+    <p class="muted">Styrning för kundprocessen: avtal, pipeline och uppföljning.</p>
+  </div>
+
+  {% if saved %}
+  <section style="width:100%; margin:0 0 12px;"><div class="logbook__notice">Inställningar sparade.</div></section>
+  {% endif %}
+
+  <section class="mc-card" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Operativa parametrar</h3>
+    <form class="logbook-form" method="post" action="{{ url_for('manage_clients_page.client_settings_save') }}">
+      <div class="mc-grid">
+        <label class="logbook-form__field"><span>Standard varseldagar för förnyelse</span><input type="number" min="1" name="default_renewal_notice_days" value="{{ settings.default_renewal_notice_days }}"></label>
+        <label class="logbook-form__field"><span>Standard giltighetstid offert (dagar)</span><input type="number" min="1" name="default_quote_valid_days" value="{{ settings.default_quote_valid_days }}"></label>
+        <label class="logbook-form__field"><span>Tröskel högvärdesaffär (kr)</span><input type="number" min="0" step="1" name="high_value_threshold" value="{{ settings.high_value_threshold }}"></label>
+        <label class="logbook-form__field"><span>Uppföljningsintervall pipeline (dagar)</span><input type="number" min="1" name="pipeline_followup_days" value="{{ settings.pipeline_followup_days }}"></label>
+        <label class="logbook-form__field"><span>Standard avtalsstatus</span>
+          <select name="default_contract_status">
+            {% for s in ['draft','signed','active','on_hold'] %}
+              <option value="{{ s }}" {% if settings.default_contract_status == s %}selected{% endif %}>
+                {% if s == 'draft' %}Utkast{% elif s == 'signed' %}Signerat{% elif s == 'active' %}Aktivt{% elif s == 'on_hold' %}Pausat{% else %}{{ s }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="logbook-form__grid" style="margin-top:10px;">
+        <label class="logbook-form__field" style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="require_company_on_contract" value="1" {% if settings.require_company_on_contract == '1' %}checked{% endif %}><span>Kräv företag på avtal</span></label>
+        <label class="logbook-form__field" style="display:flex; align-items:center; gap:8px;"><input type="checkbox" name="enable_risk_review" value="1" {% if settings.enable_risk_review == '1' %}checked{% endif %}><span>Aktivera riskgranskning innan signering</span></label>
+      </div>
+
+      <div class="logbook-form__actions" style="margin-top:10px;"><button class="btn btn--primary" type="submit">Spara inställningar</button></div>
+    </form>
+  </section>
+
+  <section class="mc-card" style="width:100%; max-width:none;">
+    <h3 style="margin-top:0;">Rekommenderad process för entreprenad</h3>
+    <ol style="margin:0; padding-left:20px; display:grid; gap:6px;">
+      <li>Kvalificera lead med beslutsfattare, budget och tidplan.</li>
+      <li>Definiera risker: arbetsmiljö, materialpriser, tillstånd, gränsdragning.</li>
+      <li>Sätt avtal med tydlig scope och förändringshantering (ÄTA).</li>
+      <li>Planera fakturamilstolpar kopplat till produktionsplan.</li>
+      <li>Följ upp pipeline veckovis och eskalera högvärdesaffärer.</li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

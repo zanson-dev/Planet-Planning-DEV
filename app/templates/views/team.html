@@ -5,6 +5,8 @@
 <link rel="stylesheet" href="/static/css/blocks/forms.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 {% endblock %}
 
 {% block back_button %}{% endblock %}
@@ -12,12 +14,20 @@
 {% block content %}
 <section class="layout-page">
   <div class="wrapper wrapper--full">
-    <header class="layout-section">
-      <h2>Team</h2>
-      <p style="opacity:.8; margin-top: 6px;">Skapa och hantera team.</p>
+    <header class="ops-shell__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Operations Control Surface</p>
+          <h2 class="ops-shell__title">Team Command Deck</h2>
+          <p class="ops-shell__subtitle">Bygg teamstrukturen som binder ihop bemanning, ansvar och operativa områden. Den här ytan ska nu kännas som en riktig organisationsyta, inte bara ett enkelt formulär över en tabell.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Team and area orchestration</div>
+        </div>
+      </div>
     </header>
 
-    <section class="layout-section">
+    <section class="layout-section ops-shell__surface ops-shell__surface--padded">
       <form method="post" action="/team/add" class="forms">
         <div class="forms__row">
           <label class="forms__label" for="team_name">Teamnamn</label>
@@ -37,7 +47,18 @@
       </form>
     </section>
 
-    <section class="layout-section">
+    <section class="layout-section ops-shell__surface ops-shell__surface--padded">
+      {% if not (teams or []) %}
+      <div class="empty-state" style="margin-bottom: 16px;">
+        <p class="empty-state__eyebrow">Team</p>
+        <h3 class="empty-state__title">Inga team ännu</h3>
+        <p class="empty-state__text">Skapa ett team för att kunna visa bemanning, struktur och hur arbetet organiseras i prototypen.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="/team">Skapa team</a>
+          <a class="btn" href="/hr/employees">Visa medarbetare</a>
+        </div>
+      </div>
+      {% endif %}
       <table class="overview-table" style="width:100%;">
         <thead>
           <tr class="overview-row overview-row--header">
@@ -55,7 +76,7 @@
           </tr>
           {% else %}
           <tr class="overview-row">
-            <td class="overview-table__cell" colspan="3" style="opacity:.8;">Inga team ännu.</td>
+            <td class="overview-table__cell" colspan="3" style="opacity:.8;">Teamlistan är tom. Skapa ett team för att koppla ihop medarbetare och områden.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -64,4 +85,3 @@
   </div>
 </section>
 {% endblock %}
-

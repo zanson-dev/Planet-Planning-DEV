@@ -4,6 +4,7 @@ import time
 from flask import current_app, g, has_request_context, session
 import yaml
 
+from scaffold.diagnostics import record_current_warning
 from scaffold.permissions import filter_nav, user_roles
 from scripts.validateYAML import validate_nav
 
@@ -32,7 +33,9 @@ def _count(db, sql: str, params=()) -> int:
         if not row:
             return 0
         return int(row[0] or 0)
-    except Exception:
+    except Exception as exc:
+        record_current_warning("RUNTIME_WARNINGS", "scaffold_badges", exc)
+        current_app.logger.warning("[ScaffoldNavigation] Badge query failed for sql=%s: %s", sql, exc)
         return 0
 
 
@@ -69,7 +72,9 @@ def _resolve_badge_value(db, badge):
     if fn:
         try:
             return int(fn() or 0)
-        except Exception:
+        except Exception as exc:
+            record_current_warning("RUNTIME_WARNINGS", "scaffold_badges", exc)
+            current_app.logger.warning("[ScaffoldNavigation] Badge provider failed for key=%s: %s", key, exc)
             return 0
 
     return badge
@@ -85,6 +90,29 @@ def _apply_badges(items, db):
         if children:
             it["children"] = _apply_badges(children, db)
         out.append(it)
+    return out
+
+
+def _feature_enabled(flag_name: str | None) -> bool:
+    if not flag_name:
+        return True
+    try:
+        return bool(current_app.config.get(flag_name, True))
+    except Exception:
+        return True
+
+
+def _filter_by_feature_flags(items):
+    out = []
+    for item in items or []:
+        flag_name = item.get("feature_flag")
+        if not _feature_enabled(flag_name):
+            continue
+        current = dict(item)
+        children = current.get("children") or []
+        if children:
+            current["children"] = _filter_by_feature_flags(children)
+        out.append(current)
     return out
 
 
@@ -116,7 +144,13 @@ def _load_user_settings(db) -> dict:
         settings = SettingsService(db).get(user_id) or {}
         if not isinstance(settings, dict):
             settings = {}
-    except Exception:
+    except Exception as exc:
+        record_current_warning("RUNTIME_WARNINGS", "scaffold_user_settings", exc)
+        current_app.logger.warning(
+            "[ScaffoldNavigation] Failed to load user settings for user_id=%s: %s",
+            user_id,
+            exc,
+        )
         settings = {}
 
     g._scaffold_user_settings = settings
@@ -173,6 +207,7 @@ def load_navigation_live() -> dict:
 
     except Exception as e:
         _NAV_CACHE["error"] = str(e)
+        record_current_warning("RUNTIME_WARNINGS", "scaffold_navigation", e)
         if _NAV_CACHE["data"] is not None:
             return _NAV_CACHE["data"]
         raise
@@ -185,7 +220,8 @@ def get_filtered_navigation() -> dict:
     roles = user_roles()
     nav = dict(raw)
     nav["settings"] = dict(raw.get("settings") or {})
-    nav["sidebar"] = filter_nav(raw.get("sidebar") or [], roles)
+    nav["sidebar"] = _filter_by_feature_flags(raw.get("sidebar") or [])
+    nav["sidebar"] = filter_nav(nav["sidebar"], roles)
 
     db = None
     if has_request_context():

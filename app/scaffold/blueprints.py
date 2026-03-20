@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Register blueprints
 from flask import g, redirect, render_template, session
 from views.auth.auth_views import auth_bp
@@ -117,4 +118,13 @@ def register_blueprints(app):
             "grand_total": 0,
         }
         return render_template("views/kalkyl.html", summary=summary, calc_rows=[])
+=======
+from scaffold.blueprint_registry import register_all_blueprints
+from scaffold.shell_routes import register_shell_routes
+
+
+def register_blueprints(app):
+    register_all_blueprints(app)
+    register_shell_routes(app)
+>>>>>>> Stashed changes
     

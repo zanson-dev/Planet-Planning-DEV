@@ -1,6 +1,10 @@
 (() => {
     let state = window.LOGBOOK_DATA || {};
     let projectId = state.projectId;
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
 
     const setNotice = (id, message) => {
         const el = document.getElementById(id);
@@ -76,7 +80,7 @@
                 const method = isUpdate ? "PUT" : "POST";
                 const res = await fetch(url, {
                     method,
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();
@@ -258,6 +262,7 @@
                     try {
                         const res = await fetch(`/project/diary/${diaryId}`, {
                             method: "DELETE",
+                            headers: { "X-CSRF-Token": csrfToken() },
                         });
                         if (res.ok) {
                             const row = document.querySelector(`[data-diary="${diaryId}"]`);
@@ -294,6 +299,7 @@
         try {
             await fetch(`/project/diary/${diaryId}/images`, {
                 method: "POST",
+                headers: { "X-CSRF-Token": csrfToken() },
                 body: fd,
             });
         } catch (err) {
@@ -330,7 +336,10 @@
     const deleteImage = async (imageId, node) => {
         if (!imageId) return;
         try {
-            const res = await fetch(`/project/diary/image/${imageId}`, { method: "DELETE" });
+            const res = await fetch(`/project/diary/image/${imageId}`, {
+                method: "DELETE",
+                headers: { "X-CSRF-Token": csrfToken() },
+            });
             if (res.ok) {
                 node?.remove();
             }

@@ -41,9 +41,11 @@
       "main-actions",
       "main-section",
       "auth",
-      "forms",
-      "ppp"
+      "forms"
     ] %}
+    {% if feature_flags.ppp %}
+      {% set bem_blocks = bem_blocks + ["ppp"] %}
+    {% endif %}
 
     {% for block in bem_blocks %}
       <link rel="stylesheet" href="/static/css/blocks/{{ block }}.css" />
@@ -64,7 +66,7 @@
       {% include "partials/scaffold_sidebar.html" %}
       {% include "partials/scaffold_workspace.html" %}
     </div>
-    {% if session.get("user") %}
+    {% if session.get("user") and feature_flags.ppp %}
       {% include "components/ppp-widget.html" %}
     {% endif %}
 
@@ -99,7 +101,10 @@
     <script src="/static/js/admin_roles.js"></script>
     <script src="/static/js/admin_permissions.js"></script>
     <script src="/static/js/system_timers.js"></script>
+    {% if feature_flags.invoices %}
     <script src="/static/invoices/invoices.js"></script>
+    {% endif %}
+    {% if feature_flags.dashboards %}
     <script src="/static/js/dashboards/dashboards-state.js"></script>
     <script src="/static/js/dashboards/utils-grid.js"></script>
     <script src="/static/js/dashboards/widget-renderers.js"></script>
@@ -108,8 +113,11 @@
     <script src="/static/js/dashboards/dashboards-page.js"></script>
     <script src="/static/js/dashboards/dashboard-view.js"></script>
     <script src="/static/js/dashboards/dashboard-builder.js"></script>
+    {% endif %}
+    {% if feature_flags.ppp %}
     <script src="/static/js/ppp/ppp-state.js"></script>
     <script src="/static/js/ppp/ppp-api.js"></script>
     <script src="/static/js/ppp/ppp-widget.js"></script>
+    {% endif %}
   </body>
 </html>

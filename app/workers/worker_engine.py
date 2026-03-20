@@ -2,7 +2,7 @@ import sqlite3
 import threading
 import time
 
-from config import DB_FILE, ENABLE_WORKERS, WORKER_INTERVAL_SECONDS
+from config import DB_FILE, WORKER_INTERVAL_SECONDS, _env_flag
 from context_engine import set_context
 from workers.jobs import (
     auto_progress_update,
@@ -45,7 +45,7 @@ def worker_loop():
 
 def start_worker():
     """Start the worker in a background daemon thread."""
-    if not ENABLE_WORKERS:
+    if not _env_flag("ENABLE_WORKERS", "1"):
         print("[Worker] Workers disabled (ENABLE_WORKERS=0).")
         return
     t = threading.Thread(target=worker_loop, daemon=True)

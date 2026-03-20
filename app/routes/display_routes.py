@@ -6,6 +6,7 @@ from dao.display_routes_dao import DisplayRoutesDAO
 from services.dashboards_service import DashboardsService
 from services.permissions_service import PermissionsService
 from services.widgets_service import WidgetsService
+from utils.csrf import validate_csrf
 
 
 display_bp = Blueprint("display_routes", __name__)
@@ -23,6 +24,7 @@ def dashboard_display(route_slug):
     display = dao.get_by_slug(route_slug)
     if not display:
         abort(404)
+    display = dict(display)
     dashboard_id = display["dashboard_id"]
     perms = PermissionsService(g.db)
     user_id = perms.user_id()
@@ -39,6 +41,8 @@ def dashboard_display(route_slug):
         if session.get(session_key):
             pin_ok = True
         else:
+            if request.method == "POST" and not validate_csrf():
+                abort(400, "invalid csrf token")
             provided = (request.form.get("pin") or request.args.get("pin") or "").strip()
             if provided:
                 pin_ok = _hash_pin(provided) == display.get("pin_hash")

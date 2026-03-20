@@ -40,15 +40,28 @@
     <button class="sb-toggle" type="button" data-sidebar-toggle aria-label="Toggle sidebar" aria-pressed="false">
       <span class="sb-toggle-icon" aria-hidden="true"></span>
     </button>
-    <div class="sb-brand" aria-hidden="true">
-      <span class="sb-brand-dot"></span>
-      <span class="sb-brand-text">
-        {{ (navigation.settings.app_title if navigation.settings and navigation.settings.app_title else app_name or "Kalkyl") }}
-      </span>
+    <div class="sb-brand">
+      <span class="sb-brand-dot" aria-hidden="true"></span>
+      <div class="sb-brand-copy">
+        <p class="sb-brand-eyebrow">Workspace Command</p>
+        <span class="sb-brand-text">
+          {{ (navigation.settings.app_title if navigation.settings and navigation.settings.app_title else app_name or "Kalkyl") }}
+        </span>
+      </div>
     </div>
   </div>
 
+  <div class="sb-overview">
+    <p class="sb-overview-eyebrow">Operativ Navigation</p>
+    <p class="sb-overview-title">Bygg ditt arbetsflöde med paneler, flyouts och flera samtidiga vyer.</p>
+  </div>
 
+  <section class="sb-spotlight" aria-label="Aktiv sektion">
+    <p class="sb-spotlight-eyebrow">Active Focus</p>
+    <p class="sb-spotlight-section" data-sb-section>Workspace Overview</p>
+    <p class="sb-spotlight-title" data-sb-title>Välj en operativ yta</p>
+    <p class="sb-spotlight-text" data-sb-summary>Öppna Projekt, Dashboards eller Settings för att fortsätta i rätt arbetsflöde.</p>
+  </section>
 
   <nav class="sb-nav" role="navigation">
     {{ render_items(navigation.sidebar) }}

@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Procurement</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Visa leverantörer, underentreprenörer och inköpsstatus som egen del av projektets enterprise-struktur.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/contract">Till contract</a>
+            <a class="btn btn--secondary" href="/invoices/incoming">Till incoming invoices</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project procurement">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa inköp och UE som projektfunktion</h3>
+        <p class="demo-guide__text">Använd den här vyn för att knyta ihop leverantörer, underentreprenörer och inkommande fakturaflöden med projektets ekonomi och genomförande.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/invoices/incoming">Visa incoming invoices</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/budget">Visa project finance</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/structure">Till project structure</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Procurement Summary</p>
+                <h3 class="logbook-card__title">Inköpsöversikt</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Objekt</span>
+                <span>Aktiva</span>
+                <span>Pending</span>
+                <span>Totalt värde</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.items }}</span>
+                <span>{{ summary.active }}</span>
+                <span>{{ summary.pending }}</span>
+                <span>{{ summary.value }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Suppliers & Subcontractors</p>
+                <h3 class="logbook-card__title">Projektets procurementyta</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Aktör</span>
+                <span>Kategori</span>
+                <span>Typ</span>
+                <span>Status</span>
+                <span>Referens</span>
+                <span>Värde</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in procurement_items %}
+            <div class="logbook-table__row">
+                <span>{{ row.supplier }}</span>
+                <span>{{ row.category }}</span>
+                <span>{{ row.type }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.purchase_ref }}</span>
+                <span>{{ row.value }}</span>
+                <span>{{ row.next_step }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Procurement</p>
+                <h4 class="empty-state__title">Inga leverantörer eller UE ännu</h4>
+                <p class="empty-state__text">Lägg till leverantörer, UE eller inköpsordrar för att visa procurement som egen projektdel i enterprise-strukturen.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

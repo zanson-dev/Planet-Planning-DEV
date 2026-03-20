@@ -1,12 +1,18 @@
 <main class="workspace" data-workspace>
   <div class="ws-topbar" role="toolbar" aria-label="Workspace controls">
-    <div class="ws-breadcrumb" data-ws-breadcrumb aria-live="polite"></div>
+    <div class="ws-context">
+      <p class="ws-context-eyebrow">Legendary Workspace</p>
+      <div class="ws-context-meta">
+        <span class="ws-context-section" data-ws-section>Workspace Overview</span>
+        <div class="ws-breadcrumb" data-ws-breadcrumb aria-live="polite">Välj en operativ yta</div>
+      </div>
+      <p class="ws-context-summary" data-ws-summary>Öppna Projekt, Dashboards eller Settings för att fortsätta i rätt arbetsflöde.</p>
+    </div>
     <div class="ws-actions">
-      <button class="ws-btn" type="button" data-ws-new-panel title="New panel">New panel</button>
-      <button class="ws-btn" type="button" data-ws-reset title="Reset layout">Reset</button>
+      <button class="ws-btn ws-btn--primary" type="button" data-ws-new-panel title="New panel">Ny panel</button>
+      <button class="ws-btn" type="button" data-ws-reset title="Reset layout">Reset layout</button>
     </div>
   </div>
 
   <section class="tiles-root" data-tiles-root aria-label="Workspace panels"></section>
 </main>
-

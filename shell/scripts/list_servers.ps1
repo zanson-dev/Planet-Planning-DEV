@@ -5,7 +5,11 @@ $repoRoot = Resolve-Path (Join-Path $scriptDir "..\\..")
 Set-Location $repoRoot
 
 $flaskPort = if ($env:FLASK_PORT) { [int]$env:FLASK_PORT } else { 5000 }
+<<<<<<< Updated upstream
 $denoPort = if ($env:DENO_PORT) { [int]$env:DENO_PORT } else { 8000 }
+=======
+$flaskHost = if ($env:FLASK_HOST) { $env:FLASK_HOST } else { "127.0.0.1" }
+>>>>>>> Stashed changes
 
 function Get-ListeningConnections([int]$port) {
   if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
@@ -45,6 +49,28 @@ function Truncate([string]$text, [int]$limit = 200) {
   return $text.Substring(0, $limit) + "..."
 }
 
+function Show-HealthSummary([string]$hostName, [int]$port) {
+  $healthUrl = "http://$hostName`:$port/__health.json"
+  try {
+    $response = Invoke-RestMethod -Uri $healthUrl -Method Get -TimeoutSec 2
+  } catch {
+    return
+  }
+
+  $summary = if ($response.summary) { $response.summary } else { $null }
+  $warnings = @()
+  if ($response.warnings) {
+    $warnings = @($response.warnings)
+  }
+  $components = ($warnings | ForEach-Object { $_.component } | Where-Object { $_ } | Sort-Object -Unique) -join ","
+  if (-not $components) { $components = "-" }
+
+  $ok = if ($null -ne $response.ok) { [string]$response.ok } else { "unknown" }
+  $failedChecks = if ($summary) { $summary.failed_checks } else { 0 }
+  $warningCount = if ($summary) { $summary.warning_count } else { $warnings.Count }
+  Write-Host "Health: health.ok=$ok failed_checks=$failedChecks warnings=$warningCount warning_components=$components"
+}
+
 $flaskConns = Get-ListeningConnections $flaskPort
 $denoConns = Get-ListeningConnections $denoPort
 
@@ -71,6 +97,7 @@ function Write-ConnReport {
     $cmd = if ($proc) { Truncate $proc.CommandLine } else { "" }
     Write-Host "$role: PID=$pid NAME=$name CMD=$cmd"
   }
+  Show-HealthSummary -hostName $flaskHost -port $flaskPort
 }
 
 Write-ConnReport -role "Flask" -connections $flaskConns

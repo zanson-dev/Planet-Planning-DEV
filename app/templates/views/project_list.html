@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="/static/css/blocks/project-list.css">
 <link rel="stylesheet" href="/static/css/blocks/project-edit.css">
 <link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 <style>
 
 </style>
@@ -14,21 +16,42 @@
 {% block content %}
 
 <div class="project-list">
-
     {% include "modals/project/create.html" %}
     {% include "modals/project/edit.html" %}
-    
-    <!-- Actions -->
-    <div class="wrapper project-list__header" style="max-width: 1080px; width: 100%; margin: 0 auto 12px; justify-content: space-between; align-items: center;">
-        <h2 class="project-list-page__title">Alla projekt</h2>
-        <div class="project-list-page__actions"></div>
-    </div>
+    <section class="wrapper legendary-page legendary-reveal" style="max-width: 1080px;">
+        <section class="legendary-page__hero">
+            <div>
+                <p class="legendary-page__eyebrow">Project command</p>
+                <h2 class="legendary-page__title">Alla projekt</h2>
+                <p class="legendary-page__lead">Öppna aktiva projekt, gå vidare till tidsplan och ekonomi, och använd listan som primär startyta för demon.</p>
+            </div>
+            <div class="legendary-page__hero-actions project-list-page__actions"></div>
+        </section>
 
-    <div class="wrapper project-filter" style="max-width: 1080px;">
-        <input id="projectFilter" type="text" placeholder="Filtrera pa namn eller beskrivning" oninput="filterProjects()">  
-    </div>
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for projects">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Börja i projektlistan</h3>
+        <p class="demo-guide__text">Välj ett seedat projekt för att visa detaljvy, tidsplan, dagbok och budget i rätt ordning.</p>
+        <ol class="demo-guide__list">
+            <li>Öppna ett projekt som börjar med <strong>DEMO -</strong>.</li>
+            <li>Visa sedan detaljvy eller tidsplan för att gå vidare i projektflödet.</li>
+            <li>Fortsätt därefter till HR eller dashboards från demo-bannern ovan.</li>
+        </ol>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/hr">Fortsätt till HR</a>
+            {% if feature_flags.dashboards %}
+            <a class="demo-guide__action" href="/dashboards">Visa dashboards</a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
 
-    <!-- Action bar -->
+    <section class="legendary-panel">
+        <div class="project-filter" style="max-width: none; padding: 0; margin-top: 0;">
+            <input id="projectFilter" class="legendary-input" type="text" placeholder="Filtrera på namn eller beskrivning" oninput="filterProjects()">
+        </div>
+
     <div class="project-actions-bar">
         <button id="createProject" class="btn btn--primary btn--small btn--icon" title="Nytt projekt" aria-label="Nytt projekt" onclick="openProjectCreateModal()">
             <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
@@ -55,9 +78,20 @@
             <span class="sr-only">Ta bort</span>
         </button>
     </div>
+    </section>
 
-    <!-- Project table -->
-    <section class="section flex flex--col flex--center flex--gap-lg">
+    <section class="legendary-panel section flex flex--col flex--center flex--gap-lg">
+        {% if not project %}
+        <section class="empty-state" aria-label="Empty project state">
+            <p class="empty-state__eyebrow">Projekt</p>
+            <h3 class="empty-state__title">Inga projekt ännu</h3>
+            <p class="empty-state__text">Börja med att skapa ditt första projekt eller seeda demo-data om du vill visa ett färdigt flöde direkt.</p>
+            <div class="empty-state__actions">
+                <button class="btn btn--primary btn--small" type="button" onclick="openProjectCreateModal()">Skapa projekt</button>
+                <a class="btn btn--secondary btn--small" href="/dashboard">Till översikten</a>
+            </div>
+        </section>
+        {% endif %}
         <div class="project-list__grid" style="width: 100%;">
             <table class="project-table">
                 <thead>
@@ -91,6 +125,10 @@
                         </td>
                         <td class="project-table__start">{{ p.start_date or p.create_date or "-" }}</td>
                         <td class="project-table__end">{{ p.end_date or p.update_date or "-" }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="muted">Projektlistan är tom. Skapa ett projekt för att komma vidare.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -128,7 +166,7 @@
             <span>Ta bort</span>
         </button>
     </div>
-
+    </section>
 </div>
 {% block scripts %}
 <script src="/static/js/modal_project.js"></script>

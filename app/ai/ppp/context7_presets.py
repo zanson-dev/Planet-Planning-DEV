@@ -8,23 +8,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+from .sandbox import PPPSandboxError, ensure_within_ppp, resolve_ppp_path, safe_source_path
 
 
 def _resolve_path(value: str) -> Path:
-    path = Path(value.strip().strip('"')).expanduser()
-    if not path.is_absolute():
-        path = _repo_root() / path
-    return path
-
-
-def _safe_source_path(path: Path) -> str:
-    try:
-        return str(path.relative_to(_repo_root()))
-    except Exception:
-        return path.name
+    return ensure_within_ppp(value.strip().strip('"'))
 
 
 def _truncate_text(value: str, *, limit: int = 180) -> str:
@@ -58,15 +46,19 @@ def _sanitize_snippet(item: dict[str, Any]) -> dict[str, Any]:
 def load_context7_presets() -> dict[str, Any]:
     """Load and sanitize Context7 presets from the configured JSON file."""
     path_value = os.getenv("CONTEXT7_PRESETS_JSON") or os.getenv("CONFIG_CONTEXT7") or ""
-    if path_value:
-        path = _resolve_path(path_value)
-    else:
-        path = _repo_root() / "config" / "context7_presets.json"
+    try:
+        path = _resolve_path(path_value) if path_value else resolve_ppp_path("config", "context7_presets.json")
+    except PPPSandboxError as exc:
+        return {
+            "enabled": False,
+            "error": str(exc),
+            "snippets": [],
+        }
 
     if not path.exists():
         return {
             "enabled": False,
-            "error": f"Context7 presets not found: {_safe_source_path(path)}",
+            "error": f"Context7 presets not found: {safe_source_path(path)}",
             "snippets": [],
         }
 
@@ -75,7 +67,7 @@ def load_context7_presets() -> dict[str, Any]:
     except Exception as exc:
         return {
             "enabled": False,
-            "error": f"Context7 presets parse failed ({_safe_source_path(path)}): {exc}",
+            "error": f"Context7 presets parse failed ({safe_source_path(path)}): {exc}",
             "snippets": [],
         }
 
@@ -89,7 +81,7 @@ def load_context7_presets() -> dict[str, Any]:
     pagination = raw.get("pagination") if isinstance(raw, dict) else {}
     return {
         "enabled": True,
-        "source": _safe_source_path(path),
+        "source": safe_source_path(path),
         "total_tokens": raw.get("totalTokens") if isinstance(raw, dict) else None,
         "snippet_count": len(snippets),
         "has_next": bool(pagination.get("hasNext")) if isinstance(pagination, dict) else False,

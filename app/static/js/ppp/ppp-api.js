@@ -56,10 +56,30 @@
       });
   }
 
+  function getStatus(timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch("/api/ppp/status", { signal: controller.signal })
+      .then((res) => {
+        clearTimeout(timer);
+        if (!res.ok) {
+          return res.json().catch(() => ({})).then((data) => {
+            throw new Error(data.error || `PPP request failed (${res.status})`);
+          });
+        }
+        return res.json();
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        throw err;
+      });
+  }
+
   window.PPPApi = {
     sendMessage,
     getSuggestions,
     sendFeedback,
     getRepoWorkflow,
+    getStatus,
   };
 })();

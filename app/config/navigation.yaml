@@ -4,31 +4,40 @@ settings:
   default_route: /dashboard
 
 sidebar:
+<<<<<<< Updated upstream
   - id: dashboard
     label: Dashboard
     icon: layout-dashboard
     route: /dashboard
     fragment: dashboard.html
+=======
+  - id: home
+    label: Hem
+    icon: home
+    route: /homepage
+    fragment: homepage.html
+>>>>>>> Stashed changes
     allow_multi_panel: false
     roles: ["USER","ADMIN"]
 
   - id: dashboards
-    label: Dashboards
+    label: Instrumentpanel
     icon: dashboard
     route: /dashboards
+    feature_flag: FEATURE_DASHBOARDS_ENABLED
     roles: ["USER","ADMIN"]
 
 
 
   - id: projects
-    label: Projects
+    label: Projekt
     icon: folder
     badge: project_total_count
     allow_multi_panel: true
     roles: ["USER","ADMIN"]
     children:
       - id: active_projects
-        label: Active
+        label: Aktiva
         icon: folder
         route: /projects/active
         fragment: project_list.html
@@ -36,7 +45,7 @@ sidebar:
         allow_multi_panel: true
 
       - id: project_economy_overview
-        label: Economy overview
+        label: Ekonomisk Översikt
         icon: calculator
         route: /projects/active/economy
         fragment: project_economy_overview.html
@@ -44,32 +53,91 @@ sidebar:
         allow_multi_panel: true
 
       - id: archived_projects
-        label: Archived
+        label: Arkiverade
         icon: folder
         route: /projects/archived
         fragment: project_archived.html
         badge: project_archived_count
         allow_multi_panel: true
+  - id: manage_clients
+    label: Kundhantering
+    icon: users
+    feature_flag: FEATURE_CLIENTS_ENABLED
+    roles: ["ADMIN"]
+    children:
+       - id: clients
+         label: Klienter
+         icon: users
+         route: /clients
+         roles: ["USER","ADMIN"]
+         allow_multi_panel: true
+
+       - id: companies
+         label: Företag
+         icon: buisnesses
+         route: /companies
+         roles: ["USER","ADMIN"]
+         allow_multi_panel: true
+
+       - id: contracts
+         label: Kontrakt
+         icon: contract
+         route: /contracts
+         roles: ["USER","ADMIN"]
+         allow_multi_panel: true
+
+       - id: contacts
+         label: Kontakter
+         icon: address-book
+         route: /contacts
+         roles: ["USER","ADMIN"]
+         allow_multi_panel: true
+
+       - id: client_economy_overview
+         label: Ekonomisk Översikt
+         icon: calculator
+         route: /clients/economy
+         fragment: client_economy_overview.html
+         roles: ["ADMIN","MANAGER"]
+         allow_multi_panel: true
+
+       - id: client_reports
+         label: Rapporter
+         icon: chart-bar
+         route: /clients/reports
+         fragment: client_reports.html
+         roles: ["ADMIN","MANAGER"]
+         allow_multi_panel: true
+
+       - id: client_settings
+         label: Inställningar
+         icon: config
+         route: /clients/settings
+         fragment: client_settings.html
+         roles: ["ADMIN"]
+         allow_multi_panel: true
+
 
   - id: invoices
-    label: Invoices
+    label: Fakturor
     icon: folder
+    feature_flag: FEATURE_INVOICES_ENABLED
     roles: ["USER","ADMIN"]
     children:
       - id: outgoing_invoices
-        label: Outgoing
+        label: Utgående
         icon: folder
         route: /invoices/outgoing
         roles: ["USER","ADMIN"]
 
       - id: incoming_invoices
-        label: Incoming
+        label: Inkommande
         icon: folder
         route: /invoices/incoming
         roles: ["USER","ADMIN"]
 
   - id: time
-    label: Time
+    label: Tidrapportering
     icon: clock
     route: /time
     fragment: time.html
@@ -82,39 +150,75 @@ sidebar:
     roles: ["HR","ADMIN"]
     children:
       - id: employees
-        label: Employees
+        label: Anställda
         icon: users
         route: /hr_management/employees
         fragment: employees.html
         roles: ["HR","ADMIN"]
 
       - id: departments
-        label: Departments
+        label: Avdelningar
         icon: building
         route: /hr_management/departments
         fragment: departments.html
         roles: ["HR","ADMIN"]
 
       - id: attendance
-        label: Attendance
+        label: Närvaro
         icon: calendar-check
         route: /hr_management/attendance
         fragment: attendance.html
         roles: ["HR","ADMIN"]
 
   - id: config
-    label: Configuration
+    label: Konfiguration
     icon: config
     roles: ["USER","ADMIN"]
     children:
       - id: economy_settings
-        label: Economy
+        label: Ekonomi
         icon: folder
         route: /settings/economy
         roles: ["ADMIN"]
+<<<<<<< Updated upstream
 
       - id: user_settings
         label: Installningar
+=======
+        children:
+          - id: economy_accounts
+            label: Konton
+            icon: folder
+            route: /settings/economy?tab=accounts
+            roles: ["ADMIN"]
+
+          - id: economy_pricing
+            label: Prissättning
+            icon: folder
+            route: /settings/economy?tab=pricing
+            roles: ["ADMIN"]
+
+          - id: economy_project_mapping
+            label: Projektmappning
+            icon: folder
+            route: /settings/economy?tab=project_mapping
+            roles: ["ADMIN"]
+
+          - id: economy_workflow
+            label: Arbetsflöde
+            icon: folder
+            route: /settings/economy?tab=workflow
+            roles: ["ADMIN"]
+
+          - id: economy_general
+            label: Allmänt
+            icon: folder
+            route: /settings/economy?tab=general
+            roles: ["ADMIN"]
+
+      - id: personal_settings
+        label: Personliga Inställningar
+>>>>>>> Stashed changes
         icon: folder
         route: /settings/user_settings
         roles: ["ADMIN"]
@@ -126,45 +230,45 @@ sidebar:
         roles: ["USER","ADMIN"]
 
       - id: notifications
-        label: Notifications
+        label: Notifikationer
         icon: bell
         route: /settings/notifications
         roles: ["USER","ADMIN"]
 
       - id: integrations
-        label: Integrations
+        label: Integrationer
         icon: puzzle
         route: /settings/integrations
         roles: ["ADMIN"]
 
       - id: admin
-        label: User Settings
+        label: Användarinställningar
         icon: shield
         roles: ["ADMIN"]
         children:
           - id: users
-            label: Users
+            label: Användare
             icon: users
             route: /admin/users
             fragment: admin_users.html
             roles: ["ADMIN"]
 
           - id: roles
-            label: Roles
+            label: Roller
             icon: users
             route: /admin/roles
             fragment: roles.html
             roles: ["ADMIN"]
 
           - id: perms
-            label: Permissions
+            label: Behörigheter
             icon: key
             route: /admin/perms
             # fragment omitted on purpose -> will be auto-generated
             roles: ["ADMIN"]
 
       - id: logs
-        label: Logs
+        label: Loggar
         icon: list
         route: /logs
         roles: ["ADMIN"]
@@ -175,19 +279,19 @@ sidebar:
         roles: ["ADMIN"]
         children:
           - id: backups
-            label: Backups
+            label: Säkerhetskopior
             icon: database
             route: /system/backups
             roles: ["ADMIN"]
 
           - id: timers
-            label: Timers
+            label: Tidtagare
             icon: clock
             route: /system/timers
             roles: ["ADMIN"]
 
           - id: tasks
-            label: Tasks
+            label: Uppgifter
             icon: checklist
             route: /system/tasks
             roles: ["ADMIN"]

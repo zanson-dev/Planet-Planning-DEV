@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Resources</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Visa bemanning, maskiner och material som egen projektslice i samma enterprise-struktur som planering, ekonomi och procurement.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/time">Till time</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project resources">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa resurser som egen projektfunktion</h3>
+        <p class="demo-guide__text">Använd den här vyn för att förklara hur projektets bemanning, maskiner och material binds ihop med tidsplan, produktion och procurement i samma styrmodell.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/time">Visa tidrapportering</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Resource Summary</p>
+                <h3 class="logbook-card__title">Resursöversikt</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Bemanning</span>
+                <span>Maskiner</span>
+                <span>Materialspår</span>
+                <span>Loggade timmar</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.staffing }}</span>
+                <span>{{ summary.machines }}</span>
+                <span>{{ summary.materials }}</span>
+                <span>{{ summary.hours_logged }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Staffing</p>
+                <h3 class="logbook-card__title">Projektbemanning</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Resurs</span>
+                <span>Ägare</span>
+                <span>Allokering</span>
+                <span>Koppling</span>
+            </div>
+            {% for row in staffing %}
+            <div class="logbook-table__row">
+                <span>{{ row.resource }}</span>
+                <span>{{ row.owner }}</span>
+                <span>{{ row.allocation }}</span>
+                <span>{{ row.source }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Resources</p>
+                <h4 class="empty-state__title">Ingen bemanning ännu</h4>
+                <p class="empty-state__text">Koppla roller och team till projektet för att visa hur resursstyrningen sitter ihop med governance och produktion.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Machines</p>
+                <h3 class="logbook-card__title">Maskiner och utrustning</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Resurs</span>
+                <span>Status</span>
+                <span>Fönster</span>
+                <span>Källa</span>
+            </div>
+            {% for row in machines %}
+            <div class="logbook-table__row">
+                <span>{{ row.asset }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.window }}</span>
+                <span>{{ row.source }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Machines</p>
+                <h4 class="empty-state__title">Ingen utrustning planerad ännu</h4>
+                <p class="empty-state__text">Planera maskiner och logistiska resurser för att visa kapacitet och platsdrift som del av projektets struktur.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Materials</p>
+                <h3 class="logbook-card__title">Material och försörjning</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Kategori</span>
+                <span>Status</span>
+                <span>Täckning</span>
+                <span>Källa</span>
+            </div>
+            {% for row in materials %}
+            <div class="logbook-table__row">
+                <span>{{ row.category }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.coverage }}</span>
+                <span>{{ row.source }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Materials</p>
+                <h4 class="empty-state__title">Ingen materialförsörjning ännu</h4>
+                <p class="empty-state__text">Koppla materialspår till procurement och planning för att ge projektet en trovärdig resurs- och leveransyta.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

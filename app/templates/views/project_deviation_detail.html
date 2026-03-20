@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/css/blocks/wrapper.css">
 <link rel="stylesheet" href="/static/css/blocks/utils.css">
 <link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block content %}
@@ -87,7 +88,15 @@
                 <span>{{ e.notes or "-" }}</span>
             </div>
             {% else %}
-            <p class="logbook__empty">Ingen tid registrerad på denna avvikelse ännu.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Tid</p>
+                <h4 class="empty-state__title">Ingen tid registrerad på avvikelsen ännu</h4>
+                <p class="empty-state__text">Registrera tid kopplad till avvikelsen för att visa kostnadspåverkan och uppföljning på detaljnivå.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/time">Registrera tid</a>
+                    <a class="btn" href="/project/{{ project.id }}/deviations">Till avvikelser</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>
@@ -128,7 +137,15 @@
                 </div>
             </div>
             {% else %}
-            <p class="logbook__empty">Inga anteckningar tillagda ännu.</p>
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Anteckningar</p>
+                <h4 class="empty-state__title">Inga anteckningar ännu</h4>
+                <p class="empty-state__text">Lägg till en första notering för att beskriva beslut, risker eller nästa steg kring avvikelsen.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/deviations/{{ deviation.deviation_id }}">Lägg till anteckning</a>
+                    <a class="btn" href="/project/{{ project.id }}/details">Till projektet</a>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </section>

@@ -1,6 +1,10 @@
 (() => {
     let state = window.LOGBOOK_DATA || {};
     let projectId = state.projectId;
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
 
     const setNotice = (id, message) => {
         const el = document.getElementById(id);
@@ -41,7 +45,7 @@
             try {
                 const res = await fetch(`/project/${projectId}/time-entries`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();
@@ -78,7 +82,7 @@
             try {
                 const res = await fetch(`/project/${projectId}/diary`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();
@@ -104,6 +108,7 @@
                 try {
                     const res = await fetch(`/project/time-entries/${entryId}`, {
                         method: "DELETE",
+                        headers: { "X-CSRF-Token": csrfToken() },
                     });
                     if (res.ok) {
                         const row = document.querySelector(`[data-time-entry="${entryId}"]`);
@@ -123,6 +128,7 @@
                 try {
                     const res = await fetch(`/project/diary/${diaryId}`, {
                         method: "DELETE",
+                        headers: { "X-CSRF-Token": csrfToken() },
                     });
                     if (res.ok) {
                         const card = document.querySelector(`[data-diary="${diaryId}"]`);

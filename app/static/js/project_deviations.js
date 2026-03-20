@@ -1,6 +1,10 @@
 (() => {
     let state = window.PROJECT_DEVIATION_DATA || {};
     let projectId = state.projectId;
+    const csrfToken = () => {
+        const el = document.querySelector('meta[name="csrf-token"]');
+        return el ? (el.getAttribute("content") || "") : "";
+    };
 
     const setNotice = (msg) => {
         const el = document.getElementById("deviationNotice");
@@ -32,7 +36,7 @@
             try {
                 const res = await fetch(`/project/${projectId}/deviations/data`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();
@@ -56,7 +60,10 @@
                 if (!id || !projectId) return;
                 if (!confirm("Ta bort avvikelsen?")) return;
                 try {
-                    const res = await fetch(`/project/${projectId}/deviations/${id}`, { method: "DELETE" });
+                    const res = await fetch(`/project/${projectId}/deviations/${id}`, {
+                        method: "DELETE",
+                        headers: { "X-CSRF-Token": csrfToken() },
+                    });
                     if (res.ok) {
                         const row = document.querySelector(`[data-deviation="${id}"]`);
                         row?.remove();

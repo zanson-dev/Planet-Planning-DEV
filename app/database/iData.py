@@ -4,7 +4,7 @@ from config import DB_FILE
 from database.migrationcontroller import is_migration_on
 
 
-def init_database(db_path: str = DB_FILE):
+def init_database(db_path: str = DB_FILE, run_migrations: bool = True):
     """
     Ensure the SQLite database file exists and apply migrations.
     """
@@ -13,9 +13,6 @@ def init_database(db_path: str = DB_FILE):
 
     if not db_file.exists():
         db_file.touch()
-        run_mig = 1
-    else:
-        # Even if it exists, allow running migrations.
-        run_mig = 1
+    run_mig = 1 if run_migrations else 0
 
     is_migration_on(str(db_file), run_mig)

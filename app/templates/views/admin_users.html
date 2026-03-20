@@ -5,7 +5,9 @@
 <link rel="stylesheet" href="/static/css/blocks/forms.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-page.css">
 <link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
 <link rel="stylesheet" href="/static/css/blocks/admin-users.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block back_button %}{% endblock %}
@@ -13,12 +15,31 @@
 {% block content %}
 <section class="layout-page admin-users">
   <div class="wrapper wrapper--full">
-    <header class="layout-section">
-      <h2>Users</h2>
-      <p style="opacity:.8; margin-top: 6px;">Uppdatera anv&#228;ndare, roller och l&#246;senord.</p>
+    <header class="ops-shell__hero admin-users__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Admin Control Surface</p>
+          <h2 class="ops-shell__title">User Command Registry</h2>
+          <p class="ops-shell__subtitle">Uppdatera användare, roller och lösenord i en vy som nu bär samma premiumhierarki som resten av ERP-shellen. Det här ska kännas som operativ kontroll, inte en äldre tabellvy.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Identity and role control</div>
+        </div>
+      </div>
     </header>
 
-    <section class="layout-section">
+    <section class="layout-section ops-shell__surface ops-shell__surface--padded">
+      {% if not (users or []) %}
+      <div class="empty-state" style="margin-bottom: 16px;">
+        <p class="empty-state__eyebrow">Users</p>
+        <h3 class="empty-state__title">No users found yet</h3>
+        <p class="empty-state__text">Create users before demonstrating permissions, roles, and password management in the admin flow.</p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="/auth/register">Create user</a>
+          <a class="btn" href="/config/navigation">Open config</a>
+        </div>
+      </div>
+      {% endif %}
       <table class="admin-users__table">
         <thead>
           <tr>
@@ -63,7 +84,7 @@
           </tr>
           {% else %}
           <tr>
-            <td colspan="4" style="opacity:.8; padding: 14px;">No users found.</td>
+            <td colspan="4" style="opacity:.8; padding: 14px;">User list is empty. Create a user to continue with roles and password setup.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -76,4 +97,3 @@
   {{ {"roles": roles} | tojson }}
 </script>
 {% endblock %}
-

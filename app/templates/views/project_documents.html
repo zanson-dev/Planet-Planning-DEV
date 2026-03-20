@@ -1,0 +1,178 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Documents & Drawings</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Visa ritningar, modeller och arbetsdokument som intern ACC-motsvarighet kopplad till produktion, tidplan och daglig uppföljning.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/details" title="Till projektdetalj" aria-label="Till projektdetalj">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-arrow-left"></use></svg>
+                <span class="sr-only">Till projektdetalj</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/schedule" title="Koppla till tidsplan" aria-label="Koppla till tidsplan">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-calendar"></use></svg>
+                <span class="sr-only">Koppla till tidsplan</span>
+            </a>
+            <a class="btn btn--secondary btn--icon" href="/project/{{ project.id }}/diary" title="Koppla till dagbok" aria-label="Koppla till dagbok">
+                <svg class="hi-icon" aria-hidden="true"><use href="#hi-book"></use></svg>
+                <span class="sr-only">Koppla till dagbok</span>
+            </a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project documents">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa dokumentkedjan mellan kontor och produktion</h3>
+        <p class="demo-guide__text">Använd den här vyn för att förklara hur ritningar, modeller och arbetsdokument blir en del av projektets operativa arbetsyta, i stället för att ligga vid sidan om.</p>
+        <ol class="demo-guide__list">
+            <li>Visa att ritningen är kopplad till en tydlig revision och produktionsstatus.</li>
+            <li>Visa att modellen är granskad i samordning och pekar mot samma arbetsområde som dagbok och issue-flöde.</li>
+            <li>Knyt sedan tillbaka till tidsplanen för att visa hur dokumentkedjan stödjer genomförandet.</li>
+        </ol>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa huvudtidplan</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/diary">Visa dagbok</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/details">Till projektdetalj</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Översikt</p>
+                <h3 class="logbook-card__title">Dokumentstatus</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Objekt</span>
+                <span>Ritningar</span>
+                <span>Modeller</span>
+                <span>Godkända</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.documents }}</span>
+                <span>{{ summary.drawings }}</span>
+                <span>{{ summary.models }}</span>
+                <span>{{ summary.approved }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">ACC-motsvarighet</p>
+                <h3 class="logbook-card__title">Revisioner och approvals</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Typ</span>
+                <span>Titel</span>
+                <span>Revision</span>
+                <span>Status</span>
+                <span>Approval</span>
+                <span>Koppling</span>
+            </div>
+            {% for doc in documents %}
+            <div class="logbook-table__row">
+                <span>{{ doc.kind }}</span>
+                <span>{{ doc.title }}</span>
+                <span>{{ doc.revision }}</span>
+                <span>{{ doc.status }}</span>
+                <span>{{ doc.approval }}</span>
+                <span>{{ doc.linked_area }}<br><small class="muted">{{ doc.source }}</small></span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Dokumentyta</p>
+                <h4 class="empty-state__title">Inga ritningar eller modeller ännu</h4>
+                <p class="empty-state__text">Lägg till projektkopplade dokument med revision och status för att bygga upp ett tydligare Autodesk ACC-liknande flöde i demon.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/project/{{ project.id }}/schedule">Visa tidsplan</a>
+                    <a class="btn" href="/project/{{ project.id }}/details">Till projektdetalj</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Historik</p>
+                <h3 class="logbook-card__title">Revisionslogg</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Dokument</span>
+                <span>Revision</span>
+                <span>Händelse</span>
+                <span>Ägare</span>
+                <span>Kopplat flöde</span>
+            </div>
+            {% for event in revision_log %}
+            <div class="logbook-table__row">
+                <span>{{ event.document_title }}</span>
+                <span>{{ event.revision }}</span>
+                <span>{{ event.event }}</span>
+                <span>{{ event.owner }}</span>
+                <span>{{ event.linked_flow }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Revisionslogg</p>
+                <h4 class="empty-state__title">Ingen dokumenthistorik ännu</h4>
+                <p class="empty-state__text">Lägg till revisionshändelser för att visa hur dokument går från samgranskning till produktionsgodkännande.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Produktion</p>
+                <h3 class="logbook-card__title">Koppling till genomförande</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Yta</span>
+                <span>Förklaring</span>
+            </div>
+            {% for link in linked_flows %}
+            <div class="logbook-table__row">
+                <span>{{ link.surface }}</span>
+                <span>{{ link.destination }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Koppling</p>
+                <h4 class="empty-state__title">Ingen produktionskoppling ännu</h4>
+                <p class="empty-state__text">Koppla dokumenten till tidplan, dagbok och avvikelseflöden för att göra dokumentytan operativ.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

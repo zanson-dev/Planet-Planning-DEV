@@ -23,6 +23,12 @@
     indicator: root.querySelector("[data-ppp-indicator]"),
     bubble: root.querySelector("[data-ppp-bubble]"),
     bubbleText: root.querySelector("[data-ppp-bubble-text]"),
+    statusLlm: root.querySelector("[data-ppp-status-llm]"),
+    statusPolicy: root.querySelector("[data-ppp-status-policy]"),
+    statusMcp: root.querySelector("[data-ppp-status-mcp]"),
+    statusContext7: root.querySelector("[data-ppp-status-context7]"),
+    modeTitle: root.querySelector("[data-ppp-mode-title]"),
+    modeText: root.querySelector("[data-ppp-mode-text]"),
   };
 
   function truncateText(text, maxLen) {
@@ -49,7 +55,9 @@
       return;
     }
     const messages = state.messages || [];
-    const lastAssistant = [...messages].reverse().find((msg) => msg.role === "assistant");
+    const lastAssistant = [...messages]
+      .reverse()
+      .find((msg) => msg.role === "assistant" && !(msg.meta && msg.meta.no_bubble));
     if (lastAssistant && lastAssistant.text) {
       setBubble(truncateText(lastAssistant.text, 90));
       return;
@@ -246,6 +254,76 @@
       });
   }
 
+  function renderStatus(status) {
+    if (!status || typeof status !== "object") return;
+    let llmConfigured = false;
+    let policySummary = "Safe assist";
+    let modeExplanation =
+      "Ställ en fråga om aktuell vy, be om nästa steg eller granska förslag innan du bekräftar någon åtgärd.";
+
+    if (elements.statusLlm) {
+      const llm = status.llm || {};
+      if (llm.endpoint_local === false) {
+        elements.statusLlm.textContent = "Remote blocked";
+      } else if (llm.configured) {
+        elements.statusLlm.textContent = `${llm.model || "configured"} via ${llm.format || "local"}`;
+        llmConfigured = true;
+      } else {
+        elements.statusLlm.textContent = "Not configured";
+      }
+    }
+    if (elements.statusPolicy) {
+      const policy = status.policy || {};
+      const allowed = Number(policy.allowed_command_count || 0);
+      const mutating = Number(policy.mutating_command_count || 0);
+      elements.statusPolicy.textContent = `${allowed} commands, ${mutating} gated`;
+      policySummary = mutating > 0 ? "Guarded operations" : "Read-only guidance";
+      modeExplanation =
+        mutating > 0
+          ? "PPP kan föreslå åtgärder, men muterande kommandon ligger bakom bekräftelse och policy-gating."
+          : "PPP är i ett rent read-only läge och fokuserar på analys, förslag och sammanfattning.";
+    }
+    if (elements.statusMcp) {
+      const mcp = status.mcp || {};
+      if (!mcp.enabled) {
+        elements.statusMcp.textContent = "Disabled";
+      } else {
+        elements.statusMcp.textContent = `${mcp.available_server_count || 0}/${mcp.server_count || 0} servers`;
+      }
+    }
+    if (elements.statusContext7) {
+      const context7 = status.context7 || {};
+      elements.statusContext7.textContent = context7.enabled
+        ? `${context7.preset_count || 0} presets`
+        : "Disabled";
+    }
+    if (elements.modeTitle) {
+      elements.modeTitle.textContent = llmConfigured ? policySummary : "Safe assist";
+    }
+    if (elements.modeText) {
+      elements.modeText.textContent = llmConfigured
+        ? modeExplanation
+        : "PPP kör fortfarande inom PAL-reglerna, men saknar lokal LLM-konfiguration och blir därför mer begränsad tills local-only modellen är aktiv.";
+    }
+  }
+
+  function fetchStatus() {
+    if (!api.getStatus) return;
+    api
+      .getStatus()
+      .then((status) => {
+        renderStatus(status);
+      })
+      .catch(() => {
+        renderStatus({
+          llm: { configured: false, endpoint_local: false },
+          policy: { allowed_command_count: 0, mutating_command_count: 0 },
+          mcp: { enabled: false },
+          context7: { enabled: false },
+        });
+      });
+  }
+
   function sendMessage(text, command, confirm) {
     const content = (text || "").trim();
     if (!content && !command) return;
@@ -328,5 +406,7 @@
   renderSuggestions();
   requestSuggestions();
   fetchRepoWorkflow();
+  fetchStatus();
   window.setInterval(fetchRepoWorkflow, 60000);
+  window.setInterval(fetchStatus, 120000);
 })();

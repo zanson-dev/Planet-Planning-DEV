@@ -5,29 +5,54 @@
 <link rel="stylesheet" href="/static/css/blocks/widget-card.css">
 <link rel="stylesheet" href="/static/css/blocks/modal.css">
 <link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
 {% endblock %}
 
 {% block back_button %}{% endblock %}
 
 {% block content %}
 <section class="dashboards dashboards--list">
-    <div class="wrapper dashboards__header">
+    <div class="wrapper legendary-page legendary-reveal">
+    <section class="legendary-page__hero dashboards__header">
         <div class="dashboards__title">
+            <p class="legendary-page__eyebrow">Dashboard command</p>
             <h1>Dashboards</h1>
             <p class="dashboards__subtitle">Build live views for projects, tasks, and KPIs.</p>
         </div>
-        <div class="dashboards__actions">
+        <div class="dashboards__actions legendary-page__hero-actions">
             <button id="dashboardsCreateBtn" class="btn btn--primary btn--small btn--icon" type="button" title="New dashboard" aria-label="New dashboard">
                 <svg class="hi-icon" aria-hidden="true"><use href="#hi-add"></use></svg>
             </button>
         </div>
-    </div>
+    </section>
 
-    <div class="wrapper dashboards__controls">
+    <section class="legendary-panel dashboards__controls">
         <input id="dashboardsSearch" class="dashboards__search" type="text" placeholder="Search dashboards" aria-label="Search dashboards">
-    </div>
+    </section>
 
-    <div class="wrapper dashboards__grid">
+    {% if demo_mode.enabled %}
+    <section class="wrapper demo-guide" aria-label="Demo guide for dashboards">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h2 class="demo-guide__title">Dashboard-steget i demon</h2>
+        <p class="demo-guide__text">Här visar du översikten efter projekt- och HR-delen. Öppna den seedade dashboarden för att visa widgetar och detaljvy.</p>
+        <ol class="demo-guide__list">
+            <li>Öppna <strong>{{ dashboards[0].name if dashboards else "den seedade dashboarden" }}</strong>.</li>
+            <li>Visa att widgetarna redan är seedade och redo för demo.</li>
+            <li>Gå sedan vidare till klienter eller fakturor via demo-bannern.</li>
+        </ol>
+        <div class="demo-guide__actions">
+            {% if feature_flags.clients %}
+            <a class="demo-guide__action" href="/clients">Visa klienter</a>
+            {% endif %}
+            {% if feature_flags.invoices %}
+            <a class="demo-guide__action" href="/invoices/outgoing">Visa fakturor</a>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel dashboards__grid">
         {% if dashboards %}
             {% for d in dashboards %}
                 <article class="dashboard-card" data-dashboard-id="{{ d.dashboard_id }}">
@@ -51,10 +76,17 @@
                 </article>
             {% endfor %}
         {% else %}
-            <div class="dashboards__empty">
-                <p>No dashboards yet. Create your first one.</p>
-            </div>
+            <section class="empty-state dashboards__empty" aria-label="Empty dashboard state">
+                <p class="empty-state__eyebrow">Dashboards</p>
+                <h2 class="empty-state__title">Inga dashboards ännu</h2>
+                <p class="empty-state__text">Skapa en dashboard för att samla projekt, KPI:er och widgetar, eller seeda demo-data om du vill visa ett färdigt exempel.</p>
+                <div class="empty-state__actions">
+                    <button class="btn btn--primary btn--small" type="button" id="dashboardsEmptyCreateBtn">Skapa dashboard</button>
+                    <a class="btn btn--secondary btn--small" href="/project">Till projekt</a>
+                </div>
+            </section>
         {% endif %}
+    </section>
     </div>
 </section>
 
@@ -78,4 +110,14 @@
 
 {% block scripts %}
 <script src="/static/js/dashboards/dashboards-page.js"></script>
+<script>
+  (function() {
+    const emptyCreate = document.getElementById("dashboardsEmptyCreateBtn");
+    const normalCreate = document.getElementById("dashboardsCreateBtn");
+    if (!emptyCreate || !normalCreate) return;
+    emptyCreate.addEventListener("click", function() {
+      normalCreate.click();
+    });
+  })();
+</script>
 {% endblock %}

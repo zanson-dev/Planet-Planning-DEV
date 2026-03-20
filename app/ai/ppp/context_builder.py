@@ -10,6 +10,7 @@ from dao.cache_dao import CacheDAO
 from dao.gantt_task_dao import GanttTaskDAO
 from dao.project_dao import ProjectDAO
 from logging_system.models.event_log import EventLogStore
+from .contracts import enforce_context_contract
 
 
 PII_KEYS = {
@@ -221,7 +222,7 @@ def build_context(
         "schemas: ensure responses match app structure.",
     ]
 
-    return {
+    return enforce_context_contract({
         "current_page": page,
         "user": _strip_pii(safe_user),
         "active_project": _strip_pii(project),
@@ -232,4 +233,4 @@ def build_context(
         "related_errors": _strip_pii(related_errors),
         "repo_workflow": _strip_pii(repo_workflow),
         "why_this_data": why_this_data,
-    }
+    })

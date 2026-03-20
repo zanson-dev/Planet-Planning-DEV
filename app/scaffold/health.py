@@ -1,17 +1,36 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 import sqlite3
 
 from flask import abort, jsonify, render_template, session
 from config import DB_FILE
+from scaffold.diagnostics import get_warnings
 from scaffold.navigation import _NAV_CACHE, load_navigation_live
+
+
+def _template_path(app, *parts: str) -> str:
+    return os.path.join(app.root_path, app.template_folder, *parts)
+
+
+def _warning_bucket(report: dict) -> list[dict]:
+    return report.setdefault("warnings", [])
+
+
+def _add_warning(report: dict, component: str, detail) -> None:
+    _warning_bucket(report).append(
+        {
+            "component": component,
+            "detail": detail,
+        }
+    )
 
 
 def _build_health_report(app) -> dict:
     report = {
         "ok": True,
         "checks": {},
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "warnings": [],
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
     # ---- Navigation config ----
@@ -24,7 +43,7 @@ def _build_health_report(app) -> dict:
             "error": _NAV_CACHE["error"],
         }
         if _NAV_CACHE["error"]:
-            report["ok"] = False
+            _add_warning(report, "navigation_cache", _NAV_CACHE["error"])
     except Exception as e:
         report["checks"]["navigation"] = {
             "status": "fail",
@@ -44,25 +63,48 @@ def _build_health_report(app) -> dict:
 
     # ---- Socket.IO ----
     try:
-        socketio = app.extensions.get("socketio")
-        if not socketio:
-            raise RuntimeError("Socket.IO not initialized")
-        report["checks"]["socketio"] = "ok"
+        if not app.config.get("ENABLE_SOCKET", True):
+            report["checks"]["socketio"] = "disabled"
+        else:
+            socketio = app.extensions.get("socketio")
+            if not socketio:
+                raise RuntimeError("Socket.IO not initialized")
+            report["checks"]["socketio"] = "ok"
     except Exception as e:
         report["checks"]["socketio"] = str(e)
         report["ok"] = False
 
     # ---- Fragment sanity check ----
     try:
-        fragments_dir = os.path.join(
-            app.template_folder, "fragments"
-        )
+        fragments_dir = _template_path(app, "fragments")
         if not os.path.isdir(fragments_dir):
-            raise RuntimeError("templates/fragments directory missing")
+            raise RuntimeError(f"templates/fragments directory missing: {fragments_dir}")
         report["checks"]["fragments"] = "ok"
     except Exception as e:
         report["checks"]["fragments"] = str(e)
         report["ok"] = False
+
+    startup_warnings = get_warnings(app, "STARTUP_WARNINGS")
+    if startup_warnings:
+        report["checks"]["startup_warnings"] = startup_warnings
+        for warning in startup_warnings:
+            _add_warning(report, warning.get("component", "startup"), warning.get("error"))
+
+    runtime_warnings = get_warnings(app, "RUNTIME_WARNINGS")
+    if runtime_warnings:
+        report["checks"]["runtime_warnings"] = runtime_warnings
+        for warning in runtime_warnings:
+            _add_warning(report, warning.get("component", "runtime"), warning.get("error"))
+
+    report["summary"] = {
+        "ok": report["ok"],
+        "failed_checks": sum(
+            1
+            for value in report["checks"].values()
+            if isinstance(value, dict) and value.get("status") == "fail"
+        ),
+        "warning_count": len(report["warnings"]),
+    }
 
     return report
 
@@ -76,9 +118,11 @@ def register_healthcheck(app):
 
             report = _build_health_report(app)
             status = 200 if report["ok"] else 500
-            report["checks"]["navigation"]["socketio_push"] = (
-            "enabled" if "socketio" in app.extensions else "disabled"
-)
+            navigation_check = report["checks"].get("navigation")
+            if isinstance(navigation_check, dict):
+                navigation_check["socketio_push"] = (
+                    "enabled" if "socketio" in app.extensions else "disabled"
+                )
 
             return render_template(
                 "healthcheck.html",

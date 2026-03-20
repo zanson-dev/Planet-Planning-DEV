@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 @dataclass(frozen=True)
@@ -96,7 +96,7 @@ class SystemTimerService:
     def ensure_defaults(self) -> None:
         if self.db is None:
             return
-        now = datetime.utcnow().replace(microsecond=0).isoformat()
+        now = datetime.now(UTC).replace(microsecond=0).isoformat()
         for job in REGISTERED_JOBS:
             self.db.execute(
                 """
@@ -161,7 +161,7 @@ class SystemTimerService:
         days_list = _parse_days(days)
         days_blob = ",".join(str(d) for d in days_list) if days_list else None
 
-        updated_at = datetime.utcnow().replace(microsecond=0).isoformat()
+        updated_at = datetime.now(UTC).replace(microsecond=0).isoformat()
         self.db.execute(
             """
             UPDATE system_timer

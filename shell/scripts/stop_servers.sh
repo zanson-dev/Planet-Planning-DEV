@@ -6,7 +6,14 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 FLASK_PORT="${FLASK_PORT:-5000}"
+<<<<<<< Updated upstream
 DENO_PORT="${DENO_PORT:-8000}"
+=======
+WINDOWS_REPO_ROOT=""
+if command -v wslpath >/dev/null 2>&1; then
+  WINDOWS_REPO_ROOT="$(wslpath -w "$REPO_ROOT" 2>/dev/null || true)"
+fi
+>>>>>>> Stashed changes
 
 get_pids_for_port() {
   local port="$1"
@@ -57,6 +64,7 @@ is_expected_proc() {
   return 1
 }
 
+<<<<<<< Updated upstream
 flask_pids="$(get_pids_for_port "$FLASK_PORT")"
 deno_pids="$(get_pids_for_port "$DENO_PORT")"
 
@@ -67,6 +75,23 @@ fi
 
 if [ "$is_running" -eq 0 ]; then
   echo "No Flask/Deno servers running."
+=======
+find_windows_runpy_pids() {
+  if [ -z "$WINDOWS_REPO_ROOT" ] || ! command -v cmd.exe >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local ps_cmd
+  ps_cmd="\$repo = \$env:WINDOWS_REPO_ROOT; Get-CimInstance Win32_Process | Where-Object { \$_.Name -eq 'python.exe' -and \$_.CommandLine -like '*run.py*' -and \$_.CommandLine -like \"*\$repo*\" } | ForEach-Object { Write-Output \$_.ProcessId }"
+  WINDOWS_REPO_ROOT="$WINDOWS_REPO_ROOT" cmd.exe /c powershell -NoProfile -Command "$ps_cmd" 2>/dev/null | tr -d '\r'
+}
+
+flask_pids="$(get_pids_for_port "$FLASK_PORT")"
+windows_pids="$(find_windows_runpy_pids || true)"
+
+if [ -z "$flask_pids" ] && [ -z "$windows_pids" ]; then
+  echo "No Flask server running."
+>>>>>>> Stashed changes
   exit 0
 fi
 
@@ -88,4 +113,16 @@ while IFS= read -r pid; do
   if kill -0 "$pid" 2>/dev/null; then
     kill -9 "$pid" 2>/dev/null || true
   fi
+<<<<<<< Updated upstream
 done <<< "$all_pids"
+=======
+done <<< "$(printf '%s\n' "$flask_pids" | awk 'NF' | sort -u)"
+
+if [ -n "$windows_pids" ]; then
+  while IFS= read -r pid; do
+    [ -z "$pid" ] && continue
+    echo "Stopping Windows Flask PID $pid"
+    cmd.exe /c taskkill /PID "$pid" /F >/dev/null 2>&1 || true
+  done <<< "$(printf '%s\n' "$windows_pids" | awk 'NF' | sort -u)"
+fi
+>>>>>>> Stashed changes

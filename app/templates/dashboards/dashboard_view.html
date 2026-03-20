@@ -8,23 +8,39 @@
 
 {% block content %}
 <section class="dashboards dashboards--view" data-dashboard-view>
-    <div class="wrapper dashboards__header">
+    <div class="wrapper legendary-page legendary-reveal">
+    <section class="legendary-page__hero dashboards__header">
         <div class="dashboards__title">
-            <h1>{{ dashboard.name }}</h1>
-            <p class="dashboards__subtitle">{{ dashboard.description or "" }}</p>
+            <p class="legendary-page__eyebrow">Live dashboard</p>
+            <h1 class="legendary-page__title">{{ dashboard.name }}</h1>
+            <p class="legendary-page__lead dashboards__subtitle">{{ dashboard.description or "Öppna den seedade dashboarden för att visa KPI:er, widgets och färdig presentationsyta." }}</p>
         </div>
-        <div class="dashboards__actions">
+        <div class="dashboards__actions legendary-page__hero-actions">
             <a class="btn btn--secondary btn--small" href="/dashboards">Back to list</a>
             {% if can_edit %}
             <a class="btn btn--primary btn--small" href="/dashboards/{{ dashboard.dashboard_id }}/edit">Edit</a>
             {% endif %}
         </div>
-    </div>
+    </section>
 
-    <div class="wrapper dashboards__grid dashboards__grid--view" id="dashboardGrid">
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for dashboard detail">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa den färdiga kontrollpanelen</h3>
+        <p class="demo-guide__text">Använd detaljvyn för att visa att dashboarden redan är seedad, att widgetarna är levande och att layouten känns som en färdig produkt.</p>
+        <ol class="demo-guide__list">
+            <li>Lyft dashboardens namn och kontext som en färdig operativ vy.</li>
+            <li>Visa den seedade widgeten och dess innehåll i rutnätet nedan.</li>
+            <li>Gå sedan vidare till klienter, fakturor eller PPP beroende på demoskriptet.</li>
+        </ol>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel dashboards__grid dashboards__grid--view" id="dashboardGrid">
         {% for widget in widgets %}
             {% include "components/widget_card.html" %}
         {% endfor %}
+    </section>
     </div>
 </section>
 
