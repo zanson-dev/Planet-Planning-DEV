@@ -39,7 +39,10 @@ def test_hr_api_mutation_allows_admin(app_instance, monkeypatch):
     response = client.post(
         "/api/hr/employees",
         json={"first_name": "Ada", "last_name": "Admin"},
+<<<<<<< Updated upstream
         headers={"X-CSRF-Token": "security-csrf-token"},
+=======
+>>>>>>> Stashed changes
     )
 
     assert response.status_code == 201
@@ -49,6 +52,7 @@ def test_hr_api_mutation_allows_admin(app_instance, monkeypatch):
     assert payload["data"]["employee"]["employee_id"] == 99
 
 
+<<<<<<< Updated upstream
 def test_clients_api_create_requires_csrf_for_admin(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["ADMIN"])
@@ -81,6 +85,8 @@ def test_gantt_api_create_requires_csrf_for_authenticated_user(app_instance):
     assert payload["errors"] == ["invalid csrf token"]
 
 
+=======
+>>>>>>> Stashed changes
 def test_hr_export_requires_admin_or_permission(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -100,6 +106,7 @@ def test_hr_export_allows_admin(app_instance):
     assert response.mimetype == "text/csv"
 
 
+<<<<<<< Updated upstream
 def test_hr_export_is_rate_limited_and_logged(app_instance):
     app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = 1
     app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = 60
@@ -126,6 +133,8 @@ def test_hr_export_is_rate_limited_and_logged(app_instance):
     assert events[-1]["payload"]["bucket"] == "hr.employees.export"
 
 
+=======
+>>>>>>> Stashed changes
 def test_hr_audit_requires_admin_or_permission(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -137,6 +146,7 @@ def test_hr_audit_requires_admin_or_permission(app_instance):
 
 def test_generated_api_requires_authentication(app_instance):
     client = app_instance.test_client()
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -144,6 +154,8 @@ def test_generated_api_requires_authentication(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     response = client.get("/api/cache/")
 
@@ -151,13 +163,17 @@ def test_generated_api_requires_authentication(app_instance):
     payload = response.get_json()
     assert payload is not None
     assert payload["error"] == "authentication_required"
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.authorization_denied"
     assert events[-1]["message"] == "authentication_required"
+=======
+>>>>>>> Stashed changes
 
 
 def test_generated_api_requires_admin_role(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -165,6 +181,8 @@ def test_generated_api_requires_admin_role(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     response = client.get("/api/cache/")
 
@@ -172,8 +190,11 @@ def test_generated_api_requires_admin_role(app_instance):
     payload = response.get_json()
     assert payload is not None
     assert payload["error"] == "forbidden"
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.authorization_denied"
     assert events[-1]["message"] == "forbidden"
+=======
+>>>>>>> Stashed changes
 
 
 def test_generated_api_allows_admin(app_instance):
@@ -189,6 +210,7 @@ def test_generated_api_allows_admin(app_instance):
 def test_clients_create_requires_manage_permission(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -196,6 +218,8 @@ def test_clients_create_requires_manage_permission(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     response = client.post(
         "/clients/create",
@@ -204,9 +228,12 @@ def test_clients_create_requires_manage_permission(app_instance):
     )
 
     assert response.status_code == 403
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.authorization_denied"
     assert events[-1]["message"] == "permission_denied"
     assert events[-1]["payload"]["permission"] == "CLIENTS_MANAGE"
+=======
+>>>>>>> Stashed changes
 
 
 def test_clients_create_requires_csrf_for_admin(app_instance):
@@ -266,6 +293,7 @@ def test_client_report_export_allows_admin(app_instance):
     assert response.mimetype == "text/csv"
 
 
+<<<<<<< Updated upstream
 def test_client_report_export_is_rate_limited_and_logged(app_instance):
     app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = 1
     app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = 60
@@ -292,6 +320,8 @@ def test_client_report_export_is_rate_limited_and_logged(app_instance):
     assert events[-1]["payload"]["bucket"] == "clients.reports.export"
 
 
+=======
+>>>>>>> Stashed changes
 def test_economy_defaults_requires_csrf_for_admin(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["ADMIN"])
@@ -305,6 +335,7 @@ def test_economy_defaults_requires_csrf_for_admin(app_instance):
     assert response.status_code == 400
 
 
+<<<<<<< Updated upstream
 def test_economy_settings_requires_admin_and_logs_denial(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -324,6 +355,8 @@ def test_economy_settings_requires_admin_and_logs_denial(app_instance):
     assert events[-1]["payload"]["gate"] == "economy.admin"
 
 
+=======
+>>>>>>> Stashed changes
 def test_client_inline_update_requires_csrf(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["ADMIN"])
@@ -415,6 +448,7 @@ def test_company_inline_update_allows_admin_with_csrf(app_instance, monkeypatch)
 def test_project_create_requires_admin_or_manager(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -422,6 +456,8 @@ def test_project_create_requires_admin_or_manager(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     response = client.post(
         "/projects/active/create",
@@ -429,9 +465,12 @@ def test_project_create_requires_admin_or_manager(app_instance):
     )
 
     assert response.status_code == 403
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.authorization_denied"
     assert events[-1]["message"] == "role_denied"
     assert events[-1]["payload"]["gate"] == "projects.admin_or_manager"
+=======
+>>>>>>> Stashed changes
 
 
 def test_project_create_allows_manager(app_instance, monkeypatch):
@@ -564,6 +603,7 @@ def test_project_budget_create_requires_admin_or_manager(app_instance):
     assert response.status_code == 403
 
 
+<<<<<<< Updated upstream
 def test_project_budget_create_requires_csrf_for_manager(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["MANAGER"])
@@ -578,6 +618,8 @@ def test_project_budget_create_requires_csrf_for_manager(app_instance):
     assert b"invalid csrf token" in response.data
 
 
+=======
+>>>>>>> Stashed changes
 def test_project_cost_estimate_create_requires_admin_or_manager(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -589,6 +631,7 @@ def test_project_cost_estimate_create_requires_admin_or_manager(app_instance):
     )
 
     assert response.status_code == 403
+<<<<<<< Updated upstream
 
 
 def test_project_cost_estimate_create_requires_csrf_for_manager(app_instance):
@@ -881,3 +924,5 @@ def test_ppp_suggestions_with_project_context_requires_scope_and_logs_denial(app
     assert events[-1]["payload"]["gate"] == "ppp.suggestions.scope"
     assert events[-1]["payload"]["resource"] == "project"
     assert events[-1]["payload"]["resource_id"] == 12
+=======
+>>>>>>> Stashed changes

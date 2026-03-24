@@ -5,9 +5,14 @@ import json
 from ai.ppp.agent import LocalLLMClient, PPPAgent
 from ai.ppp.context7_presets import load_context7_presets
 from ai.ppp.context_builder import build_context
+<<<<<<< Updated upstream
 from ai.ppp.contracts import PPP_BROKER_SCHEMA_VERSION, PPP_CONTEXT_SCHEMA_VERSION, PPP_RESPONSE_SCHEMA_VERSION, PPP_STATUS_SCHEMA_VERSION
 from ai.ppp.mcp_settings import load_mcp_settings
 from ai.ppp.tools.suggestion_engine import find_suggestions
+=======
+from ai.ppp.contracts import PPP_CONTEXT_SCHEMA_VERSION, PPP_RESPONSE_SCHEMA_VERSION, PPP_STATUS_SCHEMA_VERSION
+from ai.ppp.mcp_settings import load_mcp_settings
+>>>>>>> Stashed changes
 from ai.ppp.permissions import evaluate_command
 from ai.ppp.sandbox import PPPSandboxError, ensure_within_ppp, resolve_ppp_path
 
@@ -106,6 +111,7 @@ def test_ppp_mutating_command_requires_confirmation_and_backend_authorization():
     assert "backend authorization" in decision.reason
 
 
+<<<<<<< Updated upstream
 def test_ppp_change_order_command_requires_confirmation_and_backend_authorization():
     decision = evaluate_command("submit_change_order", confirmed=False)
     assert decision.allowed is True
@@ -114,6 +120,8 @@ def test_ppp_change_order_command_requires_confirmation_and_backend_authorizatio
     assert "backend authorization" in decision.reason
 
 
+=======
+>>>>>>> Stashed changes
 def test_ppp_agent_returns_pal_message_for_unconfirmed_mutating_command():
     agent = PPPAgent(db=None, user={"user_id": 1, "username": "demo"}, roles=["ADMIN"], permissions=[])
     response = agent.handle_message(
@@ -168,6 +176,7 @@ def test_ppp_context_builder_exposes_explicit_backend_mediated_contract():
     assert "raw_payload" not in context
     assert "contexts" not in context["ui_context"]
     assert context["ui_context"]["context_keys"] == ["raw_form"]
+<<<<<<< Updated upstream
     assert "project_documents" in context
 
 
@@ -204,6 +213,8 @@ def test_ppp_suggests_workflow_review_on_workflow_like_page():
         }
     )
     assert any(item["command"] == "review_current_workflow" for item in suggestions)
+=======
+>>>>>>> Stashed changes
 
 
 def test_ppp_agent_exposes_response_contract_and_sanitizes_llm_payload(monkeypatch):
@@ -258,6 +269,7 @@ def test_ppp_agent_exposes_status_contract_and_policy_summary():
     assert status["policy"]["read_only_default"] is True
     assert status["policy"]["confirmation_required_for_mutating"] is True
     assert status["policy"]["allowed_command_count"] >= status["policy"]["mutating_command_count"]
+<<<<<<< Updated upstream
     assert status["broker"]["queue"] == "ppp_review_queue"
     assert status["broker"]["preview_only"] is True
     assert status["broker"]["queue_state"] == "review_active"
@@ -274,6 +286,9 @@ def test_ppp_agent_exposes_status_contract_and_policy_summary():
     assert len(status["safe_next_steps"]) >= 3
     assert status["approval_lane"]["required_approvals"] == ["operator_confirmation", "backend_authorization"]
     assert "bekräft" in status["approval_lane"]["summary"].lower()
+=======
+    assert status["user"]["authenticated"] is True
+>>>>>>> Stashed changes
 
 
 def test_ppp_agent_uses_degraded_pal_message_when_llm_is_unavailable(monkeypatch):
@@ -292,6 +307,7 @@ def test_ppp_agent_uses_degraded_pal_message_when_llm_is_unavailable(monkeypatch
     assert response.meta["llm_used"] is False
     assert response.meta["degraded_mode"] == "llm_unavailable"
     assert response.meta["no_bubble"] is True
+<<<<<<< Updated upstream
 
 
 def test_ppp_agent_exposes_approval_flow_for_mutating_command():
@@ -444,3 +460,5 @@ def test_ppp_agent_returns_change_order_execution_plan_for_confirmed_mutating_co
     assert response.meta["execution_plan"]["broker_result"]["status"] == "queued_for_review"
     assert response.meta["execution_plan"]["broker_result"]["next_owner"] == "ppp_review_queue"
     assert "broker review lane" in response.meta["execution_plan"]["broker_result"]["summary"]
+=======
+>>>>>>> Stashed changes

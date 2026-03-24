@@ -3,9 +3,13 @@ from io import BytesIO, StringIO
 import csv
 from reportlab.pdfgen import canvas
 from utils.auth import login_required
+<<<<<<< Updated upstream
 from utils.csrf import validate_csrf
 from utils.decorators import enforce_permission, require_permission
 from utils.request_throttle import consume_request_throttle
+=======
+from utils.decorators import enforce_permission, require_permission
+>>>>>>> Stashed changes
 from services.employee_service import EmployeeService
 
 
@@ -52,8 +56,11 @@ def employees_index():
     service = EmployeeService(g.db, actor_user_id=None)
     if request.method == "POST":
         enforce_permission("HR_EMPLOYEE_EDIT")
+<<<<<<< Updated upstream
         if not validate_csrf():
             return ("invalid csrf token", 400)
+=======
+>>>>>>> Stashed changes
         payload = {
             "first_name": (request.form.get("first_name") or "").strip(),
             "last_name": (request.form.get("last_name") or "").strip(),

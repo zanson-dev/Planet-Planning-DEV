@@ -47,6 +47,7 @@ COMMAND_REGISTRY: Final[dict[str, dict[str, object]]] = {
         "read_only": True,
         "description": "Prepare a project checklist without changing data.",
     },
+<<<<<<< Updated upstream
     "review_project_documents": {
         "read_only": True,
         "description": "Review drawings, models, workdocs and approval readiness using backend-provided project document context.",
@@ -55,10 +56,13 @@ COMMAND_REGISTRY: Final[dict[str, dict[str, object]]] = {
         "read_only": True,
         "description": "Review the current workflow or tender-like working state using backend-provided page, error and activity context.",
     },
+=======
+>>>>>>> Stashed changes
     "archive_project": {
         "read_only": False,
         "description": "Example mutating command that must stay confirmation-gated until brokered safely.",
     },
+<<<<<<< Updated upstream
     "submit_change_order": {
         "read_only": False,
         "description": "Prepare a brokered change order handoff using backend-provided project and finance context.",
@@ -74,7 +78,11 @@ PROJECT_SCOPE_COMMANDS: Final[set[str]] = {
     "review_project_documents",
     "archive_project",
     "submit_change_order",
+=======
+>>>>>>> Stashed changes
 }
+
+ALLOWED_COMMANDS: set[str] = set(COMMAND_REGISTRY)
 
 
 @dataclass(frozen=True)
@@ -102,6 +110,7 @@ def describe_command_policy() -> dict[str, object]:
     }
 
 
+<<<<<<< Updated upstream
 def describe_command(command: str | None) -> dict[str, object]:
     """Return a safe description for a single PPP command."""
     normalized = normalize_command(command)
@@ -113,6 +122,8 @@ def describe_command(command: str | None) -> dict[str, object]:
     }
 
 
+=======
+>>>>>>> Stashed changes
 def normalize_command(command: str | None) -> str:
     """Normalize a command string to a safe, lowercase identifier."""
     if not command:

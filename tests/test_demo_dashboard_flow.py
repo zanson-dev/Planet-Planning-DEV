@@ -37,9 +37,12 @@ def test_demo_seeded_dashboard_routes_show_seeded_dashboard(app_instance, demo_s
     assert dashboard_view.status_code == 200
     assert demo_data.DEMO_DASHBOARD_NAME.encode("utf-8") in dashboard_view.data
     assert "Projektoversikt".encode("utf-8") in dashboard_view.data
+<<<<<<< Updated upstream
     assert "Enterprise signals från projektstyrningen".encode("utf-8") in dashboard_view.data
     assert "Document release".encode("utf-8") in dashboard_view.data
     assert "Production controls".encode("utf-8") in dashboard_view.data
     assert "Risk pressure".encode("utf-8") in dashboard_view.data
     assert "Mobile work order".encode("utf-8") in dashboard_view.data
     assert "Mobile time handoff".encode("utf-8") in dashboard_view.data
+=======
+>>>>>>> Stashed changes

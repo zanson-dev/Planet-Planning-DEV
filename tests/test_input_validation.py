@@ -66,6 +66,7 @@ def test_incoming_upload_rejects_invalid_pdf_content_type(app_instance, demo_see
     assert b"Invalid PDF content type" in response.data
 
 
+<<<<<<< Updated upstream
 def test_incoming_upload_is_blocked_by_scanner(app_instance, demo_seeded, auth_form_post):
     app_instance.config["INVOICE_UPLOAD_SCAN_ENABLED"] = True
     app_instance.config["INVOICE_UPLOAD_SCAN_BLOCK_PATTERNS"] = "malware-sample-marker"
@@ -155,6 +156,8 @@ def test_incoming_upload_returns_503_when_scan_fails(app_instance, demo_seeded, 
     assert events[-1]["payload"]["source"] == "upload"
 
 
+=======
+>>>>>>> Stashed changes
 def test_hr_documents_rejects_invalid_document_payload(app_instance):
     client = app_instance.test_client()
     with client.session_transaction() as session:

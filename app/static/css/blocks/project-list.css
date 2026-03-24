@@ -148,6 +148,7 @@
 	      opacity: 0.45;
 	      cursor: not-allowed;
 	  }
+<<<<<<< Updated upstream
   .project-context-menu button:hover {
       background: rgba(109, 177, 255, 0.1);
   }
@@ -165,3 +166,8 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
   }
+=======
+	  .project-context-menu button:hover {
+	      background: rgba(109, 177, 255, 0.1);
+	  }
+>>>>>>> Stashed changes

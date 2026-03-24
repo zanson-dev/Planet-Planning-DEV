@@ -4,6 +4,10 @@ from datetime import datetime
 
 from flask import abort
 
+<<<<<<< Updated upstream
+=======
+from dao.document_dao import DocumentDAO
+>>>>>>> Stashed changes
 from services.audit_service import AuditService
 
 
@@ -57,6 +61,7 @@ class DocumentService:
 
     def create(self, payload):
         payload = self._validate_payload(payload)
+<<<<<<< Updated upstream
         cur = self.db.cursor()
         cur.execute(
             """
@@ -76,11 +81,15 @@ class DocumentService:
         )
         self.db.commit()
         document_id = int(cur.lastrowid)
+=======
+        document_id = self.dao.create(payload)
+>>>>>>> Stashed changes
         self.audit.log(self.actor_user_id, "document", document_id, "create", payload)
         return self.get(document_id)
 
     def update(self, document_id, payload):
         payload = self._validate_payload(payload)
+<<<<<<< Updated upstream
         self.db.execute(
             """
             UPDATE hr_document
@@ -99,6 +108,9 @@ class DocumentService:
             ),
         )
         self.db.commit()
+=======
+        self.dao.update(document_id, payload)
+>>>>>>> Stashed changes
         self.audit.log(self.actor_user_id, "document", document_id, "update", payload)
         return self.get(document_id)
 

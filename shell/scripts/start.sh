@@ -36,6 +36,14 @@ APP_DEBUG="${APP_DEBUG:-${DEBUG:-${IS_DEBUG:-0}}}"
 # shellcheck disable=SC1091
 . "$REPO_ROOT/shell/scripts/commands.sh"
 
+<<<<<<< Updated upstream
+=======
+# Load .env-derived values and JSON path aliases.
+# shellcheck disable=SC1091
+. "$REPO_ROOT/shell/scripts/commands.sh"
+
+# Load LLM settings from env.yml if present and not already set in the shell.
+>>>>>>> Stashed changes
 ENV_YML="${ENV_YML:-$REPO_ROOT/shell/config/env.yml}"
 if [ -f "$ENV_YML" ]; then
   while IFS=: read -r key value; do
@@ -47,6 +55,10 @@ if [ -f "$ENV_YML" ]; then
   done < <(grep -E '^[[:space:]]*LLM_[A-Z0-9_]+:' "$ENV_YML")
 fi
 
+<<<<<<< Updated upstream
+=======
+# Map PPP_LLM_* to LLM_* if LLM_* is not already set.
+>>>>>>> Stashed changes
 if [ -z "${LLM_ENDPOINT-}" ] && [ -n "${PPP_LLM_ENDPOINT-}" ]; then
   export LLM_ENDPOINT="$PPP_LLM_ENDPOINT"
 fi
@@ -71,5 +83,12 @@ if ! "$PYTHON_BIN" -c "import bcrypt" >/dev/null 2>&1; then
   fi
 fi
 
+<<<<<<< Updated upstream
 echo "Starting Flask on http://$FLASK_HOST:$FLASK_PORT"
+=======
+
+
+
+
+>>>>>>> Stashed changes
 exec env APP_DEBUG="$APP_DEBUG" SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py

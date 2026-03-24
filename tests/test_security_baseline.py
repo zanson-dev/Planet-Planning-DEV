@@ -9,16 +9,22 @@ def test_app_uses_explicit_session_security_defaults(app_instance):
     assert app_instance.config["SESSION_COOKIE_SAMESITE"] == "Lax"
     assert app_instance.config["SESSION_COOKIE_SECURE"] is False
     assert app_instance.config["SECURITY_HEADERS_ENABLED"] is True
+<<<<<<< Updated upstream
     assert app_instance.config["CSP_ENABLED"] is True
+=======
+>>>>>>> Stashed changes
     assert app_instance.config["CSRF_ENABLED"] is True
     assert app_instance.config["SESSION_REFRESH_EACH_REQUEST"] is False
     assert app_instance.config["LOGIN_MAX_ATTEMPTS"] == 5
     assert app_instance.config["LOGIN_WINDOW_SECONDS"] == 300
     assert app_instance.config["LOGIN_LOCKOUT_SECONDS"] == 300
+<<<<<<< Updated upstream
     assert app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] == 10
     assert app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] == 60
     assert app_instance.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] == 120
     assert app_instance.config["MAX_CONTENT_LENGTH"] == 16 * 1024 * 1024
+=======
+>>>>>>> Stashed changes
 
 
 def test_login_page_sets_security_headers(app_instance):
@@ -31,14 +37,18 @@ def test_login_page_sets_security_headers(app_instance):
     assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert response.headers["Permissions-Policy"] == "camera=(), microphone=(), geolocation=()"
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+<<<<<<< Updated upstream
     assert response.headers["Cross-Origin-Resource-Policy"] == "same-origin"
     assert response.headers["Origin-Agent-Cluster"] == "?1"
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
     assert "script-src 'self' 'unsafe-inline' https://cdn.socket.io" in response.headers["Content-Security-Policy"]
+=======
+>>>>>>> Stashed changes
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["Pragma"] == "no-cache"
 
 
+<<<<<<< Updated upstream
 def test_authenticated_app_routes_inherit_security_headers(app_instance, demo_seeded, auth_form_post):
     client = app_instance.test_client()
     response = auth_form_post(
@@ -59,6 +69,8 @@ def test_authenticated_app_routes_inherit_security_headers(app_instance, demo_se
     assert "default-src 'self'" in dashboard.headers["Content-Security-Policy"]
 
 
+=======
+>>>>>>> Stashed changes
 def test_login_sets_session_cookie_with_security_attributes(app_instance, monkeypatch, auth_form_post):
     client = app_instance.test_client()
 
@@ -178,6 +190,7 @@ def test_hr_documents_form_requires_valid_csrf(app_instance):
 
     assert missing.status_code == 400
     assert b"invalid csrf token" in missing.data
+<<<<<<< Updated upstream
 
 
 def test_html_routes_render_safe_error_page(app_instance):
@@ -209,3 +222,5 @@ def test_api_routes_render_json_errors(app_instance):
         "error": "access_denied",
         "message": "You do not have permission to access this resource.",
     }
+=======
+>>>>>>> Stashed changes

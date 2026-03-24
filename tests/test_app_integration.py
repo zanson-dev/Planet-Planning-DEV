@@ -10,7 +10,10 @@ def test_create_app_registers_core_routes(app_instance):
     assert "/config/navigation" in rules
     assert "/" in rules
     assert "/dashboard" in rules
+<<<<<<< Updated upstream
     assert "/settings/integrations" in rules
+=======
+>>>>>>> Stashed changes
 
 
 def test_core_routes_respond_with_expected_statuses(app_instance):
@@ -38,6 +41,7 @@ def test_core_routes_respond_with_expected_statuses(app_instance):
     assert isinstance(payload.get("warnings"), list)
 
 
+<<<<<<< Updated upstream
 def test_login_required_redirects_are_security_logged(app_instance):
     client = app_instance.test_client()
     events = []
@@ -57,6 +61,8 @@ def test_login_required_redirects_are_security_logged(app_instance):
     assert events[-1]["payload"]["redirect_to"].endswith("/auth/login")
 
 
+=======
+>>>>>>> Stashed changes
 def test_scaffold_shell_renders_legendary_workspace_navigation(app_instance, demo_seeded, auth_form_post):
     client = app_instance.test_client()
     response = auth_form_post(
@@ -78,6 +84,7 @@ def test_scaffold_shell_renders_legendary_workspace_navigation(app_instance, dem
     assert "Ny panel".encode("utf-8") in shell.data
     assert "How to use PPP".encode("utf-8") in shell.data
     assert "Approval-gated actions".encode("utf-8") in shell.data
+<<<<<<< Updated upstream
     assert b'data-ppp-mode="compact"' in shell.data
     assert b"ppp--compact" in shell.data
     assert "Read-only by default. Expand for full context.".encode("utf-8") in shell.data
@@ -92,6 +99,8 @@ def test_scaffold_shell_renders_legendary_workspace_navigation(app_instance, dem
     assert b"PPP-ARCHIVE_PROJECT-2" in shell.data
     assert b"broker_hold" in shell.data
     assert b"operator_confirmation" in shell.data
+=======
+>>>>>>> Stashed changes
 
 
 def test_settings_and_admin_shells_render_legendary_ops_surface(app_instance, demo_seeded, auth_form_post):
@@ -109,6 +118,7 @@ def test_settings_and_admin_shells_render_legendary_ops_surface(app_instance, de
     assert "Settings Command Deck".encode("utf-8") in settings.data
     assert "Personal Control Surface".encode("utf-8") in settings.data
 
+<<<<<<< Updated upstream
     integrations = client.get("/settings/integrations")
     assert integrations.status_code == 200
     assert "Integration Registry Command Deck".encode("utf-8") in integrations.data
@@ -124,6 +134,8 @@ def test_settings_and_admin_shells_render_legendary_ops_surface(app_instance, de
     assert "Integrationshändelser".encode("utf-8") in integrations.data
     assert b"finance.project_structure" in integrations.data
 
+=======
+>>>>>>> Stashed changes
     admin_users = client.get("/admin/users")
     assert admin_users.status_code == 200
     assert "User Command Registry".encode("utf-8") in admin_users.data
@@ -145,11 +157,14 @@ def test_dashboard_and_home_surfaces_render_guided_start_ui(app_instance, demo_s
     assert "Kalkyl Command Center".encode("utf-8") in dashboard.data
     assert "Welcome to Kalkyl Command Center".encode("utf-8") in dashboard.data
     assert "Rekommenderad riktning".encode("utf-8") in dashboard.data
+<<<<<<< Updated upstream
     assert "Från ERP till produktion och BI".encode("utf-8") in dashboard.data
     assert "SAP-motsvarighet".encode("utf-8") in dashboard.data
     assert "ACC-motsvarighet".encode("utf-8") in dashboard.data
     assert "Primavera-motsvarighet".encode("utf-8") in dashboard.data
     assert "Power BI-motsvarighet".encode("utf-8") in dashboard.data
+=======
+>>>>>>> Stashed changes
 
     homepage = client.get("/homepage")
     assert homepage.status_code == 200

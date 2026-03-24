@@ -13,7 +13,10 @@ import bcrypt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = REPO_ROOT / "app"
+<<<<<<< Updated upstream
 MIGRATIONS_DIR = APP_DIR / "database" / "migrations"
+=======
+>>>>>>> Stashed changes
 repo_root_str = str(REPO_ROOT)
 app_dir_str = str(APP_DIR)
 for path in (repo_root_str, app_dir_str):
@@ -23,8 +26,11 @@ sys.path.insert(0, repo_root_str)
 sys.path.insert(1, app_dir_str)
 
 from app.config import DB_FILE
+<<<<<<< Updated upstream
 from app.database.sql_query._0003_planetplanner import sqlQuery
 from scripts.seed_budget_and_cost_categories import upsert_budget_categories, upsert_cost_categories
+=======
+>>>>>>> Stashed changes
 
 
 DEMO_USERNAME = "demo_admin"
@@ -329,6 +335,7 @@ def commit_with_retry(conn: sqlite3.Connection, attempts: int = 3, delay_seconds
         raise last_error
 
 
+<<<<<<< Updated upstream
 def table_exists(conn: sqlite3.Connection, table_name: str) -> bool:
     row = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
@@ -413,6 +420,8 @@ def ensure_demo_schema(conn: sqlite3.Connection) -> None:
     commit_with_retry(conn)
 
 
+=======
+>>>>>>> Stashed changes
 def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_FILE, timeout=30.0)
     conn.row_factory = sqlite3.Row
@@ -425,7 +434,10 @@ def connect() -> sqlite3.Connection:
         # Some local/WSL-backed filesystems do not reliably support switching
         # SQLite journaling mode during repeated test/bootstrap runs.
         pass
+<<<<<<< Updated upstream
     ensure_demo_schema(conn)
+=======
+>>>>>>> Stashed changes
     return conn
 
 
@@ -443,6 +455,7 @@ def ensure_role(conn: sqlite3.Connection, role_name: str) -> int:
 
 def ensure_demo_user(conn: sqlite3.Connection) -> int:
     row = conn.execute(
+<<<<<<< Updated upstream
         """
         SELECT user_id
           FROM user
@@ -451,6 +464,9 @@ def ensure_demo_user(conn: sqlite3.Connection) -> int:
          ORDER BY user_id ASC
          LIMIT 1
         """,
+=======
+        "SELECT user_id FROM user WHERE username = ? OR email_address = ? ORDER BY user_id ASC LIMIT 1",
+>>>>>>> Stashed changes
         (DEMO_USERNAME, DEMO_EMAIL),
     ).fetchone()
     if row:
@@ -465,6 +481,7 @@ def ensure_demo_user(conn: sqlite3.Connection) -> int:
         )
     else:
         password = bcrypt.hashpw(DEMO_PASSWORD.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+<<<<<<< Updated upstream
         try:
             cur = conn.execute(
                 """
@@ -498,6 +515,17 @@ def ensure_demo_user(conn: sqlite3.Connection) -> int:
                 """,
                 (DEMO_USERNAME, DEMO_EMAIL, user_id),
             )
+=======
+        cur = conn.execute(
+            """
+            INSERT INTO user (username, password, email_address, is_auth)
+            VALUES (?, ?, ?, ?)
+            """,
+            (DEMO_USERNAME, password, DEMO_EMAIL, 1),
+        )
+        commit_with_retry(conn)
+        user_id = int(cur.lastrowid)
+>>>>>>> Stashed changes
 
     role_id = ensure_role(conn, DEMO_ROLE)
     conn.execute(
@@ -791,7 +819,10 @@ def ensure_demo_gantt_tasks(conn: sqlite3.Connection, project_ids: list[int]) ->
 
 
 def ensure_demo_project_budget(conn: sqlite3.Connection, user_id: int, project_ids: list[int]) -> None:
+<<<<<<< Updated upstream
     ensure_demo_finance_categories(conn)
+=======
+>>>>>>> Stashed changes
     if len(project_ids) <= DEMO_BUDGET["project_index"]:
         return
 
@@ -856,6 +887,7 @@ def ensure_demo_project_budget(conn: sqlite3.Connection, user_id: int, project_i
                 (item["unit_cost"], item["line_total"], category_id, int(row["budget_item_id"])),
             )
             continue
+<<<<<<< Updated upstream
         budget_item_columns = {row["name"] for row in conn.execute("PRAGMA table_info(budget_item)").fetchall()}
         if "item_name" in budget_item_columns:
             conn.execute(
@@ -884,12 +916,24 @@ def ensure_demo_project_budget(conn: sqlite3.Connection, user_id: int, project_i
                 """,
                 (budget_id, item["description"], item["unit_cost"], item["line_total"], category_id),
             )
+=======
+        conn.execute(
+            """
+            INSERT INTO budget_item (budget_id, description, unit_cost, line_total, budget_category_id)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (budget_id, item["description"], item["unit_cost"], item["line_total"], category_id),
+        )
+>>>>>>> Stashed changes
 
     commit_with_retry(conn)
 
 
 def ensure_demo_project_cost_estimate(conn: sqlite3.Connection, user_id: int, project_ids: list[int]) -> None:
+<<<<<<< Updated upstream
     ensure_demo_finance_categories(conn)
+=======
+>>>>>>> Stashed changes
     if len(project_ids) <= DEMO_COST_ESTIMATE["project_index"]:
         return
 
@@ -1240,6 +1284,7 @@ def ensure_demo_opportunities(conn: sqlite3.Connection, client_ids: dict[str, in
     return opportunity_ids
 
 
+<<<<<<< Updated upstream
 def ensure_demo_hr_tables(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
@@ -1355,6 +1400,9 @@ def ensure_demo_finance_categories(conn: sqlite3.Connection) -> None:
 
 def ensure_demo_hr(conn: sqlite3.Connection, user_id: int) -> list[int]:
     ensure_demo_hr_tables(conn)
+=======
+def ensure_demo_hr(conn: sqlite3.Connection, user_id: int) -> list[int]:
+>>>>>>> Stashed changes
     employee_ids: list[int] = []
     manager_id: int | None = None
     for first_name, last_name, email, department, title in DEMO_EMPLOYEES:
@@ -1557,7 +1605,10 @@ def ensure_demo_invoice(conn: sqlite3.Connection, user_id: int, project_ids: lis
 
 def reset_demo_data(conn: sqlite3.Connection) -> None:
     conn.execute("PRAGMA foreign_keys = OFF")
+<<<<<<< Updated upstream
     ensure_demo_hr_tables(conn)
+=======
+>>>>>>> Stashed changes
 
     project_ids = [
         int(row["project_id"])
@@ -1645,6 +1696,7 @@ def reset_demo_data(conn: sqlite3.Connection) -> None:
     conn.execute("DELETE FROM companies WHERE company_name LIKE 'DEMO %'")
 
     conn.execute(
+<<<<<<< Updated upstream
         """
         DELETE FROM user_role_map
          WHERE user_id IN (
@@ -1675,12 +1727,25 @@ def reset_demo_data(conn: sqlite3.Connection) -> None:
         """,
         (DEMO_USERNAME, DEMO_EMAIL),
     )
+=======
+        "DELETE FROM user_role_map WHERE user_id IN (SELECT user_id FROM user WHERE username = ?)",
+        (DEMO_USERNAME,),
+    )
+    conn.execute(
+        "DELETE FROM user_role_map WHERE user_id IN (SELECT user_id FROM user WHERE username = ? OR email_address = ?)",
+        (DEMO_USERNAME, DEMO_EMAIL),
+    )
+    conn.execute("DELETE FROM user WHERE username = ? OR email_address = ?", (DEMO_USERNAME, DEMO_EMAIL))
+>>>>>>> Stashed changes
     commit_with_retry(conn)
     conn.execute("PRAGMA foreign_keys = ON")
 
 
 def demo_status(conn: sqlite3.Connection) -> dict[str, int]:
+<<<<<<< Updated upstream
     ensure_demo_hr_tables(conn)
+=======
+>>>>>>> Stashed changes
     return {
         "users": int(conn.execute("SELECT COUNT(*) FROM user WHERE username = ?", (DEMO_USERNAME,)).fetchone()[0]),
         "companies": int(conn.execute("SELECT COUNT(*) FROM companies WHERE company_name LIKE 'DEMO %'").fetchone()[0]),
@@ -1740,7 +1805,10 @@ def demo_status(conn: sqlite3.Connection) -> dict[str, int]:
 
 
 def seed_demo_data(conn: sqlite3.Connection) -> None:
+<<<<<<< Updated upstream
     ensure_demo_hr_tables(conn)
+=======
+>>>>>>> Stashed changes
     user_id = ensure_demo_user(conn)
     company_ids = ensure_demo_companies(conn)
     client_ids = ensure_demo_clients(conn, company_ids)

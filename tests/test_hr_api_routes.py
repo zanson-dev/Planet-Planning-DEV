@@ -8,7 +8,10 @@ def _login_session(client, *, roles: list[str]):
         session["user"] = {"user_id": 1, "username": "hr-api", "roles": roles}
         session["roles"] = roles
         session["_roles_checked_at"] = time.time()
+<<<<<<< Updated upstream
         session["_csrf_token"] = "hr-api-csrf-token"
+=======
+>>>>>>> Stashed changes
 
 
 def test_hr_api_list_endpoints_work_for_authenticated_user(app_instance):
@@ -45,18 +48,26 @@ def test_hr_api_create_employee_and_leave_allow_admin(app_instance, monkeypatch)
         lambda self, payload: {"leave_id": 9, **payload},
     )
 
+<<<<<<< Updated upstream
     csrf_headers = {"X-CSRF-Token": "hr-api-csrf-token"}
     employee_response = client.post("/api/hr/employees", json={"first_name": "Ada", "last_name": "HR"}, headers=csrf_headers)
     leave_response = client.post(
         "/api/hr/leave",
         json={"employee_id": 7, "leave_type": "vacation", "start_date": "2026-01-01", "end_date": "2026-01-02"},
         headers=csrf_headers,
+=======
+    employee_response = client.post("/api/hr/employees", json={"first_name": "Ada", "last_name": "HR"})
+    leave_response = client.post(
+        "/api/hr/leave",
+        json={"employee_id": 7, "leave_type": "vacation", "start_date": "2026-01-01", "end_date": "2026-01-02"},
+>>>>>>> Stashed changes
     )
 
     assert employee_response.status_code == 201
     assert leave_response.status_code == 201
     assert employee_response.get_json()["data"]["employee"]["employee_id"] == 7
     assert leave_response.get_json()["data"]["leave"]["leave_id"] == 9
+<<<<<<< Updated upstream
 
 
 def test_hr_api_create_requires_csrf(app_instance):
@@ -70,3 +81,5 @@ def test_hr_api_create_requires_csrf(app_instance):
     assert payload is not None
     assert payload["success"] is False
     assert payload["errors"] == ["invalid csrf token"]
+=======
+>>>>>>> Stashed changes

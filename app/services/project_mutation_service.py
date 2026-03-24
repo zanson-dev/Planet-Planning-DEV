@@ -24,6 +24,7 @@ class ProjectMutationService:
         self.logger = logger
         self.projects = ProjectService(db)
 
+<<<<<<< Updated upstream
     def _ensure_project_risk_table(self) -> None:
         self.db.execute(
             """
@@ -336,6 +337,8 @@ class ProjectMutationService:
         )
         self.db.commit()
 
+=======
+>>>>>>> Stashed changes
     def create_project(
         self,
         payload: dict[str, Any] | None,
@@ -430,6 +433,7 @@ class ProjectMutationService:
         summary = self.projects.get_project_summary(pid)
         return {"status": "success", "tasks": tasks, "summary": summary}
 
+<<<<<<< Updated upstream
     def create_project_risk(self, pid: int, data: Any) -> dict[str, Any]:
         project = self.projects.get_project(pid)
         if not project:
@@ -1128,6 +1132,8 @@ class ProjectMutationService:
         )
         return {"status": "success", "project_id": pid, "schedule_signal_id": schedule_signal_id}
 
+=======
+>>>>>>> Stashed changes
     def set_invoice_approvers(
         self,
         pid: int,

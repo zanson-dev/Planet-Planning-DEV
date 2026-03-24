@@ -5,7 +5,10 @@ from services.system_mutation_service import SystemMutationService
 from services.system_query_service import SystemQueryService
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+<<<<<<< Updated upstream
 from utils.decorators import log_role_denied
+=======
+>>>>>>> Stashed changes
 
 
 system_bp = Blueprint("system", __name__, url_prefix="/system")

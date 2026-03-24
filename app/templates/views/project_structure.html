@@ -21,6 +21,7 @@
         </div>
         <div class="legendary-page__hero-actions logbook__actions">
             <a class="btn btn--secondary" href="/project/{{ project.id }}/details">Till projektdetalj</a>
+<<<<<<< Updated upstream
             <a class="btn btn--secondary" href="/project/{{ project.id }}/corporate">Till corporate</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/contract">Till contract</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
@@ -31,6 +32,12 @@
             <a class="btn btn--secondary" href="/project/{{ project.id }}/reporting">Till reporting</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/schedule">Till planning</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/wbs">Till WBS</a>
+=======
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/contract">Till contract</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/resources">Till resources</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/schedule">Till planning</a>
+>>>>>>> Stashed changes
             <a class="btn btn--secondary" href="/project/{{ project.id }}/documents">Till documents</a>
         </div>
     </section>
@@ -47,6 +54,7 @@
         </ol>
         <div class="demo-guide__actions">
             <a class="demo-guide__action" href="/project/{{ project.id }}/contract">Visa contract & governance</a>
+<<<<<<< Updated upstream
             <a class="demo-guide__action" href="/project/{{ project.id }}/corporate">Visa corporate context</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/production">Visa production</a>
@@ -56,6 +64,11 @@
             <a class="demo-guide__action" href="/project/{{ project.id }}/reporting">Visa reporting</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/wbs">Visa WBS</a>
+=======
+            <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/resources">Visa resources</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
+>>>>>>> Stashed changes
             <a class="demo-guide__action" href="/project/{{ project.id }}/documents">Visa documents</a>
             <a class="demo-guide__action" href="/contracts">Visa relaterade avtal</a>
         </div>
@@ -68,7 +81,10 @@
                 <p class="logbook-card__eyebrow">Corporate Context</p>
                 <h3 class="logbook-card__title">Bolagsnivå och portfölj</h3>
             </div>
+<<<<<<< Updated upstream
             <a class="btn btn--secondary" href="/project/{{ project.id }}/corporate">Öppna corporate</a>
+=======
+>>>>>>> Stashed changes
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">
@@ -107,8 +123,13 @@
             {% for row in command_structure %}
             <div class="logbook-table__row">
                 <span>{{ row.domain }}</span>
+<<<<<<< Updated upstream
                 <span>{{ row.owner }}{% if row.override_note %}<br><small>{{ row.override_note }}</small>{% endif %}</span>
                 <span>{{ row.status }}{% if row.override_source %}<br><small>{{ row.override_source }}</small>{% endif %}</span>
+=======
+                <span>{{ row.owner }}</span>
+                <span>{{ row.status }}</span>
+>>>>>>> Stashed changes
                 <span><a href="{{ row.destination }}">{{ row.destination }}</a></span>
             </div>
             {% endfor %}
@@ -118,6 +139,7 @@
     <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
+<<<<<<< Updated upstream
                 <p class="logbook-card__eyebrow">Command Summary</p>
                 <h3 class="logbook-card__title">Command-signaler i projektstyrningen</h3>
             </div>
@@ -329,6 +351,8 @@
     <section class="legendary-panel logbook-card">
         <div class="logbook-card__header">
             <div>
+=======
+>>>>>>> Stashed changes
                 <p class="logbook-card__eyebrow">Lifecycle</p>
                 <h3 class="logbook-card__title">Projektlivscykel</h3>
             </div>
@@ -341,6 +365,7 @@
             {% for row in lifecycle %}
             <div class="logbook-table__row">
                 <span>{{ row.stage }}</span>
+<<<<<<< Updated upstream
                 <span>{{ row.status }}{% if row.override_owner %}<br><small>{{ row.override_owner }}</small>{% endif %}{% if row.override_note %}<br><small>{{ row.override_note }}</small>{% endif %}</span>
             </div>
             {% endfor %}
@@ -527,6 +552,9 @@
                 <p class="empty-state__eyebrow">Lifecycle stage overrides</p>
                 <h4 class="empty-state__title">Inga stage-overrides an</h4>
                 <p class="empty-state__text">Registrera en stage-override for att göra lifecycle-delen praktiskt muterbar.</p>
+=======
+                <span>{{ row.status }}</span>
+>>>>>>> Stashed changes
             </div>
             {% endfor %}
         </div>
@@ -538,7 +566,10 @@
                 <p class="logbook-card__eyebrow">WBS Preview</p>
                 <h3 class="logbook-card__title">Fas, work package och aktivitet</h3>
             </div>
+<<<<<<< Updated upstream
             <a class="btn btn--secondary" href="/project/{{ project.id }}/wbs">Öppna WBS</a>
+=======
+>>>>>>> Stashed changes
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">

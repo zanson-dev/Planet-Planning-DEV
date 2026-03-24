@@ -29,9 +29,15 @@ _require_expected_python()
 
 import sqlite3
 
+<<<<<<< Updated upstream
 from flask import Flask, current_app, g, jsonify, render_template, request, session
+=======
+
+from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
+>>>>>>> Stashed changes
 from datetime import datetime
 from werkzeug.exceptions import HTTPException
+
 
 
 from invoice_config import configure_invoice
@@ -56,7 +62,10 @@ from config import (
     DB_FILE,
     DEBUG,
     PERMANENT_SESSION_LIFETIME_MINUTES,
+<<<<<<< Updated upstream
     CSP_ENABLED,
+=======
+>>>>>>> Stashed changes
     SECRET_KEY,
     SECURITY_HEADERS_ENABLED,
     SERVER_GATE,
@@ -64,6 +73,7 @@ from config import (
     LOGIN_LOCKOUT_SECONDS,
     LOGIN_MAX_ATTEMPTS,
     LOGIN_WINDOW_SECONDS,
+<<<<<<< Updated upstream
     MAX_CONTENT_LENGTH,
     PROJECT_DIARY_IMAGE_ALLOWED_TYPES,
     PROJECT_DIARY_IMAGE_MAX_BYTES,
@@ -71,6 +81,8 @@ from config import (
     REQUEST_THROTTLE_LOCKOUT_SECONDS,
     REQUEST_THROTTLE_MAX_ATTEMPTS,
     REQUEST_THROTTLE_WINDOW_SECONDS,
+=======
+>>>>>>> Stashed changes
     SESSION_COOKIE_HTTPONLY,
     SESSION_COOKIE_NAME,
     SESSION_COOKIE_SAMESITE,
@@ -146,10 +158,13 @@ def create_app():
         "SECURITY_HEADERS_ENABLED",
         "1" if SECURITY_HEADERS_ENABLED else "0",
     )
+<<<<<<< Updated upstream
     app.config["CSP_ENABLED"] = _env_flag(
         "CSP_ENABLED",
         "1" if CSP_ENABLED else "0",
     )
+=======
+>>>>>>> Stashed changes
     app.config["CSRF_ENABLED"] = _env_flag(
         "CSRF_ENABLED",
         "1" if CSRF_ENABLED else "0",
@@ -157,6 +172,7 @@ def create_app():
     app.config["LOGIN_MAX_ATTEMPTS"] = max(1, int(os.getenv("LOGIN_MAX_ATTEMPTS", str(LOGIN_MAX_ATTEMPTS))))
     app.config["LOGIN_WINDOW_SECONDS"] = max(30, int(os.getenv("LOGIN_WINDOW_SECONDS", str(LOGIN_WINDOW_SECONDS))))
     app.config["LOGIN_LOCKOUT_SECONDS"] = max(30, int(os.getenv("LOGIN_LOCKOUT_SECONDS", str(LOGIN_LOCKOUT_SECONDS))))
+<<<<<<< Updated upstream
     app.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = max(
         1, int(os.getenv("REQUEST_THROTTLE_MAX_ATTEMPTS", str(REQUEST_THROTTLE_MAX_ATTEMPTS)))
     )
@@ -179,6 +195,8 @@ def create_app():
     app.config["PROJECT_DIARY_IMAGE_ALLOWED_TYPES"] = tuple(
         value.strip().lower() for value in str(allowed_diary_types).split(",") if value.strip()
     ) or ("image/jpeg", "image/png", "image/webp", "image/gif")
+=======
+>>>>>>> Stashed changes
     app.config["FEATURE_PROFILE"] = (os.getenv("FEATURE_PROFILE") or "default").strip().lower()
     app.config["FEATURE_DASHBOARDS_ENABLED"] = _feature_flag("FEATURE_DASHBOARDS_ENABLED", "1")
     app.config["FEATURE_INVOICES_ENABLED"] = _feature_flag("FEATURE_INVOICES_ENABLED", "1")
@@ -235,6 +253,7 @@ def create_app():
             response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
             response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
             response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+<<<<<<< Updated upstream
             response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
             response.headers.setdefault("Origin-Agent-Cluster", "?1")
             if app.config.get("CSP_ENABLED"):
@@ -255,6 +274,8 @@ def create_app():
                         ]
                     ),
                 )
+=======
+>>>>>>> Stashed changes
         if request.path.startswith("/auth/"):
             response.headers.setdefault("Cache-Control", "no-store")
             response.headers.setdefault("Pragma", "no-cache")

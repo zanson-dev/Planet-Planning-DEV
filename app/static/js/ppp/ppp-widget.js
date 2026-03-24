@@ -27,6 +27,7 @@
     statusPolicy: root.querySelector("[data-ppp-status-policy]"),
     statusMcp: root.querySelector("[data-ppp-status-mcp]"),
     statusContext7: root.querySelector("[data-ppp-status-context7]"),
+<<<<<<< Updated upstream
     statusBroker: root.querySelector("[data-ppp-status-broker]"),
     modeTitle: root.querySelector("[data-ppp-mode-title]"),
     modeText: root.querySelector("[data-ppp-mode-text]"),
@@ -41,6 +42,10 @@
     compactText: root.querySelector("[data-ppp-compact-text]"),
     approvalTemplate: root.querySelector("[data-ppp-approval-template]"),
     executionTemplate: root.querySelector("[data-ppp-execution-template]"),
+=======
+    modeTitle: root.querySelector("[data-ppp-mode-title]"),
+    modeText: root.querySelector("[data-ppp-mode-text]"),
+>>>>>>> Stashed changes
   };
 
   function truncateText(text, maxLen) {
@@ -462,10 +467,13 @@
         ? `${context7.preset_count || 0} presets`
         : "Disabled";
     }
+<<<<<<< Updated upstream
     if (elements.statusBroker) {
       const broker = status.broker || {};
       elements.statusBroker.textContent = `${broker.queue || "ppp_review_queue"} / ${broker.queue_state || "preview-only"}`;
     }
+=======
+>>>>>>> Stashed changes
     if (elements.modeTitle) {
       elements.modeTitle.textContent = llmConfigured ? policySummary : "Safe assist";
     }
@@ -474,6 +482,7 @@
         ? modeExplanation
         : "PPP kör fortfarande inom PAL-reglerna, men saknar lokal LLM-konfiguration och blir därför mer begränsad tills local-only modellen är aktiv.";
     }
+<<<<<<< Updated upstream
     if (elements.compactText) {
       elements.compactText.textContent = llmConfigured
         ? "Read-only by default. Expand for full context."
@@ -544,6 +553,8 @@
         elements.brokerAudit.appendChild(item);
       });
     }
+=======
+>>>>>>> Stashed changes
   }
 
   function fetchStatus() {
@@ -563,7 +574,11 @@
       });
   }
 
+<<<<<<< Updated upstream
   function sendMessage(text, command, confirm, contextOverride) {
+=======
+  function sendMessage(text, command, confirm) {
+>>>>>>> Stashed changes
     const content = (text || "").trim();
     if (!content && !command) return;
     addMessage("user", content || "Command", null);

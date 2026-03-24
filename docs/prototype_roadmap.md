@@ -3,7 +3,10 @@
 ## Syfte
 Målet är att göra projektet maximalt prototypvänligt: snabbt att starta, lätt att demonstrera, säkert att ändra i och enkelt att verifiera efter varje ändring.
 Målet är samtidigt att den slutliga demon ska vara slutproduktsnära: den ska kännas som en trovärdig färdig produkt, inte som en intern teknikdemo eller lös prototyp.
+<<<<<<< Updated upstream
 Löpande exekveringsordning och aktuella delsteg hålls även i `TO-DO.md` i repo-roten.
+=======
+>>>>>>> Stashed changes
 
 Viktigt tillagg 2026-03-20:
 - Den slutgiltiga demoversionen ska inte bara ha en existerande PPP-modul bakom feature-flagga, utan en uppdaterad Planet Planner Pal enligt `docs/ppp_update.md`.
@@ -100,6 +103,7 @@ Viktigt tillagg 2026-03-20:
 - Utöka feature-togglarna till fler instabila eller tunga delsystem där det ger tydlig prototypnytta.
 - Ta nästa kandidat efter sockets: övriga init-hooks och hårdare konfigurationsseparation i appstarten.
 
+<<<<<<< Updated upstream
 ### Nästa steg 2026-03-23 (prioriterad)
 - Fas 6: PPP-panelen har nu kompakt defaultläge med lägre visuell dominans och regressionsskydd, och projektlistans höger-klick/context actions är kopplade till säkra PPP-kommandon; fortsätt med att bredda samma mönster till fler vyer.
 - Fas 8: CSRF-restgapen är stängda; håll inventeringen uppdaterad och verifierad i test.
@@ -107,6 +111,8 @@ Viktigt tillagg 2026-03-20:
 - Fas 8: första virus scanning-hook (karantän + scan + blockeringslogg) för incoming PDF-flöden i upload/IMAP är implementerad enligt `docs/security_file_storage_policy.md`; fortsätt med nästa säkerhetsstängare i `docs/security_gaplist.md`.
 - Fas 9: fortsätt göra enterprise-slices mer muterbara och minska kvarvarande read-only/read-model-fickor.
 
+=======
+>>>>>>> Stashed changes
 ## Målbild för "prototypvänligt"
 - En ny utvecklare ska kunna gå från klonad repo till fungerande demo på under 10 minuter.
 - Det ska finnas ett definierat demo-flöde med seedad data för de viktigaste vyerna.
@@ -323,6 +329,7 @@ Statusnotering 2026-03-20:
 - Klar: PPP-contexten har nu ett explicit backend-medierat kontrakt med schema-version, tillåtna top-level keys och read-only/local-only-policy i payloaden.
 - Klar: PPP-svar har nu också ett explicit backend-styrt response contract, och LLM-reply/suggestions saneras till whitelistade fält och kommandon innan de lämnar backend.
 - Klar: PPP exponerar nu också ett backend-kontrollerat statuskontrakt till widgeten, så panelen kan visa live status för PAL-policy, local-only LLM, MCP och Context7 i stället för att vara en svart låda.
+<<<<<<< Updated upstream
 - Klar: PPP-widgeten visar nu också ett operativt PAL-läge med `Operational safeguards`, `Next safe steps` och `Approval lane`, drivet direkt från backend-statusen i stället för bara statisk policytext.
 - Klar: PPP-interaktionen visar nu också en riktig approval-lane för bekräftelsekrävande kommandon, med kommando-beskrivning, stopporsak och nästa säkra steg i själva panelen.
 - Klar: bekräftade muterande kommandon går nu till ett backend-styrt `execution plan` i stället för att falla vidare till fri LLM-respons, så PPP visar broker mode, authorization och säkra nästa steg innan någon faktisk körning sker.
@@ -347,14 +354,21 @@ Statusnotering 2026-03-23:
 - Kvar: UI/UX för PPP behöver göras mer diskret och professionell i shellen för att minska visuell dominans utan att förlora explainability.
 - Kvar: command-discovery från current view är nu påbörjad via höger-klick/context actions i projektlistan, men behöver breddas till fler prioriterade vyer.
 
+=======
+- Kvar: faktisk implementation av resten av PAL-specen i backend, UI, policy-lager och bredare verifiering.
+
+>>>>>>> Stashed changes
 - Etablera PPP som strikt lokal-only assistent utan internet, externa API:er eller fri filaccess.
 - Lås PPP:s filåtkomst till `app/ai/ppp/` och gör all kontext backend-medierad via sanerade payloads.
 - Inför tydliga typkontrakt för context building, retrieval, prompt construction, response parsing och command brokering.
 - Gör PPP read-only by default och inför explicit command whitelist med nekande standardsvar för otillåtna operationer.
 - Uppdatera UI/UX så att PPP upplevs diskret, explainable och icke-påträngande i själva Planet Planner-appens arbetsflöden.
 - Lägg till verifiering för PAL-reglerna: feature-flag, local-only-konfiguration, sandboxbegränsning, whitelist-policy och säkra fallback-svar.
+<<<<<<< Updated upstream
 - PPP skall vara en assistent som kan läsa igenom dokument och/eller arbetsflöden för att fånga upp eventuella missar eller fel av användaren.
 - Användaren skall kunna skicka ett request till PPP att kontrollera t.ex. anbud som arbetas med just nu.
+=======
+>>>>>>> Stashed changes
 
 Första leverans 2026-03-20:
 - PPP använder nu PPP-specifika LLM-env-vars med lokal-only enforcement.
@@ -392,7 +406,10 @@ Statusnotering 2026-03-20:
 - Inför mer avsiktlig motion, hover-djup, reveal-sekvenser och responsiva mikrointeraktioner med respekt för `prefers-reduced-motion`.
 - Prioritera de vyer som ingår i standarddemon och PPP-flödet, så att UI-lyftet bär både produktdemo och assistentupplevelse.
 - Dokumentera UI-principer och komponentstandard så att Legendary UI-spåret inte regressar tillbaka till ad hoc-styling.
+<<<<<<< Updated upstream
 - Användare skall kunna använda "Höger-Klick" på datormusen för att visa en lista på möjliga kommandon enligt de som existerar i current view.
+=======
+>>>>>>> Stashed changes
 
 Klart när:
 - Slutdemon följer riktningen i `docs/legendary_ui.md` i navigation, kärnkomponenter och huvudsakliga demo-vyer.
@@ -425,6 +442,7 @@ Statusnotering 2026-03-20:
 - Klar: klassiska HTML-formulär i team-, klient-, bolags-, CRM manage-, economy- och adminflödena ligger nu också under samma CSRF-baslinje, och layouten injicerar dold `csrf_token` i POST-former som saknar fältet.
 - Klar: specialfallen utanför de vanligaste CRUD-vyerna ligger nu också under samma CSRF-baslinje, inklusive display-PIN, incoming/outgoing invoice-formulär och HR-dokumentflödet, verifierat i säkerhets- och route-tester.
 - Klar: nästa inputvalideringssteg är nu på plats för fil- och formulärflöden, där incoming invoice-upload verifierar PDF content type, filnamn, supplier email, amount, currency och due date server-side, och HR-dokument verifierar employee_id, file_name/path, visibility och datum innan skrivning.
+<<<<<<< Updated upstream
 - Klar: security headers gäller nu också som verifierad global web-baslinje, inklusive `Content-Security-Policy`, `Cross-Origin-Resource-Policy` och `Origin-Agent-Cluster` på vanliga appytor och inte bara auth-flödet.
 - Klar: appen har nu också en första verifierad request-throttle-baslinje för abuse-känsliga mutationer, där dashboard-create/import/duplicate/widget-create och incoming invoice upload/simulate/approve kan rate-limitas per användare/IP med `429` och `Retry-After`.
 - Klar: throttlade dashboard- och incoming invoice-försök audit-loggas nu också som `security.request_throttled`, så blockerade abuseförsök blir synliga i efterhand och inte bara returnerar `429`.
@@ -451,6 +469,9 @@ Statusnotering 2026-03-23:
 - Klar: enkel incident-/review-rutin för auditloggar finns nu i `docs/security_incident_review_routine.md`.
 - Klar: dokumenterad production-hardening-checklista finns nu i `docs/security_production_hardening.md` för secrets, secure cookies, HTTPS och log retention.
 - Klar: password reset/email verification är nu explicit markerade som framtida demo-spår i säkerhetsdokumentationen.
+=======
+- Kvar: ett samlat och verifierat security-spår för auth, authorization, sessions, input validation, data protection, säker loggning, auditability, headers, secrets och säker default-konfiguration.
+>>>>>>> Stashed changes
 
 - Kartlägg nuvarande attackyta per modul: auth, admin, HR, projekt, ekonomi, invoices, PPP, file- eller exportflöden och launcher/runtime.
 - Etablera en explicit security baseline för server-side validering, deny-by-default authorization, tenant-/scope-kontroller och säkra fallbackar.
@@ -490,11 +511,16 @@ Statusnotering 2026-03-20:
 - Klar: HR-API-spåret är nu också påbörjat via `hr_api_query_service` och `hr_api_mutation_service`, så `/api/hr/*` för employees, leave, time, documents, cases, onboarding och audit följer samma service-/querymönster utan att route- eller permission-kontrakt ändrats.
 - Klar: auth-spåret är nu också påbörjat via `auth_query_service` och `auth_mutation_service`, så login/register/logout, throttling, sessionflöde och auth-logging inte längre behöver ligga direkt i `auth_views.py`.
 - Klar: de mindre operativa modulerna för team och legacy task-API är nu också påbörjade via `team_query_service`, `team_mutation_service`, `task_api_query_service` och `task_api_mutation_service`, och har egna route-regressionstester i baslinjen.
+<<<<<<< Updated upstream
 - Klar: generated CRUD-spåret är nu uppdelat internt i `app/views/generated/common.py`, core-slices (`core_area_views.py`, `core_budget_views.py`, `core_platform_views.py`), meta-slices (`meta_project_entity_views.py`, `meta_project_catalog_views.py`, `meta_access_views.py`, `meta_identity_views.py`) och domain-slices (`domain_commercial_cost_views.py`, `domain_commercial_customer_views.py`, `domain_operational_issue_views.py`, `domain_operational_site_views.py`), medan `core_views.py`/`meta_project_views.py`/`meta_views.py`/`domain_commercial_views.py`/`domain_operational_views.py`/`domain_views.py` fungerar som kompatibilitetswrappers och `generated_views.py` i huvudsak bara aggregerar blueprints och authz-skydd. Baslinjen verifierar fortsatt admin-CRUD på `/api/cache/*` utöver authz-testen.
+=======
+- Klar: generated CRUD-spåret är nu uppdelat internt i `app/views/generated/common.py`, `app/views/generated/core_views.py`, `app/views/generated/meta_views.py` och `app/views/generated/domain_views.py`, medan `app/views/generated/generated_views.py` nu i huvudsak bara aggregerar blueprints och authz-skydd. Baslinjen verifierar fortsatt admin-CRUD på `/api/cache/*` utöver authz-testen.
+>>>>>>> Stashed changes
 - Klar: scaffold-appstarten är nu också delad i registry- och shelllager via `app/scaffold/blueprint_registry.py` och `app/scaffold/shell_routes.py`, så `app/scaffold/blueprints.py` inte längre behöver bära både all blueprint-registrering och shell/root-routes direkt.
 - Klar: legacy-kompatibilitetslagret för gamla projektvägar är nu datadrivet i `app/views/legacy/legacy_routes.py` i stället för handskrivet route-för-route, och har egen regressionsyta i baseline.
 - Klar: projektdomänens route-lager är nu även splittrat i `app/views/projects/project_ops_routes.py` och `app/views/projects/project_finance_routes.py`, så `app/views/projects/project_views.py` inte längre behöver bära operations-, tid-, diary-, issue-, deviation-, budget- och cost-estimate-routes direkt.
 - Klar: projektdomänen har nu också en första explicit `project structure`-yta som samlar corporate context, command structure, lifecycle, WBS-preview och relaterade avtal enligt riktningen i `docs/construction_project_structure.md`.
+<<<<<<< Updated upstream
 - Klar: projektdomänen har nu en separat `WBS`-yta som fördjupar previewn till en egen vy för phase, sub area, work package, activity och execution window.
 - Klar: projektdomänen har nu en separat `corporate context`-yta som fördjupar bolag, business area, region, department, portfolio, kundram och portföljkoppling till andra projektytor.
 - Klar: projektdomänen har nu också en explicit `contract / governance`-yta som lyfter ansvarskedja, kontraktsram och relaterade avtal som egen del av projektstrukturen.
@@ -574,6 +600,16 @@ Statusnotering 2026-03-20:
 - Klar: legacy-kompatibilitet kontra ny huvudstruktur ar nu tydligare dokumenterad i `docs/legacy_compatibility_strategy.md`, inklusive wrapper-regler, `_old`-kriterier och exit-checklista for avveckling av kompatibilitetslager.
 - Kvar: faktisk blueprint-/domankonsolidering, service-layer-extraktion i fler moduler och gradvis omstrukturering mot en enhetlig ERP-arkitektur.
 - Kvar: projektdomänen följer ännu inte fullt ut enterprise-strukturen i `docs/construction_project_structure.md` främst för mer muterbara enterpriseslices.
+=======
+- Klar: projektdomänen har nu också en explicit `contract / governance`-yta som lyfter ansvarskedja, kontraktsram och relaterade avtal som egen del av projektstrukturen.
+- Klar: projektdomänen har nu också en explicit `procurement`-yta som lyfter leverantörer, underentreprenörer och inköps-/approval-status som egen del av projektstrukturen.
+- Klar: projektdomänen har nu också en explicit `resources`-yta som lyfter bemanning, maskiner och material som egen del av projektstrukturen.
+- Klar: adminspåret är nu även splittrat i `app/views/admin/admin_read_routes.py` och `app/views/admin/admin_mutation_routes.py`, så `app/views/admin/admin_views.py` inte längre behöver bära både läs- och muteringsroutes direkt.
+- Klar: CRM-manage-spåret är nu även splittrat i `app/views/clients/manage_clients_read_routes.py` och `app/views/clients/manage_clients_mutation_routes.py`, så `app/views/clients/manage_clients_views.py` inte längre behöver bära både läs-, export- och muteringsroutes direkt.
+- Klar: HR-API-spåret är nu även splittrat i `app/blueprints/hr_api_read_routes.py` och `app/blueprints/hr_api_mutation_routes.py`, så `app/blueprints/api.py` inte längre behöver bära alla `/api/hr/*`-handlers direkt.
+- Kvar: faktisk blueprint-/domänkonsolidering, dokumenterad `_old`-strategi i kod, service-layer-extraktion i fler moduler och gradvis omstrukturering mot en enhetlig ERP-arkitektur.
+- Kvar: projektdomänen följer ännu inte fullt ut enterprise-strukturen i `docs/construction_project_structure.md` för production, quality & safety, risks, reporting, bredare documents och djupare WBS/corporate context.
+>>>>>>> Stashed changes
 
 - Kartlägg nuvarande Flask-struktur per domän: auth, admin, projekt, planering, HR, klient/CRM, ekonomi, fakturor, dashboards, dokument och AI.
 - Definiera vad som ska bevaras, flyttas, konsolideras eller märkas `_old` innan större refactors i produktionsnära vägar.
@@ -607,11 +643,14 @@ Statusnotering 2026-03-20:
 - Klar: companion-backenden har nu också ett första explicit shared domain contract för arbetsorder, inklusive kontraktsversion och mock-gateway mot huvudappens framtida datayta.
 - Klar: companion-backenden har nu också ett explicit shared domain contract för tidrapportering, så mobilens tidsflöde följer samma adapter- och kontraktsmönster som arbetsorder.
 - Klar: companion-checken verifierar nu inte bara struktur utan också de viktigaste kontraktsytorna för auth, work orders och time tracking innan spåret räknas som grönt i baseline.
+<<<<<<< Updated upstream
 - Klar: integrationsregistret i huvudappen visar nu också mobile companion som egen integrationsyta med delade auth-, work order- och time-tracking-kontrakt.
 - Klar: integrationsytan visar nu också ett konkret `work order -> time -> web`-handoff med companionens delade kontrakt som källa, så mobilspåret syns i huvudappens produktberättelse och inte bara i roadmaptexten.
 - Klar: project reporting visar nu också mobile companion-handoff som del av command center, så fältflödet syns i operativ webbuppföljning och inte bara i integrationslagret.
 - Klar: project production visar nu också mobile companion-handoff som del av utförandeytan, så fältflödet syns där produktionen faktiskt arbetar och inte bara i reporting.
 - Klar: project time visar nu också mobile companion-handoff som del av tidflödet, så kedjan från arbetsorder till tiduppföljning syns i en faktisk arbetsyta.
+=======
+>>>>>>> Stashed changes
 - Kvar: koppla companion-backend mot huvudappens auth-, projekt- och datakontrakt, och göra mobilkompanjonen demo-klar som faktisk del av produktberättelsen.
 
 - Kartlägg hur companion-backend ska återanvända eller adaptera huvudappens auth, användare, projekt, arbetsordrar, tid, dagbok och körjournal.
@@ -632,12 +671,16 @@ Status: `Pågående`
 
 Statusnotering 2026-03-20:
 - Klar: delar av grunden finns indirekt via app factory, feature flags, diagnostics, launcher-status, health, companion-adapters och PPP:s kontraktsmodell.
+<<<<<<< Updated upstream
 - Klar: huvudytan `/dashboard` bär nu en explicit integrationskedja för SAP-/Procore-/ACC-/Primavera-/Power BI-motsvarighet, så integrationslagret syns i själva demon och inte bara i roadmaptexten.
 - Klar: `/settings/integrations` bär nu en explicit integrationsregistry-yta med source of truth, adapterroller och enkel integrationsdiagnostik för ERP, produktion, dokument, planering, analytics och mobile companion.
 - Klar: integrationsytan bär nu också adapterstatus och en enkel integrationshändelselogg, så flödet kan förklaras som något som rör sig mellan domäner och inte bara som statisk struktur.
 - Klar: integrationsytan visar nu också vilka delade mobile companion-kontrakt som faktiskt finns, så fältläget är en konkret del av integrationslagret.
 - Klar: integrationsytan visar nu också ett konkret field handoff från mobile companion till webbuppföljning, så integrationslagret bär ett verkligt tväryteflöde.
 - Kvar: ett fullare adapter-/gatewaylager för events, master data och integrationsloggning saknas fortfarande som egen produktdel.
+=======
+- Kvar: ett uttryckligt integrationslager saknas fortfarande som egen produktdel i roadmapen och demon.
+>>>>>>> Stashed changes
 
 - Definiera en integrationsmodell för externa eller framtida system: SAP, Procore, Autodesk ACC, Primavera, BI/datalager och mobil companion.
 - Etablera tydligare adapter-/gatewayyta för master data, events, ETL och integrationsloggning.
@@ -651,17 +694,25 @@ Klart när:
 ### Fas 12: Documents / Drawings / BIM
 Syfte: stänga ACC-/dokumentgapet i referensflödet.
 
+<<<<<<< Updated upstream
 Status: `Pågående`
+=======
+Status: `Ej påbörjad`
+>>>>>>> Stashed changes
 
 Statusnotering 2026-03-20:
 - Klar: dokumentstöd finns i delar av appen, och HR-dokumentflödet är redan säkrat och verifierat.
 - Klar: projektdetaljen bär nu en första ACC-liknande demo-yta för ritningar, modeller och arbetsdokument med tydlig koppling till tidsplan och produktion.
 - Klar: en separat projektvy för dokument, ritningar och approvals finns nu i standarddemon, så dokumentspåret är ett eget steg i projektresan.
 - Klar: dokumentvyn visar nu även revisionslogg och koppling till genomförandeflöden, så dokumentkedjan kan förklaras från samgranskning till produktion.
+<<<<<<< Updated upstream
 - Klar: dokumentvyn bär nu också egna delsektioner för drawings, models, workdocs och approval gates, så ACC-strukturen är tydligare i själva projektresan.
 - Klar: `documents` kan nu också ta emot nya projektposter via dokumentytan, så spåret är inte längre helt read-only i standarddemon.
 - Klar: dokumentberedskap slår nu också igenom i planeringsytan, så tidsplanen visar release gates och dokument som är redo för genomförande.
 - Kvar: riktiga dokumentversioner, projektövergripande dokumentyta och en bredare modell-/ritningsresa i standarddemon.
+=======
+- Kvar: riktiga dokumentversioner, godkännanden, projektövergripande dokumentyta och en bredare modell-/ritningsresa i standarddemon.
+>>>>>>> Stashed changes
 
 - Etablera en tydlig dokumentmodul för projektkopplade filer, ritningar och dokumentversioner.
 - Lägg till revisionshistorik, enkel approval/status och rollstyrd åtkomst till projektets dokumentyta.
@@ -680,6 +731,7 @@ Status: `Pågående`
 Statusnotering 2026-03-20:
 - Klar: delar finns redan via incoming invoices, cost mapping, budget/cost estimate, avvikelser och projektoperationer.
 - Klar: projektdomänen har nu en första explicit `procurement`-yta som lyfter leverantörer, underentreprenörer och inköps-/approval-status som egen projektslice.
+<<<<<<< Updated upstream
 - Klar: procurement-ytan bär nu också egna delsektioner för purchase orders, UE och ÄTA/change orders, så återflödet går att visa mer sammanhållet i projektdomänen.
 - Klar: `procurement` kan nu också ta emot nya ÄTA/change orders via projektets egen yta, så spåret är inte längre helt read-only i standarddemon.
 - Klar: projektdomänen har nu en separat `production`-yta som samlar dagliga rapporter, checklistor och operativa arbetsströmmar från tid, dagbok, planering och dokument.
@@ -693,6 +745,9 @@ Statusnotering 2026-03-20:
 - Klar: `schedule` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så planeringsuppföljningen speglar samma operativa leverantörssignaler.
 - Klar: `resources` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så resursuppföljningen speglar samma operativa leverantörssignaler.
 - Kvar: inköp, leverantörer, UE och ÄTA är ännu inte ett helt sammanhållet demonstrerbart spår från mutation till full ekonomi-/produktionsstyrning i hela kedjan.
+=======
+- Kvar: inköp, leverantörer, UE och ÄTA är ännu inte ett helt sammanhållet demonstrerbart spår med riktiga change/ÄTA-flöden.
+>>>>>>> Stashed changes
 
 - Etablera inköps- och leverantörsflöde med tydlig koppling till projekt och ekonomi.
 - Lägg till ett tydligare UE-spår för underentreprenörer och deras projektkoppling.
@@ -706,6 +761,7 @@ Klart när:
 ### Fas 14: Analytics / Datalager / Power BI Narrative
 Syfte: göra dashboard-spåret till tydlig intern motsvarighet till datalager/Power BI-lagret i `docs/check.md`.
 
+<<<<<<< Updated upstream
 Status: `Pågående`
 
 Statusnotering 2026-03-20:
@@ -713,6 +769,13 @@ Statusnotering 2026-03-20:
 - Klar: dashboarddetaljen bär nu en explicit analytics-/ledningstavla från den nya projektstrukturen, så dashboards kan förklaras tydligare som intern motsvarighet till datalager/Power BI-lager.
 - Klar: dashboarddetaljen bär nu också mobile companion-handoff som del av analytics-signalen, så BI-lagret speglar kedjan från fält till ledning.
 - Kvar: analytics-spåret är fortfarande mest en produktberättelse ovanpå dashboards, inte ännu ett fullt utbyggt warehouse-/fabric-lager.
+=======
+Status: `Ej påbörjad`
+
+Statusnotering 2026-03-20:
+- Klar: dashboards, KPI-vyer och ledningsliknande presentationer finns redan i appen.
+- Kvar: dashboards upplevs ännu främst som intern dashboardfunktion, inte som tydligt warehouse-/analytics-lager i produktberättelsen.
+>>>>>>> Stashed changes
 
 - Definiera vilka KPI:er, prognoser och ledningsmått som ska representera data warehouse/Power BI-lagret i demon.
 - Koppla tydligare ihop projekt, ekonomi, HR, fakturor och produktion till ett gemensamt analytics narrative.

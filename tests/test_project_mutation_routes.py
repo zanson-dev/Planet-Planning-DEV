@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+<<<<<<< Updated upstream
 from io import BytesIO
 import sqlite3
 from pathlib import Path
+=======
+import sqlite3
+>>>>>>> Stashed changes
 
 from scripts import demo_data
 
@@ -141,6 +145,7 @@ def test_demo_admin_can_use_refactored_project_mutation_routes(app_instance, dem
         headers=csrf_headers,
     )
     assert schedule_delete.status_code == 200
+<<<<<<< Updated upstream
 
 
 def test_demo_admin_can_create_project_risk(app_instance, demo_seeded, auth_form_post):
@@ -1603,3 +1608,5 @@ def test_project_diary_image_upload_is_rate_limited(app_instance, demo_seeded, a
     assert b"rate limit exceeded" in blocked.data
     assert events[-1]["event_type"] == "security.request_throttled"
     assert events[-1]["payload"]["bucket"] == "projects.diary.image_upload"
+=======
+>>>>>>> Stashed changes

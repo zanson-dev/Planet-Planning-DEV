@@ -4,11 +4,19 @@ settings:
   default_route: /dashboard
 
 sidebar:
+<<<<<<< Updated upstream
   - id: dashboard
     label: Dashboard
     icon: layout-dashboard
     route: /dashboard
     fragment: dashboard.html
+=======
+  - id: home
+    label: Hem
+    icon: home
+    route: /homepage
+    fragment: homepage.html
+>>>>>>> Stashed changes
     allow_multi_panel: false
     roles: ["USER","ADMIN"]
 

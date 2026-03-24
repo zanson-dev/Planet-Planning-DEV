@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+<<<<<<< Updated upstream
 import importlib.util
 from typing import Any
 from pathlib import Path
+=======
+from typing import Any
+>>>>>>> Stashed changes
 
 from dao.budget_category_dao import BudgetCategoryDAO
 from dao.generated_daos import BudgetDAO, CostEstimateDAO
@@ -100,6 +104,7 @@ class ProjectQueryService:
             "destination": "Kan forklaras som beslutsunderlag vid samordning, RFI och andringar",
         },
     ]
+<<<<<<< Updated upstream
     _DEMO_PROJECT_DOCUMENT_APPROVALS = [
         {
             "document_title": "A-101 Plan 01 Samordning",
@@ -123,6 +128,8 @@ class ProjectQueryService:
             "next_step": "Bekräfta safe start och daglig genomgång",
         },
     ]
+=======
+>>>>>>> Stashed changes
 
     _DEMO_PROJECT_CORPORATE_CONTEXT = {
         "company": "Kalkyl Construction Group",
@@ -174,6 +181,7 @@ class ProjectQueryService:
             "next_step": "Feeds procurement and production planning",
         },
     ]
+<<<<<<< Updated upstream
     _DEMO_PROJECT_PURCHASE_ORDERS = [
         {
             "reference": "PO-2401",
@@ -393,6 +401,8 @@ class ProjectQueryService:
             "next_step": "Lock revision and release next work package",
         },
     ]
+=======
+>>>>>>> Stashed changes
 
     _DEMO_PROJECT_RESOURCES = {
         "staffing": [
@@ -449,6 +459,7 @@ class ProjectQueryService:
         self.db = db
         self.projects = ProjectService(db)
 
+<<<<<<< Updated upstream
     def _ensure_project_risk_table(self) -> None:
         self.db.execute(
             """
@@ -782,6 +793,15 @@ class ProjectQueryService:
             documents.append(enriched)
         if not project_name.startswith("DEMO -"):
             return documents
+=======
+    def _build_project_documents(self, project: dict[str, Any] | None) -> list[dict[str, Any]]:
+        if not project:
+            return []
+        project_name = str(project.get("project") or project.get("name") or "").strip()
+        if not project_name.startswith("DEMO -"):
+            return []
+        documents: list[dict[str, Any]] = []
+>>>>>>> Stashed changes
         for item in self._DEMO_PROJECT_DOCUMENTS:
             enriched = dict(item)
             enriched["project_name"] = project_name
@@ -858,12 +878,15 @@ class ProjectQueryService:
                 "destination": f"/project/{project['id']}/schedule",
             },
             {
+<<<<<<< Updated upstream
                 "domain": "Production",
                 "owner": "Daily logs / site reports / checklists",
                 "status": "Active",
                 "destination": f"/project/{project['id']}/production",
             },
             {
+=======
+>>>>>>> Stashed changes
                 "domain": "Documents & Drawings",
                 "owner": "Document controller equivalent",
                 "status": "Active",
@@ -873,7 +896,11 @@ class ProjectQueryService:
                 "domain": "Quality & Safety",
                 "owner": "Issues / Deviations / Diary",
                 "status": "Active",
+<<<<<<< Updated upstream
                 "destination": f"/project/{project['id']}/quality",
+=======
+                "destination": f"/project/{project['id']}/deviations",
+>>>>>>> Stashed changes
             },
             {
                 "domain": "Resources",
@@ -882,6 +909,7 @@ class ProjectQueryService:
                 "destination": f"/project/{project['id']}/resources",
             },
             {
+<<<<<<< Updated upstream
                 "domain": "Risks",
                 "owner": "Risk register / mitigations / triggers",
                 "status": "Active",
@@ -892,6 +920,12 @@ class ProjectQueryService:
                 "owner": "Dashboard and economy follow-up",
                 "status": "Active",
                 "destination": f"/project/{project['id']}/reporting",
+=======
+                "domain": "Reporting",
+                "owner": "Dashboard and economy follow-up",
+                "status": "Active",
+                "destination": "/dashboards",
+>>>>>>> Stashed changes
             },
         ]
 
@@ -910,6 +944,7 @@ class ProjectQueryService:
             )
         return preview
 
+<<<<<<< Updated upstream
     def _build_project_wbs_breakdown(self, project: dict[str, Any]) -> list[dict[str, Any]]:
         pid = project.get("id")
         tasks = self.projects.get_tasks(pid) if pid else []
@@ -1068,6 +1103,8 @@ class ProjectQueryService:
         ).fetchall()
         return [dict(row) for row in rows]
 
+=======
+>>>>>>> Stashed changes
     def _get_related_project_contracts(self, project: dict[str, Any]) -> list[dict[str, Any]]:
         client_id = project.get("client_id")
         if not client_id:
@@ -1084,6 +1121,7 @@ class ProjectQueryService:
         ).fetchall()
         return [dict(row) for row in rows]
 
+<<<<<<< Updated upstream
     def _build_project_corporate_hierarchy(self, project: dict[str, Any]) -> list[dict[str, Any]]:
         context = self._build_project_corporate_context(project)
         return [
@@ -1095,12 +1133,15 @@ class ProjectQueryService:
             {"level": "Project", "name": context["project_name"], "owner": "Project Manager"},
         ]
 
+=======
+>>>>>>> Stashed changes
     def get_project_schedule_bundle(self, pid: int) -> dict[str, Any] | None:
         self.projects.sync_budget_tasks(pid)
         project, tasks = self.projects.get_project_with_tasks(pid)
         if not project:
             return None
         summary = self.projects.get_project_summary(pid)
+<<<<<<< Updated upstream
         schedule_signals = self._load_project_schedule_signals(pid)
         supplier_signals = self._load_project_supplier_signals(pid)
         wbs_rows = self._build_project_wbs_breakdown(project)
@@ -1151,10 +1192,13 @@ class ProjectQueryService:
                 if str((row.get("status") or "")).lower() in {"open", "pending", "planned", "active", "watching", "in progress"}
             ),
         }
+=======
+>>>>>>> Stashed changes
         return {
             "project": project,
             "tasks": tasks,
             "summary": summary,
+<<<<<<< Updated upstream
             "wbs_rows": wbs_rows[:5],
             "wbs_summary": wbs_summary,
             "document_readiness": document_readiness,
@@ -1167,6 +1211,11 @@ class ProjectQueryService:
         self._ensure_project_change_order_table()
         self._ensure_project_supplier_signal_table()
         self._ensure_project_risk_table()
+=======
+        }
+
+    def get_project_economy_overview_bundle(self) -> dict[str, Any]:
+>>>>>>> Stashed changes
         rows = self.db.execute(
             """
             WITH p AS (
@@ -1216,6 +1265,7 @@ class ProjectQueryService:
                  AND w.project_id IS NOT NULL
                  AND COALESCE(i.status, '') NOT IN ('rejected', 'archived')
                GROUP BY w.project_id
+<<<<<<< Updated upstream
             ),
             co AS (
               SELECT project_id,
@@ -1243,6 +1293,8 @@ class ProjectQueryService:
                      COALESCE(SUM(CASE WHEN LOWER(COALESCE(status, '')) IN ('open','watching') THEN 1 ELSE 0 END), 0) AS open_risk_count
                 FROM project_risk
                GROUP BY project_id
+=======
+>>>>>>> Stashed changes
             )
             SELECT p.project_id,
                    p.project AS project_name,
@@ -1255,6 +1307,7 @@ class ProjectQueryService:
                    COALESCE(o.outgoing_paid_total, 0) AS outgoing_paid_total,
                    COALESCE(ia.incoming_approved_total, 0) AS incoming_approved_total,
                    COALESCE(ip.incoming_pending_count, 0) AS incoming_pending_count,
+<<<<<<< Updated upstream
                    COALESCE(ip.incoming_pending_total, 0) AS incoming_pending_total,
                    COALESCE(co.change_order_count, 0) AS change_order_count,
                    COALESCE(co.change_order_value, 0) AS change_order_value,
@@ -1262,15 +1315,21 @@ class ProjectQueryService:
                    COALESCE(ss.open_supplier_signal_count, 0) AS open_supplier_signal_count,
                    COALESCE(rk.risk_count, 0) AS risk_count,
                    COALESCE(rk.open_risk_count, 0) AS open_risk_count
+=======
+                   COALESCE(ip.incoming_pending_total, 0) AS incoming_pending_total
+>>>>>>> Stashed changes
               FROM p
               LEFT JOIN bsum ON bsum.budget_id = p.budget_id
               LEFT JOIN csum ON csum.cost_estimate_id = p.cost_estimate_id
               LEFT JOIN o ON o.project_id = p.project_id
               LEFT JOIN ia ON ia.project_id = p.project_id
               LEFT JOIN ip ON ip.project_id = p.project_id
+<<<<<<< Updated upstream
               LEFT JOIN co ON co.project_id = p.project_id
               LEFT JOIN ss ON ss.project_id = p.project_id
               LEFT JOIN rk ON rk.project_id = p.project_id
+=======
+>>>>>>> Stashed changes
              ORDER BY p.project_id DESC
             """
         ).fetchall()
@@ -1288,12 +1347,15 @@ class ProjectQueryService:
             ),
             "incoming_approved_total": sum(float(p.get("incoming_approved_total") or 0) for p in projects),
             "incoming_pending_total": sum(float(p.get("incoming_pending_total") or 0) for p in projects),
+<<<<<<< Updated upstream
             "change_order_total": sum(float(p.get("change_order_value") or 0) for p in projects),
             "change_order_count": sum(int(p.get("change_order_count") or 0) for p in projects),
             "supplier_signal_count": sum(int(p.get("supplier_signal_count") or 0) for p in projects),
             "open_supplier_signal_count": sum(int(p.get("open_supplier_signal_count") or 0) for p in projects),
             "risk_count": sum(int(p.get("risk_count") or 0) for p in projects),
             "open_risk_count": sum(int(p.get("open_risk_count") or 0) for p in projects),
+=======
+>>>>>>> Stashed changes
         }
         return {"projects": projects, "summary": summary}
 
@@ -1347,6 +1409,7 @@ class ProjectQueryService:
         if not project:
             return None
         documents = self._build_project_documents(project)
+<<<<<<< Updated upstream
         drawings = [dict(doc) for doc in documents if doc.get("kind") == "Ritning"]
         models = [dict(doc) for doc in documents if doc.get("kind") == "Modell"]
         workdocs = [dict(doc) for doc in documents if doc.get("kind") == "Dokument"]
@@ -1355,17 +1418,28 @@ class ProjectQueryService:
             "drawings": len(drawings),
             "models": len(models),
             "workdocs": len(workdocs),
+=======
+        summary = {
+            "documents": len(documents),
+            "drawings": sum(1 for doc in documents if doc.get("kind") == "Ritning"),
+            "models": sum(1 for doc in documents if doc.get("kind") == "Modell"),
+>>>>>>> Stashed changes
             "approved": sum(1 for doc in documents if "Godk" in str(doc.get("status") or "")),
         }
         return {
             "project": project,
             "documents": documents,
+<<<<<<< Updated upstream
             "drawings": drawings,
             "models": models,
             "workdocs": workdocs,
             "summary": summary,
             "revision_log": list(self._DEMO_PROJECT_DOCUMENT_REVISION_LOG) if documents else [],
             "approvals": list(self._DEMO_PROJECT_DOCUMENT_APPROVALS) if documents else [],
+=======
+            "summary": summary,
+            "revision_log": list(self._DEMO_PROJECT_DOCUMENT_REVISION_LOG) if documents else [],
+>>>>>>> Stashed changes
             "linked_flows": list(self._DEMO_PROJECT_DOCUMENT_LINKS) if documents else [],
         }
 
@@ -1373,6 +1447,7 @@ class ProjectQueryService:
         project = self.projects.get_project(pid)
         if not project:
             return None
+<<<<<<< Updated upstream
         base_command_structure = self._build_project_command_structure(project)
         lifecycle = [dict(row) for row in self._DEMO_PROJECT_LIFECYCLE]
         lifecycle_events = self._load_project_lifecycle_events(pid)
@@ -1543,14 +1618,26 @@ class ProjectQueryService:
             "related_contracts": related_contracts,
             "corporate_signals": corporate_signals,
             "summary": summary,
+=======
+        return {
+            "project": project,
+            "corporate_context": self._build_project_corporate_context(project),
+            "command_structure": self._build_project_command_structure(project),
+            "lifecycle": list(self._DEMO_PROJECT_LIFECYCLE),
+            "wbs_preview": self._build_project_wbs_preview(project),
+            "contracts": self._get_related_project_contracts(project),
+>>>>>>> Stashed changes
         }
 
     def get_project_contract_bundle(self, pid: int) -> dict[str, Any] | None:
         project = self.projects.get_project(pid)
         if not project:
             return None
+<<<<<<< Updated upstream
 
         self._ensure_project_contract_decision_table()
+=======
+>>>>>>> Stashed changes
         corporate_context = self._build_project_corporate_context(project)
         contracts = self._get_related_project_contracts(project)
         wf_store = IncomingWorkflowStore(self.db)
@@ -1589,6 +1676,7 @@ class ProjectQueryService:
             },
         ]
 
+<<<<<<< Updated upstream
         contract_decisions = [
             dict(row)
             for row in self.db.execute(
@@ -1602,16 +1690,21 @@ class ProjectQueryService:
             ).fetchall()
         ]
 
+=======
+>>>>>>> Stashed changes
         contract_summary = {
             "contracts": len(contracts),
             "active": sum(1 for row in contracts if str(row.get("status") or "") in {"active", "signed"}),
             "value": round(sum(float(row.get("contract_value") or 0) for row in contracts), 2),
+<<<<<<< Updated upstream
             "decisions": len(contract_decisions),
             "open_decisions": sum(
                 1
                 for row in contract_decisions
                 if str((row.get("status") or "")).lower() in {"pending approval", "pending", "open", "in review", "draft"}
             ),
+=======
+>>>>>>> Stashed changes
         }
 
         return {
@@ -1619,7 +1712,10 @@ class ProjectQueryService:
             "corporate_context": corporate_context,
             "contracts": contracts,
             "governance": governance,
+<<<<<<< Updated upstream
             "contract_decisions": contract_decisions,
+=======
+>>>>>>> Stashed changes
             "contract_summary": contract_summary,
         }
 
@@ -1628,6 +1724,7 @@ class ProjectQueryService:
         if not project:
             return None
 
+<<<<<<< Updated upstream
         self._ensure_project_change_order_table()
         self._ensure_project_supplier_signal_table()
         procurement_items: list[dict[str, Any]] = []
@@ -1660,12 +1757,18 @@ class ProjectQueryService:
             purchase_orders = [dict(row) for row in self._DEMO_PROJECT_PURCHASE_ORDERS]
             subcontractors = [dict(row) for row in self._DEMO_PROJECT_SUBCONTRACTORS]
             change_orders.extend(dict(row) for row in self._DEMO_PROJECT_CHANGE_ORDERS)
+=======
+        procurement_items: list[dict[str, Any]] = []
+        if str(project.get("project") or "").startswith("DEMO -"):
+            procurement_items = [dict(row) for row in self._DEMO_PROJECT_PROCUREMENT]
+>>>>>>> Stashed changes
 
         summary = {
             "items": len(procurement_items),
             "pending": sum(1 for row in procurement_items if row.get("status") == "pending"),
             "active": sum(1 for row in procurement_items if row.get("status") in {"active", "approved"}),
             "value": round(sum(float(row.get("value") or 0) for row in procurement_items), 2),
+<<<<<<< Updated upstream
             "purchase_orders": len(purchase_orders),
             "subcontractors": len(subcontractors),
             "change_orders": len(change_orders),
@@ -1676,15 +1779,20 @@ class ProjectQueryService:
                 for row in supplier_signals
                 if str((row.get("status") or "")).lower() in {"open", "pending", "planned", "active", "watching", "in progress"}
             ),
+=======
+>>>>>>> Stashed changes
         }
 
         return {
             "project": project,
             "procurement_items": procurement_items,
+<<<<<<< Updated upstream
             "purchase_orders": purchase_orders,
             "subcontractors": subcontractors,
             "change_orders": change_orders,
             "supplier_signals": supplier_signals,
+=======
+>>>>>>> Stashed changes
             "summary": summary,
         }
 
@@ -1693,10 +1801,14 @@ class ProjectQueryService:
         if not project:
             return None
 
+<<<<<<< Updated upstream
         self._ensure_project_resource_request_table()
         self._ensure_project_supplier_signal_table()
         resource_data = {"staffing": [], "machines": [], "materials": []}
         supplier_signals = self._load_project_supplier_signals(pid)
+=======
+        resource_data = {"staffing": [], "machines": [], "materials": []}
+>>>>>>> Stashed changes
         if str(project.get("project") or "").startswith("DEMO -"):
             resource_data = {
                 "staffing": [dict(row) for row in self._DEMO_PROJECT_RESOURCES["staffing"]],
@@ -1704,6 +1816,7 @@ class ProjectQueryService:
                 "materials": [dict(row) for row in self._DEMO_PROJECT_RESOURCES["materials"]],
             }
 
+<<<<<<< Updated upstream
         resource_requests = [
             dict(row)
             for row in self.db.execute(
@@ -1716,12 +1829,15 @@ class ProjectQueryService:
                 (pid,),
             ).fetchall()
         ]
+=======
+>>>>>>> Stashed changes
         time_entries = self.projects.get_time_entries(pid)
         summary = {
             "staffing": len(resource_data["staffing"]),
             "machines": len(resource_data["machines"]),
             "materials": len(resource_data["materials"]),
             "hours_logged": round(sum(float(entry.get("hours") or 0) for entry in time_entries), 2),
+<<<<<<< Updated upstream
             "resource_requests": len(resource_requests),
             "open_resource_requests": sum(
                 1
@@ -1734,6 +1850,8 @@ class ProjectQueryService:
                 for row in supplier_signals
                 if str((row.get("status") or "")).lower() in {"open", "pending", "planned", "active", "watching", "in progress"}
             ),
+=======
+>>>>>>> Stashed changes
         }
 
         return {
@@ -1741,6 +1859,7 @@ class ProjectQueryService:
             "staffing": resource_data["staffing"],
             "machines": resource_data["machines"],
             "materials": resource_data["materials"],
+<<<<<<< Updated upstream
             "resource_requests": resource_requests,
             "supplier_signals": supplier_signals,
             "summary": summary,
@@ -2601,6 +2720,8 @@ class ProjectQueryService:
             "production_checklists": production_checklists,
             "quality_observations": quality_observations,
             "supplier_signals": supplier_signals,
+=======
+>>>>>>> Stashed changes
             "summary": summary,
         }
 
@@ -2618,6 +2739,7 @@ class ProjectQueryService:
             """,
             (pid,),
         ).fetchall()
+<<<<<<< Updated upstream
         time_entries = self.projects.get_time_entries(pid)
         mobile_handoff = self._build_mobile_companion_handoff()
         summary = {
@@ -2634,6 +2756,15 @@ class ProjectQueryService:
             "deviations": deviations,
             "mobile_handoff": mobile_handoff,
             "summary": summary,
+=======
+
+        return {
+            "project": project,
+            "time_entries": self.projects.get_time_entries(pid),
+            "users": self.projects.get_users(),
+            "tasks": self.projects.get_tasks(pid),
+            "deviations": deviations,
+>>>>>>> Stashed changes
         }
 
     def get_project_budget_bundle(self, pid: int) -> dict[str, Any] | None:

@@ -4,6 +4,7 @@ from utils.auth import login_required
 from services.permissions_service import PermissionsService
 
 
+<<<<<<< Updated upstream
 def _actor_user_id():
     user = session.get("user") or {}
     raw = user.get("user_id") or user.get("id")
@@ -52,6 +53,8 @@ def log_scope_denied(*, gate: str, resource: str, resource_id: int | None = None
     )
 
 
+=======
+>>>>>>> Stashed changes
 def enforce_permission(permission_name):
     user = session.get("user") or {}
     user_id = user.get("user_id") or user.get("id")
@@ -61,10 +64,13 @@ def enforce_permission(permission_name):
         user_id = None
     service = PermissionsService(getattr(g, "db", None))
     if not service.has_permissions([permission_name], user_id=user_id, roles=session.get("roles")):
+<<<<<<< Updated upstream
         _log_authorization_denied(
             "permission_denied",
             {"permission": permission_name, "roles": list(session.get("roles") or [])},
         )
+=======
+>>>>>>> Stashed changes
         abort(403)
 
 

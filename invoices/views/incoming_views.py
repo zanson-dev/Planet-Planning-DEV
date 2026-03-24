@@ -9,7 +9,10 @@ from services.incoming_invoice_mutation_service import IncomingInvoiceMutationSe
 from services.incoming_invoice_query_service import IncomingInvoiceQueryService
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+<<<<<<< Updated upstream
 from utils.request_throttle import consume_request_throttle
+=======
+>>>>>>> Stashed changes
 
 
 incoming_invoices_bp = Blueprint(
@@ -72,6 +75,7 @@ def _query_service() -> IncomingInvoiceQueryService:
 
 def _mutation_service() -> IncomingInvoiceMutationService:
     return IncomingInvoiceMutationService(g.db, actor_user_id=_user_id(), logger=_app_logger())
+<<<<<<< Updated upstream
 
 
 def _check_throttle(bucket: str) -> None:
@@ -103,6 +107,8 @@ def _check_throttle(bucket: str) -> None:
                 payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
             )
         abort(429, f"rate limit exceeded ({outcome['retry_after']}s)")
+=======
+>>>>>>> Stashed changes
 
 
 @incoming_invoices_bp.get("")
@@ -140,7 +146,10 @@ def upload_form():
 @login_required
 def upload_submit():
     _ensure_invoice_viewer()
+<<<<<<< Updated upstream
     _check_throttle("incoming.upload")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     incoming_id = _mutation_service().create_uploaded_invoice(
@@ -155,7 +164,10 @@ def upload_submit():
 @login_required
 def simulate_incoming():
     _ensure_invoice_viewer()
+<<<<<<< Updated upstream
     _check_throttle("incoming.simulate")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     if get_invoice_mode() != "dev" or not current_app.config.get("INVOICE_ENABLE_DEV_SIMULATIONS", True):
@@ -196,7 +208,10 @@ def update_incoming(incoming_id: int):
 def approve_incoming(incoming_id: int):
     _ensure_invoice_viewer()
     _ensure_can_act_on_incoming(incoming_id)
+<<<<<<< Updated upstream
     _check_throttle("incoming.approve")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     _mutation_service().approve_incoming(incoming_id, request.form)

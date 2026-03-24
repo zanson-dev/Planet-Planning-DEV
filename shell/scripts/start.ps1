@@ -37,9 +37,12 @@ if (-not (Get-Command $DenoBin -ErrorAction SilentlyContinue)) {
 $FlaskHost = if ($env:FLASK_HOST) { $env:FLASK_HOST } else { "127.0.0.1" }
 $FlaskPort = if ($env:FLASK_PORT) { $env:FLASK_PORT } else { "5000" }
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 $DenoHost = if ($env:DENO_HOST) { $env:DENO_HOST } else { "127.0.0.1" }
 $DenoPort = if ($env:DENO_PORT) { $env:DENO_PORT } else { "8000" }
 =======
+=======
+>>>>>>> Stashed changes
 $AppDebug = if ($env:APP_DEBUG) { $env:APP_DEBUG } elseif ($env:DEBUG) { $env:DEBUG } elseif ($env:IS_DEBUG) { $env:IS_DEBUG } else { "0" }
 $allowedKeys = @(
   "APP_DEBUG","DEBUG","SECRET_KEY","ALLOW_UNSAFE_WERKZEUG","SERVER_GATE","SERVER_PATH",
@@ -50,6 +53,9 @@ $allowedKeys = @(
   "PROJECT_ACCOUNT_START_AT","PYTHON_BIN","CI_ONLY","VENV_SKIP_INSTALL","FLASK_HOST","FLASK_PORT",
   "LLM_FORMAT","LLM_ENDPOINT","LLM_MODEL","LLM_TIMEOUT_SEC","PPP_LLM_FORMAT","PPP_LLM_ENDPOINT","PPP_LLM_MODEL"
 )
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 
 $dotenvFile = if ($env:DOTENV_FILE) { $env:DOTENV_FILE } else { Join-Path $RepoRoot ".env" }
@@ -91,6 +97,7 @@ if (-not $env:LLM_FORMAT -and $env:PPP_LLM_FORMAT) { $env:LLM_FORMAT = $env:PPP_
 $env:SERVER_GATE = $FlaskPort
 $env:SERVER_PATH = $FlaskHost
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 $flaskProc = Start-Process -FilePath $PyBin -ArgumentList "run.py" -WorkingDirectory $RepoRoot -PassThru -WindowStyle Hidden
 
 $env:SERVER_GATE = $DenoPort
@@ -98,6 +105,9 @@ $env:SERVER_PATH = $DenoHost
 $env:FLASK_HOST = $FlaskHost
 $env:FLASK_PORT = $FlaskPort
 
+=======
+$env:APP_DEBUG = $AppDebug
+>>>>>>> Stashed changes
 =======
 $env:APP_DEBUG = $AppDebug
 >>>>>>> Stashed changes

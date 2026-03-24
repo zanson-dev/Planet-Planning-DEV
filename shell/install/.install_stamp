@@ -1,6 +1,11 @@
 {
   "requirements_path": "/mnt/c/Users/sebas/Documents/Code/Kalkyl/requirements.txt",
+<<<<<<< Updated upstream
   "requirements_sha256": "434c1630091f5d15e34fb4f404ac10156b241b540b4752738372db5244426786",
   "updated_at": "2026-03-23T23:01:39.035568+00:00",
+=======
+  "requirements_sha256": "f5ef789516371b06231a812332ed6426877b66d3a29c22e3602a3684757fdfb2",
+  "updated_at": "2026-03-20T15:41:07.582126+00:00",
+>>>>>>> Stashed changes
   "python": "/mnt/c/Users/sebas/Documents/Code/Kalkyl/.venv/bin/python"
 }

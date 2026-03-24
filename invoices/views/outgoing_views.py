@@ -8,7 +8,10 @@ from services.outgoing_invoice_mutation_service import OutgoingInvoiceMutationSe
 from services.outgoing_invoice_query_service import OutgoingInvoiceQueryService
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+<<<<<<< Updated upstream
 from views.projects import project_views as project_base
+=======
+>>>>>>> Stashed changes
 
 
 outgoing_invoices_bp = Blueprint(
@@ -52,6 +55,7 @@ def _query_service() -> OutgoingInvoiceQueryService:
 
 def _mutation_service() -> OutgoingInvoiceMutationService:
     return OutgoingInvoiceMutationService(g.db, actor_user_id=_user_id(), logger=_app_logger())
+<<<<<<< Updated upstream
 
 
 def _can_access_project(pid: int | None) -> bool:
@@ -72,6 +76,8 @@ def _ensure_outgoing_invoice_scope(invoice_id: int, *, gate: str) -> None:
     if pid is None:
         abort(404)
     project_base._ensure_project_scope(pid, gate=gate)
+=======
+>>>>>>> Stashed changes
 
 
 @outgoing_invoices_bp.get("")
@@ -79,22 +85,30 @@ def _ensure_outgoing_invoice_scope(invoice_id: int, *, gate: str) -> None:
 @login_required
 def list_outgoing():
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     bundle = _query_service().list_outgoing_bundle()
     invoices = bundle.get("invoices") or []
     bundle["invoices"] = [inv for inv in invoices if _can_access_project(inv.get("project_id"))]
     return render_template("outgoing/list.html", **bundle)
+=======
+    return render_template("outgoing/list.html", **_query_service().list_outgoing_bundle())
+>>>>>>> Stashed changes
 
 
 @outgoing_invoices_bp.get("/create")
 @login_required
 def create_from_project_form():
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     project_id = request.args.get("project_id", type=int)
     if project_id is not None:
         project_base._ensure_project_scope(project_id, gate="outgoing.invoice.create_form")
     bundle = _query_service().get_create_from_project_bundle(project_id)
     projects = bundle.get("projects") or []
     bundle["projects"] = [row for row in projects if _can_access_project(row.get("project_id"))]
+=======
+    bundle = _query_service().get_create_from_project_bundle(request.args.get("project_id", type=int))
+>>>>>>> Stashed changes
     return render_template("outgoing/create_from_project.html", **bundle)
 
 
@@ -102,10 +116,13 @@ def create_from_project_form():
 @login_required
 def create_from_project_submit():
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     project_id = request.form.get("project_id", type=int)
     if not project_id:
         abort(400, "project_id is required")
     project_base._ensure_project_scope(project_id, gate="outgoing.invoice.create")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     invoice_id = _mutation_service().create_from_project(request.form)
@@ -116,7 +133,10 @@ def create_from_project_submit():
 @login_required
 def view_outgoing(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.view")
+=======
+>>>>>>> Stashed changes
     bundle = _query_service().get_outgoing_detail_bundle(invoice_id)
     if not bundle:
         abort(404)
@@ -127,7 +147,10 @@ def view_outgoing(invoice_id: int):
 @login_required
 def update_outgoing(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.update")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     updated = _mutation_service().update_outgoing(invoice_id, request.form)
@@ -147,7 +170,10 @@ def update_outgoing(invoice_id: int):
 @login_required
 def simulate_send(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.simulate_send")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     if get_invoice_mode() != "dev" or not current_app.config.get("INVOICE_ENABLE_DEV_SIMULATIONS", True):
@@ -160,7 +186,10 @@ def simulate_send(invoice_id: int):
 @login_required
 def send_outgoing(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.send")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     if get_invoice_mode() != "prod":
@@ -173,7 +202,10 @@ def send_outgoing(invoice_id: int):
 @login_required
 def mark_paid(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.mark_paid")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     _mutation_service().mark_paid(invoice_id)
@@ -184,7 +216,10 @@ def mark_paid(invoice_id: int):
 @login_required
 def cancel(invoice_id: int):
     _ensure_invoice_creator()
+<<<<<<< Updated upstream
     _ensure_outgoing_invoice_scope(invoice_id, gate="outgoing.invoice.cancel")
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         abort(400, "invalid csrf token")
     _mutation_service().cancel(invoice_id)

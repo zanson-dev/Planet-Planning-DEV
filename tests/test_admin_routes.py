@@ -18,6 +18,7 @@ def _login_admin(client, auth_form_post) -> None:
 def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
     client = app_instance.test_client()
     _login_admin(client, auth_form_post)
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -25,6 +26,8 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     roles_page = client.get("/admin/roles")
     assert roles_page.status_code == 200
@@ -41,9 +44,12 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
     payload = create_role.get_json()
     assert payload["status"] == "success"
     assert payload["role"]["role_name"] == "DEMO_TEST_ROLE"
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "admin.mutation"
     assert events[-1]["message"] == "role.create"
     assert events[-1]["payload"]["role_name"] == "DEMO_TEST_ROLE"
+=======
+>>>>>>> Stashed changes
 
     missing_csrf = client.post(
         "/admin/roles/create",
@@ -52,8 +58,11 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
     )
     assert missing_csrf.status_code == 400
     assert missing_csrf.get_json()["message"] == "invalid csrf token"
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.csrf_rejected"
     assert events[-1]["payload"]["scope"] == "admin.admin_roles"
+=======
+>>>>>>> Stashed changes
 
     users_page = client.get("/admin/users")
     assert users_page.status_code == 200
@@ -72,6 +81,7 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
 def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
     client = app_instance.test_client()
     _login_admin(client, auth_form_post)
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -79,6 +89,8 @@ def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seed
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     with sqlite3.connect(demo_data.DB_FILE) as conn:
         row = conn.execute("SELECT user_id FROM user WHERE username = ?", ("demo_admin",)).fetchone()
@@ -96,9 +108,12 @@ def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seed
     payload = update_user.get_json()
     assert payload["status"] == "success"
     assert payload["username"] == "demo_admin"
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "admin.mutation"
     assert events[-1]["message"] == "user.update"
     assert events[-1]["payload"]["username"] == "demo_admin"
+=======
+>>>>>>> Stashed changes
 
     short_password = client.post(
         f"/admin/users/{user_id}/password",
@@ -109,6 +124,7 @@ def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seed
     payload = short_password.get_json()
     assert payload["status"] == "error"
     assert payload["message"] == "password too short"
+<<<<<<< Updated upstream
 
 
 def test_admin_fetch_mutations_are_rate_limited_and_logged(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
@@ -149,3 +165,5 @@ def test_admin_fetch_mutations_are_rate_limited_and_logged(app_instance, demo_se
     with sqlite3.connect(demo_data.DB_FILE) as conn:
         conn.execute("DELETE FROM role WHERE role_name = ?", ("THROTTLE_ROLE",))
         conn.commit()
+=======
+>>>>>>> Stashed changes

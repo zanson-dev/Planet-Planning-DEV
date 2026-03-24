@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+<<<<<<< Updated upstream
 from pathlib import Path
 
 from invoices.services.storage import incoming_current_pdf, outgoing_current_pdf, relpath_for, storage_root
@@ -30,6 +31,12 @@ def _ensure_pdf_relpath(app_instance, *, table: str, id_column: str, row_id: int
     return generated_relpath
 
 
+=======
+
+from scripts import demo_data
+
+
+>>>>>>> Stashed changes
 def test_outgoing_create_requires_csrf(app_instance, demo_seeded, auth_form_post):
     client = app_instance.test_client()
     login = auth_form_post(
@@ -102,6 +109,7 @@ def test_incoming_approve_requires_csrf(app_instance, demo_seeded, auth_form_pos
 
     assert response.status_code == 400
     assert b"invalid csrf token" in response.data
+<<<<<<< Updated upstream
 
 
 def test_incoming_simulate_is_rate_limited(app_instance, demo_seeded, auth_form_post):
@@ -244,3 +252,5 @@ def test_outgoing_pdf_current_is_rate_limited(app_instance, demo_seeded, auth_fo
     assert b"rate limit exceeded" in blocked.data
     assert events[-1]["event_type"] == "security.request_throttled"
     assert events[-1]["payload"]["bucket"] == "outgoing.pdf.current"
+=======
+>>>>>>> Stashed changes

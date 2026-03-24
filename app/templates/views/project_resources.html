@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 ﻿{% extends "layout.html" %}
+=======
+{% extends "layout.html" %}
+>>>>>>> Stashed changes
 
 {% block styles %}
 <link rel="stylesheet" href="/static/css/blocks/button.css">
@@ -30,7 +34,11 @@
     <section class="demo-guide" aria-label="Demo guide for project resources">
         <p class="demo-guide__eyebrow">Demo guide</p>
         <h3 class="demo-guide__title">Visa resurser som egen projektfunktion</h3>
+<<<<<<< Updated upstream
         <p class="demo-guide__text">Anvand den har vyn for att forklara hur projektets bemanning, maskiner och material binds ihop med tidsplan, produktion och procurement i samma styrmodell.</p>
+=======
+        <p class="demo-guide__text">Använd den här vyn för att förklara hur projektets bemanning, maskiner och material binds ihop med tidsplan, produktion och procurement i samma styrmodell.</p>
+>>>>>>> Stashed changes
         <div class="demo-guide__actions">
             <a class="demo-guide__action" href="/project/{{ project.id }}/time">Visa tidrapportering</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
@@ -43,22 +51,32 @@
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Resource Summary</p>
+<<<<<<< Updated upstream
                 <h3 class="logbook-card__title">Resursoversikt</h3>
+=======
+                <h3 class="logbook-card__title">Resursöversikt</h3>
+>>>>>>> Stashed changes
             </div>
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">
                 <span>Bemanning</span>
                 <span>Maskiner</span>
+<<<<<<< Updated upstream
                 <span>Materialspar</span>
                 <span>Loggade timmar</span>
                 <span>Open requests</span>
+=======
+                <span>Materialspår</span>
+                <span>Loggade timmar</span>
+>>>>>>> Stashed changes
             </div>
             <div class="logbook-table__row">
                 <span>{{ summary.staffing }}</span>
                 <span>{{ summary.machines }}</span>
                 <span>{{ summary.materials }}</span>
                 <span>{{ summary.hours_logged }}</span>
+<<<<<<< Updated upstream
                 <span>{{ summary.open_resource_requests }}</span>
             </div>
         </div>
@@ -192,6 +210,10 @@
             </div>
             {% endfor %}
         </div>
+=======
+            </div>
+        </div>
+>>>>>>> Stashed changes
     </section>
 
     <section class="legendary-panel logbook-card">
@@ -204,7 +226,11 @@
         <div class="logbook-table">
             <div class="logbook-table__head">
                 <span>Resurs</span>
+<<<<<<< Updated upstream
                 <span>Agare</span>
+=======
+                <span>Ägare</span>
+>>>>>>> Stashed changes
                 <span>Allokering</span>
                 <span>Koppling</span>
             </div>
@@ -218,8 +244,13 @@
             {% else %}
             <div class="empty-state">
                 <p class="empty-state__eyebrow">Resources</p>
+<<<<<<< Updated upstream
                 <h4 class="empty-state__title">Ingen bemanning an</h4>
                 <p class="empty-state__text">Koppla roller och team till projektet for att visa hur resursstyrningen sitter ihop med governance och produktion.</p>
+=======
+                <h4 class="empty-state__title">Ingen bemanning ännu</h4>
+                <p class="empty-state__text">Koppla roller och team till projektet för att visa hur resursstyrningen sitter ihop med governance och produktion.</p>
+>>>>>>> Stashed changes
             </div>
             {% endfor %}
         </div>
@@ -236,8 +267,13 @@
             <div class="logbook-table__head">
                 <span>Resurs</span>
                 <span>Status</span>
+<<<<<<< Updated upstream
                 <span>Fonster</span>
                 <span>Kalla</span>
+=======
+                <span>Fönster</span>
+                <span>Källa</span>
+>>>>>>> Stashed changes
             </div>
             {% for row in machines %}
             <div class="logbook-table__row">
@@ -249,8 +285,13 @@
             {% else %}
             <div class="empty-state">
                 <p class="empty-state__eyebrow">Machines</p>
+<<<<<<< Updated upstream
                 <h4 class="empty-state__title">Ingen utrustning planerad an</h4>
                 <p class="empty-state__text">Planera maskiner och logistiska resurser for att visa kapacitet och platsdrift som del av projektets struktur.</p>
+=======
+                <h4 class="empty-state__title">Ingen utrustning planerad ännu</h4>
+                <p class="empty-state__text">Planera maskiner och logistiska resurser för att visa kapacitet och platsdrift som del av projektets struktur.</p>
+>>>>>>> Stashed changes
             </div>
             {% endfor %}
         </div>
@@ -260,15 +301,24 @@
         <div class="logbook-card__header">
             <div>
                 <p class="logbook-card__eyebrow">Materials</p>
+<<<<<<< Updated upstream
                 <h3 class="logbook-card__title">Material och forsorjning</h3>
+=======
+                <h3 class="logbook-card__title">Material och försörjning</h3>
+>>>>>>> Stashed changes
             </div>
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">
                 <span>Kategori</span>
                 <span>Status</span>
+<<<<<<< Updated upstream
                 <span>Tackning</span>
                 <span>Kalla</span>
+=======
+                <span>Täckning</span>
+                <span>Källa</span>
+>>>>>>> Stashed changes
             </div>
             {% for row in materials %}
             <div class="logbook-table__row">
@@ -280,8 +330,13 @@
             {% else %}
             <div class="empty-state">
                 <p class="empty-state__eyebrow">Materials</p>
+<<<<<<< Updated upstream
                 <h4 class="empty-state__title">Ingen materialforsorjning an</h4>
                 <p class="empty-state__text">Koppla materialspar till procurement och planning for att ge projektet en trovardig resurs- och leveransyta.</p>
+=======
+                <h4 class="empty-state__title">Ingen materialförsörjning ännu</h4>
+                <p class="empty-state__text">Koppla materialspår till procurement och planning för att ge projektet en trovärdig resurs- och leveransyta.</p>
+>>>>>>> Stashed changes
             </div>
             {% endfor %}
         </div>

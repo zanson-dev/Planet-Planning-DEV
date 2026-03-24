@@ -1,5 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, session, g, current_app
+<<<<<<< Updated upstream
 from services.user_service import UserService
+=======
+from services.auth_service import AuthService
+>>>>>>> Stashed changes
 from services.auth_mutation_service import AuthMutationService
 from services.auth_query_service import AuthQueryService
 from utils.csrf import get_csrf_token, validate_csrf
@@ -14,6 +18,20 @@ AuthService = UserService
 
 def svc():
     return UserService(g.db)
+
+
+def _query_service():
+    return AuthQueryService(g.db)
+
+
+def _mutation_service():
+    return AuthMutationService(
+        g.db,
+        app=current_app,
+        auth_service_cls=AuthService,
+        logger=_app_logger(),
+        username_hasher=_hash_username,
+    )
 
 
 def _query_service():
@@ -70,7 +88,10 @@ def _log_auth_csrf_rejected(flow: str) -> None:
 def login():
     if request.method == "POST":
         if not validate_csrf():
+<<<<<<< Updated upstream
             _log_auth_csrf_rejected("auth.login")
+=======
+>>>>>>> Stashed changes
             return (
                 render_template("auth/login.html", **_query_service().get_login_bundle(error="Ogiltig säkerhetstoken.")),
                 400,
@@ -95,6 +116,7 @@ def login():
             session["roles"] = user.get("roles", ["USER"])
             session.permanent = True
             get_csrf_token()
+<<<<<<< Updated upstream
             _mutation_service().log_session_started(
                 user=user,
                 request_meta={
@@ -105,6 +127,8 @@ def login():
                     "user_agent": request.headers.get("User-Agent"),
                 },
             )
+=======
+>>>>>>> Stashed changes
             return redirect("/project")
         status = 429 if outcome["status"] == "throttled" else 200
         headers = {"Retry-After": str(outcome["retry_after"])} if outcome["status"] == "throttled" else None
@@ -120,7 +144,10 @@ def login():
 def register():
     if request.method == "POST":
         if not validate_csrf():
+<<<<<<< Updated upstream
             _log_auth_csrf_rejected("auth.register")
+=======
+>>>>>>> Stashed changes
             return (
                 render_template("auth/register.html", **_query_service().get_register_bundle(error="Ogiltig säkerhetstoken.")),
                 400,
@@ -131,6 +158,7 @@ def register():
                 password=request.form["password"],
                 email_address=request.form["email_address"],
                 role_id=request.form.get("role_id"),
+<<<<<<< Updated upstream
                 request_meta={
                     "request_id": getattr(request, "request_id", None) or request.headers.get("X-Request-Id"),
                     "route": request.path,
@@ -138,6 +166,8 @@ def register():
                     "ip": request.remote_addr,
                     "user_agent": request.headers.get("User-Agent"),
                 },
+=======
+>>>>>>> Stashed changes
             )
         except ValueError as e:
             return render_template("auth/register.html", **_query_service().get_register_bundle(error=str(e)))

@@ -13,6 +13,7 @@ def _login_session(client, *, roles: list[str], user_id: int = 1):
 
 def test_system_timers_api_requires_admin_but_renders_for_admin(app_instance):
     client = app_instance.test_client()
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -20,13 +21,18 @@ def test_system_timers_api_requires_admin_but_renders_for_admin(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     _login_session(client, roles=["USER"])
     forbidden = client.get("/system/api/timers")
     assert forbidden.status_code == 403
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "security.authorization_denied"
     assert events[-1]["message"] == "role_denied"
     assert events[-1]["payload"]["gate"] == "system.admin"
+=======
+>>>>>>> Stashed changes
 
     _login_session(client, roles=["ADMIN"])
     ok = client.get("/system/api/timers")

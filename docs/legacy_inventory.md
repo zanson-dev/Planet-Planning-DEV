@@ -2,12 +2,16 @@
 
 ## Purpose
 This document records legacy or transitional areas that should be preserved, isolated, or treated carefully during ERP refactor work.
+<<<<<<< Updated upstream
 Decision rules for wrappers and `_old` transitions are defined in `docs/legacy_compatibility_strategy.md`.
+=======
+>>>>>>> Stashed changes
 
 ## Current Legacy / Transitional Areas
 
 ### Legacy Route Wrappers
 - `app/views/legacy/legacy_routes.py`
+<<<<<<< Updated upstream
 - `app/views/admin/admin_mutation_routes.py` (compatibility wrapper)
 - `app/views/generated/core_views.py` (compatibility wrapper)
 - `app/views/generated/domain_commercial_views.py` (compatibility wrapper)
@@ -40,6 +44,11 @@ Decision rules for wrappers and `_old` transitions are defined in `docs/legacy_c
 ### Wrapper Exit Candidates (2026-03-24)
 The project route-family wrapper wave is closed after Wave 2. Next compatibility-exit candidates are now expected to come from non-project domains (for example generated/admin compatibility wrappers), based on import scans and route contract verification.
 
+=======
+- role:
+  - maintains backward-compatible wrappers into current project functionality
+
+>>>>>>> Stashed changes
 ### HR Legacy Prefix
 - `/hr_management/*`
 - role:

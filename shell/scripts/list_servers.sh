@@ -6,7 +6,10 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 FLASK_PORT="${FLASK_PORT:-5000}"
+<<<<<<< Updated upstream
 DENO_PORT="${DENO_PORT:-8000}"
+=======
+>>>>>>> Stashed changes
 FLASK_HOST="${FLASK_HOST:-127.0.0.1}"
 WINDOWS_REPO_ROOT=""
 if command -v wslpath >/dev/null 2>&1; then
@@ -175,10 +178,16 @@ PY
 }
 
 flask_pids="$(get_pids_for_port "$FLASK_PORT")"
+<<<<<<< Updated upstream
 deno_pids="$(get_pids_for_port "$DENO_PORT")"
+=======
+>>>>>>> Stashed changes
 windows_matches="$(find_windows_runpy_processes || true)"
 is_running=0
 if [ -n "$flask_pids$deno_pids" ]; then
+  is_running=1
+fi
+if [ -n "$windows_matches" ]; then
   is_running=1
 fi
 if [ -n "$windows_matches" ]; then
@@ -191,11 +200,26 @@ echo "Deno port: $DENO_PORT"
 echo "is_running=$is_running"
 show_db_status
 
+<<<<<<< Updated upstream
 list_connections "Flask" "$flask_pids"
 list_connections "Deno" "$deno_pids"
 if [ "$is_running" = "1" ]; then
   show_health_summary
 fi
+=======
+list_connections "$flask_pids"
+if [ "$is_running" = "1" ]; then
+  show_health_summary
+fi
+
+if [ -n "$windows_matches" ]; then
+  echo "Windows run.py processes:"
+  while IFS='|' read -r pid cmd; do
+    [ -z "$pid" ] && continue
+    echo "Windows Flask: PID=$pid CMD=$(truncate "$cmd")"
+  done <<< "$windows_matches"
+fi
+>>>>>>> Stashed changes
 
 if [ -n "$windows_matches" ]; then
   echo "Windows run.py processes:"

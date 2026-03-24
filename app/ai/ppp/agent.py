@@ -12,11 +12,19 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from .context_builder import build_context
+<<<<<<< Updated upstream
 from .contracts import build_broker_contract, build_context_contract, build_response_contract, build_status_contract
 from .context7_presets import load_context7_presets
 from .mcp_settings import load_mcp_settings
 from .memory import record_pattern, record_preference
 from .permissions import ALLOWED_COMMANDS, CommandDecision, describe_command, describe_command_policy, evaluate_command
+=======
+from .contracts import build_context_contract, build_response_contract, build_status_contract
+from .context7_presets import load_context7_presets
+from .mcp_settings import load_mcp_settings
+from .memory import record_pattern, record_preference
+from .permissions import ALLOWED_COMMANDS, CommandDecision, describe_command_policy, evaluate_command
+>>>>>>> Stashed changes
 from .sandbox import resolve_ppp_path
 from .tools.summarizer import summarize_project
 from .tools.suggestion_engine import find_suggestions
@@ -335,6 +343,7 @@ class PPPAgent:
         context7_presets = self.context7_presets.get("presets") if isinstance(self.context7_presets, dict) else []
         if not isinstance(context7_presets, list):
             context7_presets = []
+<<<<<<< Updated upstream
         llm_configured = bool(self.llm.endpoint and self.llm.model)
         mutating_count = sum(
             1
@@ -444,6 +453,8 @@ class PPPAgent:
                 else "Broker lane är tillgänglig men inga muterande kommandon är öppna i nuvarande policy."
             ),
         }
+=======
+>>>>>>> Stashed changes
 
         return {
             "policy": {
@@ -471,15 +482,21 @@ class PPPAgent:
                 "source": self.context7_presets.get("source") if isinstance(self.context7_presets, dict) else None,
                 "preset_count": len(context7_presets),
             },
+<<<<<<< Updated upstream
             "broker": broker,
+=======
+>>>>>>> Stashed changes
             "user": {
                 "authenticated": bool(self.user),
                 "roles": [str(role) for role in self.roles[:8]],
                 "role_count": len(self.roles),
             },
+<<<<<<< Updated upstream
             "operational_state": operational_state,
             "safe_next_steps": safe_next_steps,
             "approval_lane": approval_lane,
+=======
+>>>>>>> Stashed changes
             "status_contract": build_status_contract(),
         }
 
@@ -565,6 +582,7 @@ class PPPAgent:
         data_used = self._sanitize_context_key_list(data_used) or fallback_data_used
         why = self._sanitize_string_list(why) or (context.get("why_this_data") or [])
         suggestions = self._sanitize_suggestions(suggestions)
+<<<<<<< Updated upstream
         command_info = describe_command(decision.command)
         approval_flow = {
             "stage": "blocked",
@@ -594,6 +612,8 @@ class PPPAgent:
                     "summary": "Kommandot är bekräftat men ligger fortfarande bakom backend-kontrollerad authorization.",
                     "next_step": "Vänta på backend-styrd körning eller avbryt om läget ändras.",
                 }
+=======
+>>>>>>> Stashed changes
         meta = {
             "context_tokens_est": _estimate_tokens(json.dumps(context, ensure_ascii=True)),
             "requires_confirmation": decision.requires_confirmation,

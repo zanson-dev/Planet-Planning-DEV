@@ -1,12 +1,16 @@
 from flask import g, redirect, render_template, session
 
 from scaffold.navigation import get_filtered_navigation
+<<<<<<< Updated upstream
 from services.integration_registry_query_service import IntegrationRegistryQueryService
 from services.project_query_service import ProjectQueryService
+=======
+>>>>>>> Stashed changes
 from services.project_service import ProjectService
 
 
 def register_shell_routes(app):
+<<<<<<< Updated upstream
     def _integration_story():
         row = g.db.execute(
             "SELECT project_id, project FROM project WHERE project LIKE 'DEMO -%' ORDER BY project_id ASC LIMIT 1"
@@ -64,6 +68,8 @@ def register_shell_routes(app):
             },
         ]
 
+=======
+>>>>>>> Stashed changes
     @app.route("/dashboard")
     def main():
         if not session.get("user"):
@@ -74,11 +80,15 @@ def register_shell_routes(app):
             recent_projects = ProjectService(g.db).get_all_projects()
         except Exception:
             recent_projects = []
+<<<<<<< Updated upstream
         return render_template(
             "main.html",
             recent_projects=recent_projects,
             integration_story=_integration_story(),
         )
+=======
+        return render_template("main.html", recent_projects=recent_projects)
+>>>>>>> Stashed changes
 
     @app.route("/home")
     @app.route("/home/")
@@ -113,6 +123,7 @@ def register_shell_routes(app):
             return redirect("/auth/login")
         return render_template("views/settings.html")
 
+<<<<<<< Updated upstream
     @app.route("/settings/integrations")
     def integrations_page():
         if not session.get("user"):
@@ -120,6 +131,8 @@ def register_shell_routes(app):
         bundle = IntegrationRegistryQueryService(g.db).get_registry_bundle()
         return render_template("views/integrations.html", **bundle)
 
+=======
+>>>>>>> Stashed changes
     @app.route("/kalkyl")
     def kalkyl_page():
         if not session.get("user"):

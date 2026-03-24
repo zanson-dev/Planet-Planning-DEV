@@ -68,8 +68,12 @@ This document maps the current Flask structure to the intended Construction ERP 
 - target direction:
   - keep distinct but reduce overlap in permissions, validation, and UI patterns
   - admin routes now also use `app/services/admin_query_service.py` and `app/services/admin_mutation_service.py` for roles, permissions, user admin, and fetch responses while preserving existing `/admin/*` routes
+<<<<<<< Updated upstream
   - admin route handlers are now also split into `app/views/admin/admin_read_routes.py` plus mutation-slices in `app/views/admin/admin_role_permission_mutation_routes.py` and `app/views/admin/admin_user_mutation_routes.py`, while `admin_views.py` remains the compatibility-facing entrypoint
   - `app/views/admin/admin_mutation_routes.py` is now kept as a compatibility wrapper to the mutation-slices
+=======
+  - admin route handlers are now also split into `app/views/admin/admin_read_routes.py` and `app/views/admin/admin_mutation_routes.py`, while `admin_views.py` remains the compatibility-facing entrypoint
+>>>>>>> Stashed changes
   - system timer routes now also use `app/services/system_query_service.py` and `app/services/system_mutation_service.py`, while `/api/settings` now uses `app/services/user_settings_query_service.py` and `app/services/user_settings_mutation_service.py`
 
 ### Project Domain Route Split
@@ -79,6 +83,7 @@ This document maps the current Flask structure to the intended Construction ERP 
   - keep one compatibility-facing project module, but split operations/time/diary/issues/deviations and finance/budget/cost-estimate routes into dedicated route slices
   - continue toward the project structure defined in `docs/construction_project_structure.md`, where `/project/{id}` becomes a command center for explicit slices such as overview, team, contract, finance, planning, production, procurement, documents, quality, changes, resources, and reporting
   - current route split is only a transitional first step; the long-term target is not just thinner files, but a clearer enterprise project structure
+<<<<<<< Updated upstream
   - shared project helpers are now split across `app/views/projects/project_service_helpers.py` (service/query wiring) and `app/views/projects/project_scope_helpers.py` (scope/access gates), with `app/views/projects/project_base.py` kept as the compatibility import surface for route slices
   - `project_views.py` remains the public compatibility module while active route groups now live in dedicated slices (`project_core_read_routes.py`, `project_core_mutation_routes.py`, `project_details_read_routes.py`, `project_details_mutation_routes.py`, `project_budget_read_routes.py`, `project_budget_mutation_routes.py`, `project_cost_estimate_read_routes.py`, `project_cost_estimate_mutation_routes.py`, `project_time_read_routes.py`, `project_time_mutation_routes.py`, `project_schedule_read_routes.py`, `project_schedule_mutation_routes.py`, `project_documents_read_routes.py`, `project_documents_mutation_routes.py`, `project_diary_entry_routes.py`, `project_diary_image_routes.py`, `project_structure_read_routes.py`, `project_structure_mutation_routes.py`, `project_issue_deviation_read_routes.py`, `project_issue_deviation_mutation_routes.py`, `project_schedule_task_read_routes.py`, `project_schedule_task_mutation_routes.py`, `project_procurement_read_routes.py`, `project_procurement_mutation_routes.py`, `project_enterprise_read_routes.py`, `project_enterprise_mutation_routes.py`, and other project route modules)
   - Wave 1 wrapper removals are now completed for `app/views/projects/project_finance_routes.py`, `app/views/projects/project_ops_routes.py`, and `app/views/projects/project_time_diary_routes.py` after dependency scan + regression verification
@@ -86,6 +91,9 @@ This document maps the current Flask structure to the intended Construction ERP 
   - mixed-method dispatch contracts for issue/deviation, schedule-task, project time entries, and global time entries now live in `project_views.py` and route directly to active read/mutation slices
   - route-family compatibility wrappers in the project domain are now removed; compatibility is centered on `project_views.py` (public route entrypoint) and `project_base.py` (shared helper import surface)
   - wrapper exit-candidate waves and pre-removal guardrails are now documented in `docs/legacy_inventory.md` and `docs/legacy_compatibility_strategy.md`
+=======
+  - `app/views/projects/project_ops_routes.py` and `app/views/projects/project_finance_routes.py` now own those route groups while `project_views.py` remains the public compatibility module
+>>>>>>> Stashed changes
   - likely next route slices after current split:
     - project_overview / governance / contract
     - project_documents / drawings / approvals
@@ -109,7 +117,11 @@ This document maps the current Flask structure to the intended Construction ERP 
   - treat as transitional shared layer
   - shrink direct business reliance over time
   - standardize internal CRUD handling behind shared helpers while routes remain stable
+<<<<<<< Updated upstream
   - split the file incrementally into smaller slices such as `common.py`, core sub-slices (`core_area_views.py`, `core_budget_views.py`, `core_platform_views.py`) with `core_views.py` as compatibility entrypoint, meta sub-slices (`meta_project_entity_views.py`, `meta_project_catalog_views.py`, `meta_access_views.py`, `meta_identity_views.py`) with `meta_project_views.py`/`meta_views.py` as compatibility entrypoints, and domain sub-slices (`domain_commercial_cost_views.py`, `domain_commercial_customer_views.py`, `domain_operational_issue_views.py`, `domain_operational_site_views.py`) with `domain_commercial_views.py`/`domain_operational_views.py`/`domain_views.py` as compatibility entrypoints
+=======
+  - split the file incrementally into smaller slices such as `common.py`, `core_views.py`, `meta_views.py`, and `domain_views.py` before attempting deeper domain removal
+>>>>>>> Stashed changes
   - keep only low-risk shared data APIs here; move user-facing business behavior into explicit domain services first
 
 ### Scaffold / App Assembly
@@ -125,7 +137,10 @@ This document maps the current Flask structure to the intended Construction ERP 
 - target direction:
   - preserve legacy URLs explicitly, but register them from declarative route maps instead of one handwritten wrapper per route
   - keep legacy as compatibility layer only; route logic should still live in the active project domain
+<<<<<<< Updated upstream
   - apply shared rules from `docs/legacy_compatibility_strategy.md` for wrapper scope, `_old` decisions, and wrapper-removal exit criteria
+=======
+>>>>>>> Stashed changes
 
 ## First Refactor Priority
 1. keep documenting current ownership and migration boundaries

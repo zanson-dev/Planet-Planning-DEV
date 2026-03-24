@@ -43,6 +43,7 @@ _project_multi_rule("legacy_project_list", "list_projects", "/project", "/projec
 _project_multi_rule("legacy_project_root", "view_project_details", "/project/<int:pid>", methods=["GET"])
 _project_multi_rule("legacy_project_details", "view_project_details", "/project/<int:pid>/details", methods=["GET"])
 _project_multi_rule("legacy_project_structure", "view_project_structure", "/project/<int:pid>/structure", methods=["GET"])
+<<<<<<< Updated upstream
 _project_multi_rule("legacy_project_structure_create", "create_project_lifecycle_event", "/project/<int:pid>/structure", methods=["POST"])
 _project_multi_rule("legacy_project_structure_command_create", "create_project_command_signal", "/project/<int:pid>/structure/command", methods=["POST"])
 _project_multi_rule("legacy_project_structure_owner_create", "create_project_command_override", "/project/<int:pid>/structure/owner", methods=["POST"])
@@ -70,6 +71,13 @@ _project_multi_rule("legacy_project_reporting", "view_project_reporting", "/proj
 _project_multi_rule("legacy_project_reporting_create", "create_project_reporting_signal", "/project/<int:pid>/reporting", methods=["POST"])
 _project_multi_rule("legacy_project_schedule", "view_project_schedule", "/project/<int:pid>/schedule", methods=["GET"])
 _project_multi_rule("legacy_project_schedule_create", "create_project_schedule_signal", "/project/<int:pid>/schedule", methods=["POST"])
+=======
+_project_multi_rule("legacy_project_contract", "view_project_contract", "/project/<int:pid>/contract", methods=["GET"])
+_project_multi_rule("legacy_project_procurement", "view_project_procurement", "/project/<int:pid>/procurement", methods=["GET"])
+_project_multi_rule("legacy_project_resources", "view_project_resources", "/project/<int:pid>/resources", methods=["GET"])
+_project_multi_rule("legacy_project_documents", "view_project_documents", "/project/<int:pid>/documents", methods=["GET"])
+_project_multi_rule("legacy_project_schedule", "view_project_schedule", "/project/<int:pid>/schedule", methods=["GET"])
+>>>>>>> Stashed changes
 _project_multi_rule("legacy_project_time", "view_project_time", "/project/<int:pid>/time", methods=["GET"])
 _project_multi_rule("legacy_project_diary", "view_project_diary", "/project/<int:pid>/diary", methods=["GET"])
 _project_multi_rule("legacy_project_logbook", "view_project_logbook", "/project/<int:pid>/logbook", methods=["GET"])

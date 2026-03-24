@@ -3,6 +3,7 @@ from __future__ import annotations
 
 def test_register_page_and_invalid_register_error(app_instance, monkeypatch, auth_form_post):
     client = app_instance.test_client()
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -10,6 +11,8 @@ def test_register_page_and_invalid_register_error(app_instance, monkeypatch, aut
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
 
     page = client.get("/auth/register")
     assert page.status_code == 200
@@ -30,12 +33,16 @@ def test_register_page_and_invalid_register_error(app_instance, monkeypatch, aut
     )
     assert invalid.status_code == 200
     assert b"invalid registration" in invalid.data
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "auth.register_failed"
     assert events[-1]["message"] == "invalid_registration"
+=======
+>>>>>>> Stashed changes
 
 
 def test_logout_clears_session_and_redirects(app_instance):
     client = app_instance.test_client()
+<<<<<<< Updated upstream
     events = []
 
     class LoggerStub:
@@ -43,6 +50,8 @@ def test_logout_clears_session_and_redirects(app_instance):
             events.append(kwargs)
 
     app_instance.extensions["app_logger"] = LoggerStub()
+=======
+>>>>>>> Stashed changes
     with client.session_transaction() as session:
         session["user"] = {"user_id": 1, "username": "demo_admin", "roles": ["ADMIN"]}
         session["roles"] = ["ADMIN"]
@@ -53,6 +62,7 @@ def test_logout_clears_session_and_redirects(app_instance):
 
     with client.session_transaction() as session:
         assert "user" not in session
+<<<<<<< Updated upstream
     assert events[-1]["event_type"] == "auth.logout"
 
 
@@ -128,3 +138,5 @@ def test_register_invalid_csrf_is_security_logged(app_instance):
     assert events[-1]["event_type"] == "security.csrf_rejected"
     assert events[-1]["message"] == "invalid_csrf_token"
     assert events[-1]["payload"]["scope"] == "auth.register"
+=======
+>>>>>>> Stashed changes

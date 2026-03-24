@@ -5,7 +5,10 @@ from flask import Blueprint, jsonify, request, g, session, current_app
 
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+<<<<<<< Updated upstream
 from utils.request_throttle import consume_request_throttle
+=======
+>>>>>>> Stashed changes
 from dao.display_routes_dao import DisplayRoutesDAO
 from services.dashboards_service import DashboardsService
 from services.permissions_service import PermissionsService
@@ -66,6 +69,7 @@ def _csrf_error():
     return jsonify({"status": "error", "message": "invalid csrf token"}), 400
 
 
+<<<<<<< Updated upstream
 def _throttle_error(bucket: str):
     user = session.get("user") or {}
     actor = str(user.get("username") or user.get("user_id") or "anonymous")
@@ -102,6 +106,8 @@ def _throttle_error(bucket: str):
     return response
 
 
+=======
+>>>>>>> Stashed changes
 @dashboards_api_bp.get("/dashboards")
 @login_required
 def list_dashboards():
@@ -117,9 +123,12 @@ def list_dashboards():
 @dashboards_api_bp.post("/dashboards")
 @login_required
 def create_dashboard():
+<<<<<<< Updated upstream
     throttled = _throttle_error("dashboards.create")
     if throttled:
         return throttled
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         return _csrf_error()
     user_id = _user_id()
@@ -235,9 +244,12 @@ def delete_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/duplicate")
 @login_required
 def duplicate_dashboard(dashboard_id):
+<<<<<<< Updated upstream
     throttled = _throttle_error("dashboards.duplicate")
     if throttled:
         return throttled
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         return _csrf_error()
     svc = DashboardsService(g.db)
@@ -253,9 +265,12 @@ def duplicate_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/import")
 @login_required
 def import_dashboard(dashboard_id):
+<<<<<<< Updated upstream
     throttled = _throttle_error("dashboards.import")
     if throttled:
         return throttled
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         return _csrf_error()
     svc = DashboardsService(g.db)
@@ -302,9 +317,12 @@ def list_widgets(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/widgets")
 @login_required
 def create_widget(dashboard_id):
+<<<<<<< Updated upstream
     throttled = _throttle_error("dashboards.widgets.create")
     if throttled:
         return throttled
+=======
+>>>>>>> Stashed changes
     if not validate_csrf():
         return _csrf_error()
     perms = PermissionsService(g.db)

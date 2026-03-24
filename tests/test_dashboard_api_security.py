@@ -93,6 +93,7 @@ def test_dashboard_widget_create_allows_valid_csrf(app_instance, monkeypatch):
     payload = response.get_json()
     assert payload is not None
     assert payload["status"] == "success"
+<<<<<<< Updated upstream
 
 
 def test_dashboard_create_is_rate_limited(app_instance, monkeypatch):
@@ -135,6 +136,9 @@ def test_dashboard_create_is_rate_limited(app_instance, monkeypatch):
     assert blocked.headers["Retry-After"].isdigit()
     assert events[-1]["event_type"] == "security.request_throttled"
     assert events[-1]["payload"]["bucket"] == "dashboards.create"
+=======
+    assert payload["widget"]["widget_id"] == 77
+>>>>>>> Stashed changes
 
 
 def test_display_route_create_requires_csrf(app_instance, monkeypatch):

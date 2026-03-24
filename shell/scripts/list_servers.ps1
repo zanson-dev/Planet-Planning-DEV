@@ -6,7 +6,11 @@ Set-Location $repoRoot
 
 $flaskPort = if ($env:FLASK_PORT) { [int]$env:FLASK_PORT } else { 5000 }
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 $denoPort = if ($env:DENO_PORT) { [int]$env:DENO_PORT } else { 8000 }
+=======
+$flaskHost = if ($env:FLASK_HOST) { $env:FLASK_HOST } else { "127.0.0.1" }
+>>>>>>> Stashed changes
 =======
 $flaskHost = if ($env:FLASK_HOST) { $env:FLASK_HOST } else { "127.0.0.1" }
 >>>>>>> Stashed changes

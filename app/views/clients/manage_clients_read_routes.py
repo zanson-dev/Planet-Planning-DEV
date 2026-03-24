@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+<<<<<<< Updated upstream
 from flask import Response, current_app, request, session, render_template
 
 from utils.auth import login_required
@@ -42,6 +43,15 @@ def _check_export_throttle(bucket: str) -> Response | None:
     return Response("rate limit exceeded", status=429, headers={"Retry-After": str(outcome["retry_after"])})
 
 
+=======
+from flask import Response, render_template, request
+
+from utils.auth import login_required
+from utils.decorators import require_permission
+from views.clients import manage_clients_views as base
+
+
+>>>>>>> Stashed changes
 @base.manage_clients_bp.route("/contracts", methods=["GET"])
 @login_required
 def contracts_view():
@@ -119,9 +129,12 @@ def client_reports_view():
 @base.manage_clients_bp.route("/clients/reports/export.csv", methods=["GET"])
 @require_permission("CLIENT_REPORT_EXPORT")
 def client_reports_export_csv():
+<<<<<<< Updated upstream
     throttled = _check_export_throttle("clients.reports.export")
     if throttled:
         return throttled
+=======
+>>>>>>> Stashed changes
     client_id = base._crm_manage_query_service()._to_int(request.args.get("client_id"))
     stage = (request.args.get("stage") or "").strip() or None
     return Response(

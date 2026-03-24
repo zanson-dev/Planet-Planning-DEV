@@ -10,13 +10,19 @@ from .permissions import ALLOWED_COMMANDS
 PPP_CONTEXT_SCHEMA_VERSION: Final[str] = "2026-03-20"
 PPP_RESPONSE_SCHEMA_VERSION: Final[str] = "2026-03-20"
 PPP_STATUS_SCHEMA_VERSION: Final[str] = "2026-03-20"
+<<<<<<< Updated upstream
 PPP_BROKER_SCHEMA_VERSION: Final[str] = "2026-03-20"
+=======
+>>>>>>> Stashed changes
 PPP_ALLOWED_TOP_LEVEL_CONTEXT_KEYS: Final[tuple[str, ...]] = (
     "context_contract",
     "current_page",
     "user",
     "active_project",
+<<<<<<< Updated upstream
     "project_documents",
+=======
+>>>>>>> Stashed changes
     "selected_tasks",
     "gantt_tasks",
     "ui_context",
@@ -76,6 +82,7 @@ def build_status_contract() -> dict[str, Any]:
             "llm",
             "mcp",
             "context7",
+<<<<<<< Updated upstream
             "broker",
             "user",
             "operational_state",
@@ -107,3 +114,9 @@ def build_broker_contract() -> dict[str, Any]:
             "broker_contract",
         ],
     }
+=======
+            "user",
+            "status_contract",
+        ],
+    }
+>>>>>>> Stashed changes

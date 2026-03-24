@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from typing import Any
 
+<<<<<<< Updated upstream
 from services.user_service import UserService as AuthService
+=======
+from services.auth_service import AuthService
+>>>>>>> Stashed changes
 from utils.login_throttle import check_login_allowed, clear_login_throttle, record_failed_login
 
 
@@ -91,6 +95,7 @@ class AuthMutationService:
         password: str,
         email_address: str,
         role_id: str | None,
+<<<<<<< Updated upstream
         request_meta: dict[str, Any],
     ) -> None:
         parsed_role_id = int(role_id) if role_id else None
@@ -115,6 +120,11 @@ class AuthMutationService:
             request_meta=request_meta,
             payload={"username_hash": self._hash_username(username)},
         )
+=======
+    ) -> None:
+        parsed_role_id = int(role_id) if role_id else None
+        self.auth_service.register(username, password, email_address, parsed_role_id)
+>>>>>>> Stashed changes
 
     def logout(self, *, user: dict[str, Any] | None, request_meta: dict[str, Any]) -> None:
         uid = None
@@ -131,6 +141,7 @@ class AuthMutationService:
             payload=None,
         )
 
+<<<<<<< Updated upstream
     def log_session_started(self, *, user: dict[str, Any], request_meta: dict[str, Any]) -> None:
         uid = user.get("user_id") or user.get("id")
         try:
@@ -146,6 +157,8 @@ class AuthMutationService:
             payload={"roles": list(user.get("roles") or [])},
         )
 
+=======
+>>>>>>> Stashed changes
     def _hash_username(self, username: str | None) -> str | None:
         if not username or not self.username_hasher:
             return None

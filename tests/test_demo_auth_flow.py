@@ -35,11 +35,14 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Börja i projektlistan".encode("utf-8") in protected.data
     assert "Välj ett seedat projekt".encode("utf-8") in protected.data
 
+<<<<<<< Updated upstream
     assert "PPP context actions (safe)".encode("utf-8") in protected.data
     assert b"data-action=\"ppp_summarize\"" in protected.data
     assert b"data-action=\"ppp_risks\"" in protected.data
     assert b"data-action=\"ppp_checklist\"" in protected.data
 
+=======
+>>>>>>> Stashed changes
     with sqlite3.connect(demo_data.DB_FILE) as conn:
         row = conn.execute(
             "SELECT project_id FROM project WHERE project LIKE 'DEMO -%' ORDER BY project_id ASC LIMIT 1"
@@ -57,6 +60,7 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "A-101 Plan 01 Samordning".encode("utf-8") in project_details.data
     assert "Autodesk ACC-motsvarighet".encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/structure"'.encode("utf-8") in project_details.data
+<<<<<<< Updated upstream
     assert f'href="/project/{project_id}/corporate"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/contract"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/procurement"'.encode("utf-8") in project_details.data
@@ -64,6 +68,10 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert f'href="/project/{project_id}/quality"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/risks"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/wbs"'.encode("utf-8") in project_details.data
+=======
+    assert f'href="/project/{project_id}/contract"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/procurement"'.encode("utf-8") in project_details.data
+>>>>>>> Stashed changes
     assert f'href="/project/{project_id}/documents"'.encode("utf-8") in project_details.data
 
     project_structure = client.get(f"/project/{project_id}/structure")
@@ -74,6 +82,7 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Relaterade avtal".encode("utf-8") in project_structure.data
     assert "Building Sweden".encode("utf-8") in project_structure.data
     assert "DEMO Ramavtal VS installation".encode("utf-8") in project_structure.data
+<<<<<<< Updated upstream
     assert f'href="/project/{project_id}/corporate"'.encode("utf-8") in project_structure.data
     assert f'href="/project/{project_id}/wbs"'.encode("utf-8") in project_structure.data
 
@@ -91,6 +100,8 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Fas, delområde, work package och aktivitet".encode("utf-8") in project_wbs.data
     assert "Tid och utförande per paket".encode("utf-8") in project_wbs.data
     assert "WP-01".encode("utf-8") in project_wbs.data
+=======
+>>>>>>> Stashed changes
 
     project_contract = client.get(f"/project/{project_id}/contract")
     assert project_contract.status_code == 200
@@ -105,6 +116,7 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Projektets procurementyta".encode("utf-8") in project_procurement.data
     assert "DEMO Incoming Pending Leverantor AB".encode("utf-8") in project_procurement.data
     assert "Awaiting project approval and account mapping".encode("utf-8") in project_procurement.data
+<<<<<<< Updated upstream
     assert "Inköpsordrar och release".encode("utf-8") in project_procurement.data
     assert "UE och produktionskoppling".encode("utf-8") in project_procurement.data
     assert "ÄTA och ändringsstyrning".encode("utf-8") in project_procurement.data
@@ -122,6 +134,8 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Mobile companion i produktionen".encode("utf-8") in project_production.data
     assert "Work order assigned".encode("utf-8") in project_production.data
     assert "Time entry created".encode("utf-8") in project_production.data
+=======
+>>>>>>> Stashed changes
 
     project_resources = client.get(f"/project/{project_id}/resources")
     assert project_resources.status_code == 200
@@ -130,6 +144,7 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Tower Crane KC-12".encode("utf-8") in project_resources.data
     assert "VS installation package".encode("utf-8") in project_resources.data
 
+<<<<<<< Updated upstream
     project_risks = client.get(f"/project/{project_id}/risks")
     assert project_risks.status_code == 200
     assert "Risköversikt".encode("utf-8") in project_risks.data
@@ -161,14 +176,19 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Work order assigned".encode("utf-8") in project_time.data
     assert "Time entry created".encode("utf-8") in project_time.data
 
+=======
+>>>>>>> Stashed changes
     project_documents = client.get(f"/project/{project_id}/documents")
     assert project_documents.status_code == 200
     assert "Revisioner och approvals".encode("utf-8") in project_documents.data
     assert "Produktionsgodkand av projektledning".encode("utf-8") in project_documents.data
     assert "Samgranskad med installation och VS".encode("utf-8") in project_documents.data
     assert "Revisionslogg".encode("utf-8") in project_documents.data
+<<<<<<< Updated upstream
     assert "Ritningar, modeller och arbetsdokument".encode("utf-8") in project_documents.data
     assert "Approval gates och release-steg".encode("utf-8") in project_documents.data
     assert "Production release".encode("utf-8") in project_documents.data
+=======
+>>>>>>> Stashed changes
     assert "Godkand for produktion efter platsmote".encode("utf-8") in project_documents.data
     assert "Koppling till genomförande".encode("utf-8") in project_documents.data
