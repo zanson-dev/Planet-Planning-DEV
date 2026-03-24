@@ -16,3 +16,9 @@ def configure_invoice(app, repo_root):
         )
     except Exception:
         app.config["INVOICE_MAX_UPLOAD_BYTES"] = 20 * 1024 * 1024
+    app.config["INVOICE_UPLOAD_SCAN_ENABLED"] = (
+        os.getenv("INVOICE_UPLOAD_SCAN_ENABLED") or "1"
+    ).strip().lower() not in {"0", "false"}
+    app.config["INVOICE_UPLOAD_SCAN_BLOCK_PATTERNS"] = (
+        os.getenv("INVOICE_UPLOAD_SCAN_BLOCK_PATTERNS") or "EICAR-STANDARD-ANTIVIRUS-TEST-FILE"
+    )

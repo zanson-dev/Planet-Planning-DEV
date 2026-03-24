@@ -638,23 +638,53 @@ class ProjectService:
         except Exception:
             return []
 
-    def add_diary_images(self, diary_id, files):
+    @staticmethod
+    def _matches_image_signature(content: bytes, content_type: str) -> bool:
+        kind = str(content_type or "").strip().lower()
+        if kind == "image/png":
+            return content.startswith(b"\x89PNG\r\n\x1a\n")
+        if kind == "image/jpeg":
+            return content.startswith(b"\xff\xd8\xff")
+        if kind == "image/gif":
+            return content.startswith((b"GIF87a", b"GIF89a"))
+        if kind == "image/webp":
+            return len(content) >= 12 and content.startswith(b"RIFF") and content[8:12] == b"WEBP"
+        return False
+
+    def add_diary_images(self, diary_id, files, *, max_files=5, max_bytes=5 * 1024 * 1024, allowed_content_types=None):
+        allowed_types = {str(value).strip().lower() for value in (allowed_content_types or []) if str(value).strip()}
+        if not allowed_types:
+            allowed_types = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+        files = list(files or [])
+        if not files:
+            raise ValueError("No files provided")
+        if len(files) > int(max_files):
+            raise ValueError(f"Too many files provided (max {int(max_files)})")
+
         added = []
         for f in files:
-            try:
-                content = f.read()
-                if not content:
-                    continue
-                filename = getattr(f, "filename", "") or ""
-                self.project_diary_image_dao.create(
-                    diary_id,
-                    filename,
-                    content,
-                    getattr(f, "content_type", None),
-                )
-                added.append(filename)
-            except Exception:
-                continue
+            filename = Path(str(getattr(f, "filename", "") or "")).name.strip()
+            if not filename:
+                raise ValueError("Invalid filename")
+            if len(filename) > 255:
+                raise ValueError("Filename too long")
+            content_type = str(getattr(f, "content_type", "") or "").strip().lower()
+            if content_type not in allowed_types:
+                raise ValueError("Unsupported image type")
+            content = f.read()
+            if not content:
+                raise ValueError("Empty image upload")
+            if len(content) > int(max_bytes):
+                raise ValueError("Image exceeds size limit")
+            if not self._matches_image_signature(content, content_type):
+                raise ValueError("Invalid image signature")
+            self.project_diary_image_dao.create(
+                diary_id,
+                filename,
+                content,
+                content_type,
+            )
+            added.append(filename)
         return added
 
     def delete_diary_image(self, image_id):

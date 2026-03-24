@@ -1,12 +1,20 @@
 (() => {
   "use strict";
 
+  function csrfToken() {
+    const el = document.querySelector('meta[name="csrf-token"]');
+    return el ? (el.getAttribute("content") || "") : "";
+  }
+
   function _postJson(url, payload, timeoutMs = 15000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const token = csrfToken();
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["X-CSRF-Token"] = token;
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload || {}),
       signal: controller.signal,
     })

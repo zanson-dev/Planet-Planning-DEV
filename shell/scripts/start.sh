@@ -2,8 +2,6 @@
 
 set -euo pipefail
 
-
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
@@ -30,30 +28,14 @@ if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
   exit 1
 fi
 
-DENO_BIN="${DENO_BIN:-deno}"
-if ! command -v "$DENO_BIN" >/dev/null 2>&1; then
-  echo "Deno not found. Install Deno or set DENO_BIN." >&2
-  exit 1
-fi
-
 FLASK_HOST="${FLASK_HOST:-127.0.0.1}"
 FLASK_PORT="${FLASK_PORT:-5000}"
-<<<<<<< Updated upstream
-DENO_HOST="${DENO_HOST:-127.0.0.1}"
-DENO_PORT="${DENO_PORT:-8000}"
-=======
 APP_DEBUG="${APP_DEBUG:-${DEBUG:-${IS_DEBUG:-0}}}"
->>>>>>> Stashed changes
 
-# Get JSON files from .env before startup.
+# Load env-derived values and JSON path aliases.
 # shellcheck disable=SC1091
 . "$REPO_ROOT/shell/scripts/commands.sh"
 
-# Load .env-derived values and JSON path aliases.
-# shellcheck disable=SC1091
-. "$REPO_ROOT/shell/scripts/commands.sh"
-
-# Load LLM settings from env.yml if present and not already set in the shell.
 ENV_YML="${ENV_YML:-$REPO_ROOT/shell/config/env.yml}"
 if [ -f "$ENV_YML" ]; then
   while IFS=: read -r key value; do
@@ -65,7 +47,6 @@ if [ -f "$ENV_YML" ]; then
   done < <(grep -E '^[[:space:]]*LLM_[A-Z0-9_]+:' "$ENV_YML")
 fi
 
-# Map PPP_LLM_* to LLM_* if LLM_* is not already set.
 if [ -z "${LLM_ENDPOINT-}" ] && [ -n "${PPP_LLM_ENDPOINT-}" ]; then
   export LLM_ENDPOINT="$PPP_LLM_ENDPOINT"
 fi
@@ -79,8 +60,6 @@ if [ -z "${LLM_TIMEOUT_SEC-}" ] && [ -n "${PPP_LLM_TIMEOUT_SEC-}" ]; then
   export LLM_TIMEOUT_SEC="$PPP_LLM_TIMEOUT_SEC"
 fi
 
-
-
 if ! "$PYTHON_BIN" -c "import bcrypt" >/dev/null 2>&1; then
   echo "bcrypt missing; installing..."
   "$PYTHON_BIN" -m pip install bcrypt
@@ -92,24 +71,5 @@ if ! "$PYTHON_BIN" -c "import bcrypt" >/dev/null 2>&1; then
   fi
 fi
 
-
-
-
-
-<<<<<<< Updated upstream
-cleanup() {
-  echo "Shutting down Flask PID $FLASK_PID"
-  if kill -0 "$FLASK_PID" >/dev/null 2>&1; then
-    kill "$FLASK_PID"
-  fi
-}
-trap cleanup EXIT
-
-SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py &
-FLASK_PID=$!
-
-SERVER_GATE="$DENO_PORT" SERVER_PATH="$DENO_HOST" FLASK_HOST="$FLASK_HOST" FLASK_PORT="$FLASK_PORT" \
-  "$DENO_BIN" run --allow-net --allow-read --allow-env app/deno_server.ts
-=======
+echo "Starting Flask on http://$FLASK_HOST:$FLASK_PORT"
 exec env APP_DEBUG="$APP_DEBUG" SERVER_GATE="$FLASK_PORT" SERVER_PATH="$FLASK_HOST" "$PYTHON_BIN" run.py
->>>>>>> Stashed changes

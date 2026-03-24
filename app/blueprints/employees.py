@@ -1,13 +1,49 @@
-from flask import Blueprint, render_template, g, request, redirect, url_for, send_file
+from flask import Blueprint, Response, current_app, render_template, g, request, redirect, url_for, send_file, session
 from io import BytesIO, StringIO
 import csv
 from reportlab.pdfgen import canvas
 from utils.auth import login_required
+from utils.csrf import validate_csrf
 from utils.decorators import enforce_permission, require_permission
+from utils.request_throttle import consume_request_throttle
 from services.employee_service import EmployeeService
 
 
 hr_employees_bp = Blueprint("hr_employees", __name__, url_prefix="/hr/employees")
+
+
+def _check_export_throttle(bucket: str) -> Response | None:
+    user = session.get("user") or {}
+    actor = str(user.get("username") or user.get("user_id") or "anonymous")
+    outcome = consume_request_throttle(
+        current_app,
+        bucket=bucket,
+        actor=actor,
+        remote_addr=request.remote_addr,
+        max_attempts=int(current_app.config.get("REQUEST_THROTTLE_MAX_ATTEMPTS") or 10),
+        window_seconds=int(current_app.config.get("REQUEST_THROTTLE_WINDOW_SECONDS") or 60),
+        lockout_seconds=int(current_app.config.get("REQUEST_THROTTLE_LOCKOUT_SECONDS") or 120),
+    )
+    if outcome["allowed"]:
+        return None
+    logger = current_app.extensions.get("app_logger")
+    if logger:
+        uid = user.get("user_id") or user.get("id")
+        logger.log_event(
+            event_type="security.request_throttled",
+            level="warning",
+            actor_user_id=int(uid) if uid else None,
+            request_id=None,
+            route=request.path,
+            method=request.method,
+            status_code=429,
+            duration_ms=None,
+            ip=request.remote_addr,
+            user_agent=request.headers.get("User-Agent"),
+            message="rate_limit_exceeded",
+            payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
+        )
+    return Response("rate limit exceeded", status=429, headers={"Retry-After": str(outcome["retry_after"])})
 
 
 @hr_employees_bp.route("", methods=["GET", "POST"])
@@ -16,6 +52,8 @@ def employees_index():
     service = EmployeeService(g.db, actor_user_id=None)
     if request.method == "POST":
         enforce_permission("HR_EMPLOYEE_EDIT")
+        if not validate_csrf():
+            return ("invalid csrf token", 400)
         payload = {
             "first_name": (request.form.get("first_name") or "").strip(),
             "last_name": (request.form.get("last_name") or "").strip(),
@@ -36,6 +74,9 @@ def employees_index():
 @hr_employees_bp.route("/export")
 @require_permission("HR_EMPLOYEE_EXPORT")
 def employees_export():
+    throttled = _check_export_throttle("hr.employees.export")
+    if throttled:
+        return throttled
     fmt = (request.args.get("format") or "csv").lower()
     employees = EmployeeService(g.db).list()
     if fmt == "pdf":

@@ -10,11 +10,13 @@ from .permissions import ALLOWED_COMMANDS
 PPP_CONTEXT_SCHEMA_VERSION: Final[str] = "2026-03-20"
 PPP_RESPONSE_SCHEMA_VERSION: Final[str] = "2026-03-20"
 PPP_STATUS_SCHEMA_VERSION: Final[str] = "2026-03-20"
+PPP_BROKER_SCHEMA_VERSION: Final[str] = "2026-03-20"
 PPP_ALLOWED_TOP_LEVEL_CONTEXT_KEYS: Final[tuple[str, ...]] = (
     "context_contract",
     "current_page",
     "user",
     "active_project",
+    "project_documents",
     "selected_tasks",
     "gantt_tasks",
     "ui_context",
@@ -74,7 +76,34 @@ def build_status_contract() -> dict[str, Any]:
             "llm",
             "mcp",
             "context7",
+            "broker",
             "user",
+            "operational_state",
+            "safe_next_steps",
+            "approval_lane",
             "status_contract",
+        ],
+    }
+
+
+def build_broker_contract() -> dict[str, Any]:
+    """Return the explicit PPP broker/handoff contract exposed to clients."""
+    return {
+        "schema_version": PPP_BROKER_SCHEMA_VERSION,
+        "backend_controlled": True,
+        "preview_only": True,
+        "fields": [
+            "queue",
+            "requested_by",
+            "command",
+            "target_scope",
+            "target_count",
+            "ready_to_submit",
+            "blocked_by",
+            "required_approvals",
+            "ticket_preview",
+            "operator_summary",
+            "broker_result",
+            "broker_contract",
         ],
     }

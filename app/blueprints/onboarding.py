@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, g, request, redirect, url_for
 from utils.auth import login_required
+from utils.csrf import validate_csrf
 from utils.decorators import enforce_permission
 from services.onboarding_service import OnboardingService
 
@@ -13,6 +14,8 @@ def onboarding_index():
     service = OnboardingService(g.db, actor_user_id=None)
     if request.method == "POST":
         enforce_permission("HR_ONBOARDING_EDIT")
+        if not validate_csrf():
+            return ("invalid csrf token", 400)
         payload = {
             "name": request.form.get("name"),
             "description": request.form.get("description"),

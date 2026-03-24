@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request, g, session, current_app
 
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+from utils.request_throttle import consume_request_throttle
 from dao.display_routes_dao import DisplayRoutesDAO
 from services.dashboards_service import DashboardsService
 from services.permissions_service import PermissionsService
@@ -65,6 +66,42 @@ def _csrf_error():
     return jsonify({"status": "error", "message": "invalid csrf token"}), 400
 
 
+def _throttle_error(bucket: str):
+    user = session.get("user") or {}
+    actor = str(user.get("username") or user.get("user_id") or "anonymous")
+    outcome = consume_request_throttle(
+        current_app,
+        bucket=bucket,
+        actor=actor,
+        remote_addr=request.remote_addr,
+        max_attempts=int(current_app.config.get("REQUEST_THROTTLE_MAX_ATTEMPTS") or 10),
+        window_seconds=int(current_app.config.get("REQUEST_THROTTLE_WINDOW_SECONDS") or 60),
+        lockout_seconds=int(current_app.config.get("REQUEST_THROTTLE_LOCKOUT_SECONDS") or 120),
+    )
+    if outcome["allowed"]:
+        return None
+    logger = _app_logger()
+    if logger:
+        logger.log_event(
+            event_type="security.request_throttled",
+            level="warning",
+            actor_user_id=_user_id(),
+            request_id=None,
+            route=request.path,
+            method=request.method,
+            status_code=429,
+            duration_ms=None,
+            ip=request.remote_addr,
+            user_agent=request.headers.get("User-Agent"),
+            message="rate_limit_exceeded",
+            payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
+        )
+    response = jsonify({"status": "error", "message": "rate limit exceeded"})
+    response.status_code = 429
+    response.headers["Retry-After"] = str(outcome["retry_after"])
+    return response
+
+
 @dashboards_api_bp.get("/dashboards")
 @login_required
 def list_dashboards():
@@ -80,6 +117,9 @@ def list_dashboards():
 @dashboards_api_bp.post("/dashboards")
 @login_required
 def create_dashboard():
+    throttled = _throttle_error("dashboards.create")
+    if throttled:
+        return throttled
     if not validate_csrf():
         return _csrf_error()
     user_id = _user_id()
@@ -195,6 +235,9 @@ def delete_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/duplicate")
 @login_required
 def duplicate_dashboard(dashboard_id):
+    throttled = _throttle_error("dashboards.duplicate")
+    if throttled:
+        return throttled
     if not validate_csrf():
         return _csrf_error()
     svc = DashboardsService(g.db)
@@ -210,6 +253,9 @@ def duplicate_dashboard(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/import")
 @login_required
 def import_dashboard(dashboard_id):
+    throttled = _throttle_error("dashboards.import")
+    if throttled:
+        return throttled
     if not validate_csrf():
         return _csrf_error()
     svc = DashboardsService(g.db)
@@ -256,6 +302,9 @@ def list_widgets(dashboard_id):
 @dashboards_api_bp.post("/dashboards/<int:dashboard_id>/widgets")
 @login_required
 def create_widget(dashboard_id):
+    throttled = _throttle_error("dashboards.widgets.create")
+    if throttled:
+        return throttled
     if not validate_csrf():
         return _csrf_error()
     perms = PermissionsService(g.db)

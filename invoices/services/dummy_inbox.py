@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import random
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from invoices.services.pdf_service import render_dummy_incoming_invoice_pdf
@@ -15,7 +15,7 @@ def generate_dummy_incoming_meta() -> dict[str, Any]:
     ]
     supplier_name, supplier_email = random.choice(suppliers)
     amount = round(random.uniform(500, 12500), 2)
-    due_date = (datetime.utcnow().date() + timedelta(days=14)).isoformat()
+    due_date = (datetime.now(UTC).date() + timedelta(days=14)).isoformat()
 
     # For dev/testing: include a project/account reference that the workflow can auto-detect.
     # Adjust this to an existing project/account mapping in your environment.

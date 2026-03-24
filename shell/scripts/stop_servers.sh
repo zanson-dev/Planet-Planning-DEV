@@ -6,14 +6,10 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 FLASK_PORT="${FLASK_PORT:-5000}"
-<<<<<<< Updated upstream
-DENO_PORT="${DENO_PORT:-8000}"
-=======
 WINDOWS_REPO_ROOT=""
 if command -v wslpath >/dev/null 2>&1; then
   WINDOWS_REPO_ROOT="$(wslpath -w "$REPO_ROOT" 2>/dev/null || true)"
 fi
->>>>>>> Stashed changes
 
 get_pids_for_port() {
   local port="$1"
@@ -40,8 +36,7 @@ get_cmdline() {
 }
 
 is_expected_proc() {
-  local role="$1"
-  local pid="$2"
+  local pid="$1"
   local cmd
 
   cmd="$(get_cmdline "$pid")"
@@ -49,33 +44,13 @@ is_expected_proc() {
     return 1
   fi
 
-  case "$role" in
-    flask)
-      if [[ "$cmd" == *"run.py"* ]] && [[ "$cmd" == *"$REPO_ROOT"* ]]; then
-        return 0
-      fi
-      ;;
-    deno)
-      if [[ "$cmd" == *"deno_server.ts"* ]] && [[ "$cmd" == *"$REPO_ROOT"* ]]; then
-        return 0
-      fi
-      ;;
-  esac
+  if [[ "$cmd" == *"run.py"* ]] && [[ "$cmd" == *"$REPO_ROOT"* ]]; then
+    return 0
+  fi
+
   return 1
 }
 
-<<<<<<< Updated upstream
-flask_pids="$(get_pids_for_port "$FLASK_PORT")"
-deno_pids="$(get_pids_for_port "$DENO_PORT")"
-
-is_running=0
-if [ -n "$flask_pids$deno_pids" ]; then
-  is_running=1
-fi
-
-if [ "$is_running" -eq 0 ]; then
-  echo "No Flask/Deno servers running."
-=======
 find_windows_runpy_pids() {
   if [ -z "$WINDOWS_REPO_ROOT" ] || ! command -v cmd.exe >/dev/null 2>&1; then
     return 0
@@ -91,31 +66,21 @@ windows_pids="$(find_windows_runpy_pids || true)"
 
 if [ -z "$flask_pids" ] && [ -z "$windows_pids" ]; then
   echo "No Flask server running."
->>>>>>> Stashed changes
   exit 0
 fi
 
-all_pids="$(printf '%s\n%s\n' "$flask_pids" "$deno_pids" | awk 'NF' | sort -u)"
-
 while IFS= read -r pid; do
   [ -z "$pid" ] && continue
-  role="flask"
-  if printf '%s\n' "$deno_pids" | awk -v p="$pid" '$0==p {found=1} END {exit !found}'; then
-    role="deno"
-  fi
-  if ! is_expected_proc "$role" "$pid"; then
-    echo "Skipping PID $pid (unexpected process for $role)."
+  if ! is_expected_proc "$pid"; then
+    echo "Skipping PID $pid (unexpected process)."
     continue
   fi
-  echo "Stopping $role PID $pid"
+  echo "Stopping Flask PID $pid"
   kill "$pid" 2>/dev/null || true
   sleep 0.5
   if kill -0 "$pid" 2>/dev/null; then
     kill -9 "$pid" 2>/dev/null || true
   fi
-<<<<<<< Updated upstream
-done <<< "$all_pids"
-=======
 done <<< "$(printf '%s\n' "$flask_pids" | awk 'NF' | sort -u)"
 
 if [ -n "$windows_pids" ]; then
@@ -125,4 +90,3 @@ if [ -n "$windows_pids" ]; then
     cmd.exe /c taskkill /PID "$pid" /F >/dev/null 2>&1 || true
   done <<< "$(printf '%s\n' "$windows_pids" | awk 'NF' | sort -u)"
 fi
->>>>>>> Stashed changes

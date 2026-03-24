@@ -15,6 +15,12 @@ from invoices.models.incoming_invoice import IncomingInvoiceStore
 from invoices.models.workflow import IncomingWorkflowStore
 from invoices.services.pdf_parser import extract_pdf_metadata
 from invoices.services.storage import incoming_current_pdf, incoming_version_pdf, relpath_for
+from invoices.services.upload_scan import (
+    UploadScanBlocked,
+    UploadScanFailed,
+    discard_quarantine_file,
+    quarantine_and_scan_incoming_pdf,
+)
 
 
 @dataclass(frozen=True)
@@ -91,7 +97,13 @@ def extract_pdf_attachments(raw_email_bytes: bytes) -> list[tuple[str, bytes]]:
     return out
 
 
-def receive_incoming_invoices(db, *, invoice_mode: str, created_by: int | None = None) -> dict[str, object]:
+def receive_incoming_invoices(
+    db,
+    *,
+    invoice_mode: str,
+    created_by: int | None = None,
+    scanner_logger=None,
+) -> dict[str, object]:
     """
     Production-ready receiver that:
       - polls an IMAP inbox
@@ -117,7 +129,14 @@ def receive_incoming_invoices(db, *, invoice_mode: str, created_by: int | None =
     store = IncomingInvoiceStore(db)
     now = datetime.utcnow().replace(microsecond=0).isoformat()
 
-    stats: dict[str, object] = {"messages": 0, "pdf_saved": 0, "non_pdf_skipped": 0, "incoming_ids": []}
+    stats: dict[str, object] = {
+        "messages": 0,
+        "pdf_saved": 0,
+        "non_pdf_skipped": 0,
+        "scan_blocked": 0,
+        "scan_failed": 0,
+        "incoming_ids": [],
+    }
 
     with imaplib.IMAP4_SSL(host, port) as M:
         M.login(username, password)
@@ -150,6 +169,29 @@ def receive_incoming_invoices(db, *, invoice_mode: str, created_by: int | None =
                 if not payload or not payload.startswith(b"%PDF"):
                     stats["non_pdf_skipped"] += 1
                     continue
+                quarantine_path = None
+                try:
+                    quarantine_path = quarantine_and_scan_incoming_pdf(
+                        payload,
+                        source="imap",
+                        original_filename=filename,
+                        actor_user_id=created_by,
+                        logger=scanner_logger,
+                    )
+                except UploadScanBlocked:
+                    stats["scan_blocked"] = int(stats.get("scan_blocked") or 0) + 1
+                    continue
+                except UploadScanFailed:
+                    stats["scan_failed"] = int(stats.get("scan_failed") or 0) + 1
+                    continue
+
+                if quarantine_path is not None:
+                    try:
+                        payload = quarantine_path.read_bytes()
+                    except Exception:
+                        stats["scan_failed"] = int(stats.get("scan_failed") or 0) + 1
+                        discard_quarantine_file(quarantine_path)
+                        continue
 
                 incoming_id = store.create(
                     status="received",
@@ -170,6 +212,7 @@ def receive_incoming_invoices(db, *, invoice_mode: str, created_by: int | None =
                 pdf_c_path.parent.mkdir(parents=True, exist_ok=True)
                 pdf_v_path.write_bytes(payload)
                 pdf_c_path.write_bytes(payload)
+                discard_quarantine_file(quarantine_path)
 
                 sha256 = hashlib.sha256(payload).hexdigest()
                 pdf_meta = extract_pdf_metadata(payload)

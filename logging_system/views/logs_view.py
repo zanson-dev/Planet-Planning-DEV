@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta
 
-from flask import Blueprint, abort, current_app, g, jsonify, render_template, request
+from flask import Blueprint, Response, abort, current_app, g, jsonify, render_template, request
 
 from ..models.audit_log import AuditLogStore
 from ..models.event_log import EventLogStore
@@ -11,6 +11,7 @@ from ..services.event_collector import normalize_ui_event
 from ..services.sanitizer import sanitize
 from scaffold.permissions import user_roles
 from utils.auth import login_required
+from utils.request_throttle import consume_request_throttle
 
 
 def _ensure_admin():
@@ -30,6 +31,52 @@ def _user_id() -> int | None:
         return int(uid)
     except Exception:
         return None
+
+
+def _app_logger():
+    try:
+        return current_app.extensions.get("app_logger")
+    except Exception:
+        return None
+
+
+def _check_export_throttle(bucket: str) -> Response | None:
+    user = None
+    try:
+        from flask import session
+
+        user = session.get("user") or {}
+    except Exception:
+        user = {}
+    actor = str((user or {}).get("username") or _user_id() or "anonymous")
+    outcome = consume_request_throttle(
+        current_app,
+        bucket=bucket,
+        actor=actor,
+        remote_addr=request.remote_addr,
+        max_attempts=int(current_app.config.get("REQUEST_THROTTLE_MAX_ATTEMPTS") or 10),
+        window_seconds=int(current_app.config.get("REQUEST_THROTTLE_WINDOW_SECONDS") or 60),
+        lockout_seconds=int(current_app.config.get("REQUEST_THROTTLE_LOCKOUT_SECONDS") or 120),
+    )
+    if outcome["allowed"]:
+        return None
+    logger = _app_logger()
+    if logger:
+        logger.log_event(
+            event_type="security.request_throttled",
+            level="warning",
+            actor_user_id=_user_id(),
+            request_id=getattr(request, "request_id", None) or request.headers.get("X-Request-Id"),
+            route=request.path,
+            method=request.method,
+            status_code=429,
+            duration_ms=None,
+            ip=request.remote_addr,
+            user_agent=request.headers.get("User-Agent"),
+            message="rate_limit_exceeded",
+            payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
+        )
+    return Response("rate limit exceeded", status=429, headers={"Retry-After": str(outcome["retry_after"])})
 
 
 def get_blueprint() -> Blueprint:
@@ -165,6 +212,9 @@ def get_blueprint() -> Blueprint:
     @login_required
     def logs_export():
         _ensure_admin()
+        throttled = _check_export_throttle("logs.export")
+        if throttled:
+            return throttled
         kind = (request.args.get("kind") or "event").strip().lower()
         fmt = (request.args.get("format") or "json").strip().lower()
         limit = min(2000, max(1, request.args.get("limit", type=int) or 500))

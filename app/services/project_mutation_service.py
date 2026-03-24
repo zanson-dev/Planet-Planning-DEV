@@ -24,6 +24,318 @@ class ProjectMutationService:
         self.logger = logger
         self.projects = ProjectService(db)
 
+    def _ensure_project_risk_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_risk (
+                risk_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                category TEXT,
+                severity TEXT,
+                status TEXT,
+                trigger TEXT,
+                mitigation TEXT,
+                owner TEXT,
+                linked_flow TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_document_entry_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_document_entry (
+                document_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                kind TEXT NOT NULL,
+                title TEXT NOT NULL,
+                revision TEXT,
+                status TEXT,
+                approval TEXT,
+                linked_area TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_change_order_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_change_order (
+                change_order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                reference TEXT,
+                title TEXT NOT NULL,
+                source TEXT,
+                status TEXT,
+                value REAL,
+                impact TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_supplier_signal_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_supplier_signal (
+                supplier_signal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                supplier TEXT NOT NULL,
+                signal_type TEXT,
+                status TEXT,
+                owner TEXT,
+                next_step TEXT,
+                impact TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_production_checklist_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_production_checklist (
+                checklist_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                area TEXT,
+                checklist TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                next_step TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_quality_observation_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_quality_observation (
+                observation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                area TEXT,
+                title TEXT NOT NULL,
+                severity TEXT,
+                status TEXT,
+                note TEXT,
+                owner TEXT,
+                linked_flow TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_resource_request_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_resource_request (
+                request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                request_type TEXT,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                needed_by TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_contract_decision_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_contract_decision (
+                decision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                due_date TEXT,
+                impact TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_corporate_signal_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_corporate_signal (
+                signal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                linked_level TEXT,
+                note TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_wbs_entry_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_wbs_entry (
+                wbs_entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                phase TEXT,
+                sub_area TEXT,
+                work_package TEXT,
+                activity TEXT NOT NULL,
+                status TEXT,
+                progress INTEGER,
+                start_date TEXT,
+                end_date TEXT,
+                owner TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_lifecycle_event_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_lifecycle_event (
+                lifecycle_event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                stage TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                target_date TEXT,
+                note TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_command_signal_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_command_signal (
+                command_signal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                domain TEXT,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                destination TEXT,
+                next_step TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_command_override_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_command_override (
+                command_override_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                domain TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                destination TEXT,
+                note TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_lifecycle_stage_override_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_lifecycle_stage_override (
+                lifecycle_stage_override_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                stage TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                note TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_reporting_signal_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_reporting_signal (
+                reporting_signal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                stream TEXT,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                next_step TEXT,
+                impact TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
+    def _ensure_project_schedule_signal_table(self) -> None:
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS project_schedule_signal (
+                schedule_signal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL,
+                area TEXT,
+                title TEXT NOT NULL,
+                status TEXT,
+                owner TEXT,
+                needed_by TEXT,
+                next_step TEXT,
+                source TEXT,
+                created_at TEXT,
+                created_by INTEGER
+            )
+            """
+        )
+        self.db.commit()
+
     def create_project(
         self,
         payload: dict[str, Any] | None,
@@ -117,6 +429,704 @@ class ProjectMutationService:
         tasks = self.projects.get_tasks(pid)
         summary = self.projects.get_project_summary(pid)
         return {"status": "success", "tasks": tasks, "summary": summary}
+
+    def create_project_risk(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Risk title required"}
+
+        self._ensure_project_risk_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_risk (
+                project_id, title, category, severity, status, trigger, mitigation, owner, linked_flow, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                title,
+                (data.get("category") or "").strip() or "Project / General",
+                (data.get("severity") or "").strip() or "Medium",
+                (data.get("status") or "").strip() or "Open",
+                (data.get("trigger") or "").strip(),
+                (data.get("mitigation") or "").strip(),
+                (data.get("owner") or "").strip(),
+                (data.get("linked_flow") or "").strip(),
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        risk_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_risk",
+            entity_id=str(risk_id),
+            action="project.risk.created",
+            before=None,
+            after={"project_id": pid, "risk_id": risk_id, "title": title},
+            meta={"changed_fields": ["title", "category", "severity", "status", "trigger", "mitigation", "owner", "linked_flow"]},
+        )
+        return {"status": "success", "project_id": pid, "risk_id": risk_id}
+
+    def create_project_document(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Document title required"}
+
+        self._ensure_project_document_entry_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_document_entry (
+                project_id, kind, title, revision, status, approval, linked_area, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("kind") or "").strip() or "Dokument",
+                title,
+                (data.get("revision") or "").strip() or "Rev A",
+                (data.get("status") or "").strip() or "Shared",
+                (data.get("approval") or "").strip() or "Pending review",
+                (data.get("linked_area") or "").strip() or "Project workspace",
+                (data.get("source") or "").strip() or "Project workspace",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        document_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_document_entry",
+            entity_id=str(document_id),
+            action="project.document.created",
+            before=None,
+            after={"project_id": pid, "document_id": document_id, "title": title},
+            meta={"changed_fields": ["kind", "title", "revision", "status", "approval", "linked_area", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "document_id": document_id}
+
+    def create_project_change_order(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Change order title required"}
+
+        self._ensure_project_change_order_table()
+        now = datetime.now(timezone.utc).isoformat()
+        value_raw = (data.get("value") or "").strip()
+        try:
+            value = float(value_raw) if value_raw else 0.0
+        except Exception:
+            value = 0.0
+        cur = self.db.execute(
+            """
+            INSERT INTO project_change_order (
+                project_id, reference, title, source, status, value, impact, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("reference") or "").strip() or None,
+                title,
+                (data.get("source") or "").strip() or "Project / Change",
+                (data.get("status") or "").strip() or "draft",
+                value,
+                (data.get("impact") or "").strip() or "Pending economic follow-up",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        change_order_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_change_order",
+            entity_id=str(change_order_id),
+            action="project.change_order.created",
+            before=None,
+            after={"project_id": pid, "change_order_id": change_order_id, "title": title},
+            meta={"changed_fields": ["reference", "title", "source", "status", "value", "impact"]},
+        )
+        return {"status": "success", "project_id": pid, "change_order_id": change_order_id}
+
+    def create_project_supplier_signal(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        supplier = (data.get("supplier") or "").strip()
+        if not supplier:
+            return {"status": "validation_error", "error": "Supplier signal requires supplier name"}
+
+        self._ensure_project_supplier_signal_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_supplier_signal (
+                project_id, supplier, signal_type, status, owner, next_step, impact, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                supplier,
+                (data.get("signal_type") or "").strip() or "Supplier alignment",
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Procurement Lead",
+                (data.get("next_step") or "").strip() or "Review in supplier forum",
+                (data.get("impact") or "").strip() or "Feeds procurement and UE alignment follow-up",
+                (data.get("source") or "").strip() or "Project procurement / Supplier signal",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        supplier_signal_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_supplier_signal",
+            entity_id=str(supplier_signal_id),
+            action="project.supplier_signal.created",
+            before=None,
+            after={"project_id": pid, "supplier_signal_id": supplier_signal_id, "supplier": supplier},
+            meta={"changed_fields": ["supplier", "signal_type", "status", "owner", "next_step", "impact", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "supplier_signal_id": supplier_signal_id}
+
+    def create_project_production_checklist(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        checklist = (data.get("checklist") or "").strip()
+        if not checklist:
+            return {"status": "validation_error", "error": "Checklist required"}
+
+        self._ensure_project_production_checklist_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_production_checklist (
+                project_id, area, checklist, status, owner, next_step, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("area") or "").strip() or "Project area",
+                checklist,
+                (data.get("status") or "").strip() or "Planned",
+                (data.get("owner") or "").strip() or "Site Manager",
+                (data.get("next_step") or "").strip() or "Follow up in production meeting",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        checklist_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_production_checklist",
+            entity_id=str(checklist_id),
+            action="project.production_checklist.created",
+            before=None,
+            after={"project_id": pid, "checklist_id": checklist_id, "checklist": checklist},
+            meta={"changed_fields": ["area", "checklist", "status", "owner", "next_step"]},
+        )
+        return {"status": "success", "project_id": pid, "checklist_id": checklist_id}
+
+    def create_project_quality_observation(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Quality observation title required"}
+
+        self._ensure_project_quality_observation_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_quality_observation (
+                project_id, area, title, severity, status, note, owner, linked_flow, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("area") or "").strip() or "Quality / General",
+                title,
+                (data.get("severity") or "").strip() or "Medium",
+                (data.get("status") or "").strip() or "Open",
+                (data.get("note") or "").strip(),
+                (data.get("owner") or "").strip() or "Quality Lead",
+                (data.get("linked_flow") or "").strip() or "Quality / Reporting",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        observation_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_quality_observation",
+            entity_id=str(observation_id),
+            action="project.quality_observation.created",
+            before=None,
+            after={"project_id": pid, "observation_id": observation_id, "title": title},
+            meta={"changed_fields": ["area", "title", "severity", "status", "note", "owner", "linked_flow"]},
+        )
+        return {"status": "success", "project_id": pid, "observation_id": observation_id}
+
+    def create_project_resource_request(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Resource request title required"}
+
+        self._ensure_project_resource_request_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_resource_request (
+                project_id, request_type, title, status, owner, needed_by, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("request_type") or "").strip() or "Staffing",
+                title,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Resource Coordinator",
+                (data.get("needed_by") or "").strip() or None,
+                (data.get("source") or "").strip() or "Resources / Production",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        request_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_resource_request",
+            entity_id=str(request_id),
+            action="project.resource_request.created",
+            before=None,
+            after={"project_id": pid, "request_id": request_id, "title": title},
+            meta={"changed_fields": ["request_type", "title", "status", "owner", "needed_by", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "request_id": request_id}
+
+    def create_project_contract_decision(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Contract decision title required"}
+
+        self._ensure_project_contract_decision_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_contract_decision (
+                project_id, title, status, owner, due_date, impact, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                title,
+                (data.get("status") or "").strip() or "Pending approval",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("due_date") or "").strip() or None,
+                (data.get("impact") or "").strip() or "Contract/governance follow-up",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        decision_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_contract_decision",
+            entity_id=str(decision_id),
+            action="project.contract_decision.created",
+            before=None,
+            after={"project_id": pid, "decision_id": decision_id, "title": title},
+            meta={"changed_fields": ["title", "status", "owner", "due_date", "impact"]},
+        )
+        return {"status": "success", "project_id": pid, "decision_id": decision_id}
+
+    def create_project_corporate_signal(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Corporate signal title required"}
+
+        self._ensure_project_corporate_signal_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_corporate_signal (
+                project_id, title, status, owner, linked_level, note, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                title,
+                (data.get("status") or "").strip() or "Open",
+                (data.get("owner") or "").strip() or "Portfolio Manager",
+                (data.get("linked_level") or "").strip() or "Portfolio / Region",
+                (data.get("note") or "").strip() or "Corporate alignment follow-up",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        signal_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_corporate_signal",
+            entity_id=str(signal_id),
+            action="project.corporate_signal.created",
+            before=None,
+            after={"project_id": pid, "signal_id": signal_id, "title": title},
+            meta={"changed_fields": ["title", "status", "owner", "linked_level", "note"]},
+        )
+        return {"status": "success", "project_id": pid, "signal_id": signal_id}
+
+    def create_project_wbs_entry(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        activity = (data.get("activity") or data.get("title") or "").strip()
+        if not activity:
+            return {"status": "validation_error", "error": "WBS activity required"}
+
+        progress_raw = (data.get("progress") or "").strip()
+        try:
+            progress = int(float(progress_raw)) if progress_raw else 0
+        except Exception:
+            progress = 0
+        progress = max(0, min(100, progress))
+
+        self._ensure_project_wbs_entry_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_wbs_entry (
+                project_id, phase, sub_area, work_package, activity, status, progress,
+                start_date, end_date, owner, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("phase") or "").strip() or "Execution",
+                (data.get("sub_area") or "").strip() or "Main Area",
+                (data.get("work_package") or "").strip() or "WP-MAN",
+                activity,
+                (data.get("status") or "").strip() or "Planned",
+                progress,
+                (data.get("start_date") or "").strip() or None,
+                (data.get("end_date") or "").strip() or None,
+                (data.get("owner") or "").strip() or "Planning Lead",
+                (data.get("source") or "").strip() or "WBS / Planning",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        wbs_entry_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_wbs_entry",
+            entity_id=str(wbs_entry_id),
+            action="project.wbs_entry.created",
+            before=None,
+            after={"project_id": pid, "wbs_entry_id": wbs_entry_id, "activity": activity},
+            meta={
+                "changed_fields": [
+                    "phase",
+                    "sub_area",
+                    "work_package",
+                    "activity",
+                    "status",
+                    "progress",
+                    "start_date",
+                    "end_date",
+                    "owner",
+                    "source",
+                ]
+            },
+        )
+        return {"status": "success", "project_id": pid, "wbs_entry_id": wbs_entry_id}
+
+    def create_project_lifecycle_event(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        stage = (data.get("stage") or "").strip()
+        if not stage:
+            return {"status": "validation_error", "error": "Lifecycle stage required"}
+
+        self._ensure_project_lifecycle_event_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_lifecycle_event (
+                project_id, stage, status, owner, target_date, note, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                stage,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("target_date") or "").strip() or None,
+                (data.get("note") or "").strip() or "Lifecycle follow-up",
+                (data.get("source") or "").strip() or "Project structure / Governance",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        lifecycle_event_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_lifecycle_event",
+            entity_id=str(lifecycle_event_id),
+            action="project.lifecycle_event.created",
+            before=None,
+            after={"project_id": pid, "lifecycle_event_id": lifecycle_event_id, "stage": stage},
+            meta={"changed_fields": ["stage", "status", "owner", "target_date", "note", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "lifecycle_event_id": lifecycle_event_id}
+
+    def create_project_command_signal(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Command signal title required"}
+
+        self._ensure_project_command_signal_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_command_signal (
+                project_id, domain, title, status, owner, destination, next_step, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("domain") or "").strip() or "Governance",
+                title,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("destination") or "").strip() or f"/project/{pid}/reporting",
+                (data.get("next_step") or "").strip() or "Resolve in command forum",
+                (data.get("source") or "").strip() or "Project structure / Command",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        command_signal_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_command_signal",
+            entity_id=str(command_signal_id),
+            action="project.command_signal.created",
+            before=None,
+            after={"project_id": pid, "command_signal_id": command_signal_id, "title": title},
+            meta={"changed_fields": ["domain", "title", "status", "owner", "destination", "next_step", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "command_signal_id": command_signal_id}
+
+    def create_project_command_override(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        domain = (data.get("domain") or "").strip()
+        if not domain:
+            return {"status": "validation_error", "error": "Command override domain required"}
+
+        self._ensure_project_command_override_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_command_override (
+                project_id, domain, status, owner, destination, note, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                domain,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("destination") or "").strip() or f"/project/{pid}/reporting",
+                (data.get("note") or "").strip() or "Command ownership override",
+                (data.get("source") or "").strip() or "Project structure / Command ownership",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        command_override_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_command_override",
+            entity_id=str(command_override_id),
+            action="project.command_override.created",
+            before=None,
+            after={"project_id": pid, "command_override_id": command_override_id, "domain": domain},
+            meta={"changed_fields": ["domain", "status", "owner", "destination", "note", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "command_override_id": command_override_id}
+
+    def create_project_lifecycle_stage_override(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        stage = (data.get("stage") or "").strip()
+        if not stage:
+            return {"status": "validation_error", "error": "Lifecycle stage override requires stage"}
+
+        self._ensure_project_lifecycle_stage_override_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_lifecycle_stage_override (
+                project_id, stage, status, owner, note, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                stage,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("note") or "").strip() or "Lifecycle stage override",
+                (data.get("source") or "").strip() or "Project structure / Lifecycle status",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        lifecycle_stage_override_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_lifecycle_stage_override",
+            entity_id=str(lifecycle_stage_override_id),
+            action="project.lifecycle_stage_override.created",
+            before=None,
+            after={
+                "project_id": pid,
+                "lifecycle_stage_override_id": lifecycle_stage_override_id,
+                "stage": stage,
+            },
+            meta={"changed_fields": ["stage", "status", "owner", "note", "source"]},
+        )
+        return {
+            "status": "success",
+            "project_id": pid,
+            "lifecycle_stage_override_id": lifecycle_stage_override_id,
+        }
+
+    def create_project_reporting_signal(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Reporting signal title required"}
+
+        self._ensure_project_reporting_signal_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_reporting_signal (
+                project_id, stream, title, status, owner, next_step, impact, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("stream") or "").strip() or "Project command center",
+                title,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Project Manager",
+                (data.get("next_step") or "").strip() or "Review in reporting forum",
+                (data.get("impact") or "").strip() or "Feeds command center follow-up",
+                (data.get("source") or "").strip() or "Project reporting / Manual signal",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        reporting_signal_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_reporting_signal",
+            entity_id=str(reporting_signal_id),
+            action="project.reporting_signal.created",
+            before=None,
+            after={"project_id": pid, "reporting_signal_id": reporting_signal_id, "title": title},
+            meta={"changed_fields": ["stream", "title", "status", "owner", "next_step", "impact", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "reporting_signal_id": reporting_signal_id}
+
+    def create_project_schedule_signal(self, pid: int, data: Any) -> dict[str, Any]:
+        project = self.projects.get_project(pid)
+        if not project:
+            return {"status": "missing_project"}
+
+        title = (data.get("title") or "").strip()
+        if not title:
+            return {"status": "validation_error", "error": "Schedule signal title required"}
+
+        self._ensure_project_schedule_signal_table()
+        now = datetime.now(timezone.utc).isoformat()
+        cur = self.db.execute(
+            """
+            INSERT INTO project_schedule_signal (
+                project_id, area, title, status, owner, needed_by, next_step, source, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                (data.get("area") or "").strip() or "Planning",
+                title,
+                (data.get("status") or "").strip() or "Pending",
+                (data.get("owner") or "").strip() or "Planner",
+                (data.get("needed_by") or "").strip() or "",
+                (data.get("next_step") or "").strip() or "Review in lookahead forum",
+                (data.get("source") or "").strip() or "Project schedule / Planning signal",
+                now,
+                self.actor_user_id,
+            ),
+        )
+        self.db.commit()
+        schedule_signal_id = int(cur.lastrowid)
+        self._log(
+            entity_type="project_schedule_signal",
+            entity_id=str(schedule_signal_id),
+            action="project.schedule_signal.created",
+            before=None,
+            after={"project_id": pid, "schedule_signal_id": schedule_signal_id, "title": title},
+            meta={"changed_fields": ["area", "title", "status", "owner", "needed_by", "next_step", "source"]},
+        )
+        return {"status": "success", "project_id": pid, "schedule_signal_id": schedule_signal_id}
 
     def set_invoice_approvers(
         self,

@@ -4,19 +4,11 @@ settings:
   default_route: /dashboard
 
 sidebar:
-<<<<<<< Updated upstream
   - id: dashboard
     label: Dashboard
     icon: layout-dashboard
     route: /dashboard
     fragment: dashboard.html
-=======
-  - id: home
-    label: Hem
-    icon: home
-    route: /homepage
-    fragment: homepage.html
->>>>>>> Stashed changes
     allow_multi_panel: false
     roles: ["USER","ADMIN"]
 
@@ -179,12 +171,8 @@ sidebar:
         label: Ekonomi
         icon: folder
         route: /settings/economy
+        parent_navigates: true
         roles: ["ADMIN"]
-<<<<<<< Updated upstream
-
-      - id: user_settings
-        label: Installningar
-=======
         children:
           - id: economy_accounts
             label: Konton
@@ -218,12 +206,11 @@ sidebar:
 
       - id: personal_settings
         label: Personliga Inställningar
->>>>>>> Stashed changes
         icon: folder
         route: /settings/user_settings
         roles: ["ADMIN"]
 
-      - id: personal_settings
+      - id: personal
         label: Personal
         icon: folder
         route: /settings/personal

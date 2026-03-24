@@ -305,6 +305,9 @@ function updateProjectActionButtons() {
         setDisabled('button[data-action="budget"]', disableAll);
         setDisabled('button[data-action="cost"]', disableAll || !hasBudget);
         setDisabled('button[data-action="delete"]', disableAll);
+        setDisabled('button[data-action="ppp_summarize"]', disableAll);
+        setDisabled('button[data-action="ppp_risks"]', disableAll);
+        setDisabled('button[data-action="ppp_checklist"]', disableAll);
     }
 }
 
@@ -420,6 +423,24 @@ function hideProjectContextMenu() {
     }
 }
 
+function sendProjectContextActionToPPP(command, message) {
+    if (!ensureProjectSelected()) return;
+    const detail = {
+        command: String(command || "").trim(),
+        message: String(message || "").trim(),
+        context: {
+            page: `/project/${selectedProject.id}/details`,
+            ui_context: {
+                project_id: selectedProject.id,
+                projectId: selectedProject.id,
+                project_name: selectedProject.name || "",
+                source_view: "project_list_context_menu",
+            },
+        },
+    };
+    window.dispatchEvent(new CustomEvent("ppp:context-action", { detail }));
+}
+
 function projectContextAction(action) {
     if (!ensureProjectSelected()) {
         hideProjectContextMenu();
@@ -447,6 +468,24 @@ function projectContextAction(action) {
             break;
         case "delete":
             projectActionDelete();
+            break;
+        case "ppp_summarize":
+            sendProjectContextActionToPPP(
+                "summarize_project",
+                `Summarize project ${selectedProject.name || selectedProject.id} from a PM perspective.`
+            );
+            break;
+        case "ppp_risks":
+            sendProjectContextActionToPPP(
+                "surface_project_risks",
+                `Identify the top project risks for ${selectedProject.name || selectedProject.id}.`
+            );
+            break;
+        case "ppp_checklist":
+            sendProjectContextActionToPPP(
+                "prepare_project_checklist",
+                `Prepare a practical next-step checklist for ${selectedProject.name || selectedProject.id}.`
+            );
             break;
         default:
             break;

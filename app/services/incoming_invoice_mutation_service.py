@@ -15,6 +15,12 @@ from invoices.services.dummy_inbox import generate_dummy_incoming_pdf
 from invoices.services.inbox_receiver import receive_incoming_invoices
 from invoices.services.pdf_parser import extract_pdf_metadata
 from invoices.services.storage import incoming_current_pdf, incoming_version_pdf, relpath_for
+from invoices.services.upload_scan import (
+    UploadScanBlocked,
+    UploadScanFailed,
+    discard_quarantine_file,
+    quarantine_and_scan_incoming_pdf,
+)
 from services.incoming_invoice_query_service import IncomingInvoiceQueryService
 
 try:
@@ -30,7 +36,12 @@ class IncomingInvoiceMutationService:
         self.logger = logger
 
     def poll_inbox(self, *, invoice_mode: str) -> dict[str, Any]:
-        stats = receive_incoming_invoices(self.db, invoice_mode=invoice_mode, created_by=self.actor_user_id)
+        stats = receive_incoming_invoices(
+            self.db,
+            invoice_mode=invoice_mode,
+            created_by=self.actor_user_id,
+            scanner_logger=self.logger,
+        )
         if self.logger:
             self.logger.log_event(
                 event_type="incoming.poll",
@@ -68,88 +79,111 @@ class IncomingInvoiceMutationService:
 
     def create_uploaded_invoice(self, file_storage: Any, form: Any, *, max_upload_bytes: int) -> int:
         pdf_bytes, original_filename = self._validate_pdf_upload(file_storage, max_upload_bytes=max_upload_bytes)
+        quarantine_path = None
+        try:
+            quarantine_path = quarantine_and_scan_incoming_pdf(
+                pdf_bytes,
+                source="upload",
+                original_filename=original_filename,
+                actor_user_id=self.actor_user_id,
+                logger=self.logger,
+            )
+        except UploadScanBlocked as exc:
+            abort(400, str(exc))
+        except UploadScanFailed as exc:
+            abort(503, str(exc))
+
+        if quarantine_path is not None:
+            try:
+                pdf_bytes = quarantine_path.read_bytes()
+            except Exception:
+                abort(503, "Upload scan failed")
+
         sha256 = hashlib.sha256(pdf_bytes).hexdigest()
         pdf_meta = extract_pdf_metadata(pdf_bytes)
 
-        store = IncomingInvoiceStore(self.db)
-        now = datetime.now(UTC).replace(microsecond=0).isoformat()
+        try:
+            store = IncomingInvoiceStore(self.db)
+            now = datetime.now(UTC).replace(microsecond=0).isoformat()
 
-        validated = self._validate_upload_form(form)
-        supplier_name = validated["supplier_name"]
-        supplier_email = validated["supplier_email"]
-        amount_val = validated["amount"]
-        currency = validated["currency"]
-        due_date = validated["due_date"]
+            validated = self._validate_upload_form(form)
+            supplier_name = validated["supplier_name"]
+            supplier_email = validated["supplier_email"]
+            amount_val = validated["amount"]
+            currency = validated["currency"]
+            due_date = validated["due_date"]
 
-        incoming_id = store.create(
-            status="received",
-            supplier_name=supplier_name,
-            supplier_email=supplier_email,
-            amount=amount_val,
-            currency=currency,
-            due_date=due_date,
-            received_at=now,
-            pdf_relpath="",
-            created_by=self.actor_user_id,
-        )
+            incoming_id = store.create(
+                status="received",
+                supplier_name=supplier_name,
+                supplier_email=supplier_email,
+                amount=amount_val,
+                currency=currency,
+                due_date=due_date,
+                received_at=now,
+                pdf_relpath="",
+                created_by=self.actor_user_id,
+            )
 
-        version = 1
-        pdf_version_path = incoming_version_pdf(incoming_id, version)
-        pdf_current_path = incoming_current_pdf(incoming_id)
-        pdf_version_path.parent.mkdir(parents=True, exist_ok=True)
-        pdf_current_path.parent.mkdir(parents=True, exist_ok=True)
-        pdf_version_path.write_bytes(pdf_bytes)
-        pdf_current_path.write_bytes(pdf_bytes)
+            version = 1
+            pdf_version_path = incoming_version_pdf(incoming_id, version)
+            pdf_current_path = incoming_current_pdf(incoming_id)
+            pdf_version_path.parent.mkdir(parents=True, exist_ok=True)
+            pdf_current_path.parent.mkdir(parents=True, exist_ok=True)
+            pdf_version_path.write_bytes(pdf_bytes)
+            pdf_current_path.write_bytes(pdf_bytes)
 
-        store.update(
-            incoming_id,
-            supplier_name=supplier_name,
-            supplier_email=supplier_email,
-            amount=amount_val,
-            currency=currency,
-            due_date=due_date,
-            current_version=version,
-            status="received",
-            pdf_relpath=relpath_for(pdf_current_path),
-        )
-        store.add_version(
-            incoming_id,
-            version=version,
-            snapshot={
-                "supplier_name": supplier_name,
-                "supplier_email": supplier_email,
-                "amount": amount_val,
-                "currency": currency,
-                "due_date": due_date,
-                "received_at": now,
-                "sha256": sha256,
-                "original_filename": original_filename,
-                "pdf_meta": pdf_meta,
-            },
-            pdf_relpath=relpath_for(pdf_version_path),
-            pdf_sha256=sha256,
-            created_by=self.actor_user_id,
-        )
+            store.update(
+                incoming_id,
+                supplier_name=supplier_name,
+                supplier_email=supplier_email,
+                amount=amount_val,
+                currency=currency,
+                due_date=due_date,
+                current_version=version,
+                status="received",
+                pdf_relpath=relpath_for(pdf_current_path),
+            )
+            store.add_version(
+                incoming_id,
+                version=version,
+                snapshot={
+                    "supplier_name": supplier_name,
+                    "supplier_email": supplier_email,
+                    "amount": amount_val,
+                    "currency": currency,
+                    "due_date": due_date,
+                    "received_at": now,
+                    "sha256": sha256,
+                    "original_filename": original_filename,
+                    "pdf_meta": pdf_meta,
+                },
+                pdf_relpath=relpath_for(pdf_version_path),
+                pdf_sha256=sha256,
+                created_by=self.actor_user_id,
+            )
 
-        IncomingWorkflowStore(self.db).ensure_workflow_for_incoming(
-            incoming_id,
-            source_texts=[str((pdf_meta or {}).get("text_preview") or "")],
-            source_filename=original_filename,
-            actor_user_id=self.actor_user_id,
-        )
+            IncomingWorkflowStore(self.db).ensure_workflow_for_incoming(
+                incoming_id,
+                source_texts=[str((pdf_meta or {}).get("text_preview") or "")],
+                source_filename=original_filename,
+                actor_user_id=self.actor_user_id,
+            )
 
-        self._log_invoice_event(
-            incoming_id,
-            action="incoming.received",
-            before=None,
-            after={"status": "received", "current_version": version, "amount": amount_val, "currency": currency},
-            meta={
-                "source": "upload",
-                "pdf_sha256": sha256,
-                "attachment_ext": original_filename.rsplit(".", 1)[-1].lower() if "." in (original_filename or "") else None,
-            },
-        )
-        return incoming_id
+            self._log_invoice_event(
+                incoming_id,
+                action="incoming.received",
+                before=None,
+                after={"status": "received", "current_version": version, "amount": amount_val, "currency": currency},
+                meta={
+                    "source": "upload",
+                    "pdf_sha256": sha256,
+                    "attachment_ext": original_filename.rsplit(".", 1)[-1].lower() if "." in (original_filename or "") else None,
+                },
+            )
+            return incoming_id
+        finally:
+            discard_quarantine_file(quarantine_path)
 
     def simulate_incoming(self) -> int:
         try:

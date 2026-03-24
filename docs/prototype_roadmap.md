@@ -3,6 +3,7 @@
 ## Syfte
 Målet är att göra projektet maximalt prototypvänligt: snabbt att starta, lätt att demonstrera, säkert att ändra i och enkelt att verifiera efter varje ändring.
 Målet är samtidigt att den slutliga demon ska vara slutproduktsnära: den ska kännas som en trovärdig färdig produkt, inte som en intern teknikdemo eller lös prototyp.
+Löpande exekveringsordning och aktuella delsteg hålls även i `TO-DO.md` i repo-roten.
 
 Viktigt tillagg 2026-03-20:
 - Den slutgiltiga demoversionen ska inte bara ha en existerande PPP-modul bakom feature-flagga, utan en uppdaterad Planet Planner Pal enligt `docs/ppp_update.md`.
@@ -98,6 +99,13 @@ Viktigt tillagg 2026-03-20:
 - Bredda fas 5-guidningen vidare till fler tomtillstånd och återstående sekundära nyckelvyer.
 - Utöka feature-togglarna till fler instabila eller tunga delsystem där det ger tydlig prototypnytta.
 - Ta nästa kandidat efter sockets: övriga init-hooks och hårdare konfigurationsseparation i appstarten.
+
+### Nästa steg 2026-03-23 (prioriterad)
+- Fas 6: PPP-panelen har nu kompakt defaultläge med lägre visuell dominans och regressionsskydd, och projektlistans höger-klick/context actions är kopplade till säkra PPP-kommandon; fortsätt med att bredda samma mönster till fler vyer.
+- Fas 8: CSRF-restgapen är stängda; håll inventeringen uppdaterad och verifierad i test.
+- Fas 8: Wave 1-3 ownership/resource-scope-gates för projektdomän, gantt API, outgoing invoices och PPP API är implementerade.
+- Fas 8: första virus scanning-hook (karantän + scan + blockeringslogg) för incoming PDF-flöden i upload/IMAP är implementerad enligt `docs/security_file_storage_policy.md`; fortsätt med nästa säkerhetsstängare i `docs/security_gaplist.md`.
+- Fas 9: fortsätt göra enterprise-slices mer muterbara och minska kvarvarande read-only/read-model-fickor.
 
 ## Målbild för "prototypvänligt"
 - En ny utvecklare ska kunna gå från klonad repo till fungerande demo på under 10 minuter.
@@ -315,7 +323,29 @@ Statusnotering 2026-03-20:
 - Klar: PPP-contexten har nu ett explicit backend-medierat kontrakt med schema-version, tillåtna top-level keys och read-only/local-only-policy i payloaden.
 - Klar: PPP-svar har nu också ett explicit backend-styrt response contract, och LLM-reply/suggestions saneras till whitelistade fält och kommandon innan de lämnar backend.
 - Klar: PPP exponerar nu också ett backend-kontrollerat statuskontrakt till widgeten, så panelen kan visa live status för PAL-policy, local-only LLM, MCP och Context7 i stället för att vara en svart låda.
+- Klar: PPP-widgeten visar nu också ett operativt PAL-läge med `Operational safeguards`, `Next safe steps` och `Approval lane`, drivet direkt från backend-statusen i stället för bara statisk policytext.
+- Klar: PPP-interaktionen visar nu också en riktig approval-lane för bekräftelsekrävande kommandon, med kommando-beskrivning, stopporsak och nästa säkra steg i själva panelen.
+- Klar: bekräftade muterande kommandon går nu till ett backend-styrt `execution plan` i stället för att falla vidare till fri LLM-respons, så PPP visar broker mode, authorization och säkra nästa steg innan någon faktisk körning sker.
+- Klar: PPP:s bekräftade execution plan bär nu också ett backend-beräknat preview-resultat för säkra muterande kommandon, så panelen visar konkret brokerad påverkan utan att faktiskt ändra data.
+- Klar: PPP:s broker-läge visar nu också ett konkret handoff-paket för backendworkflow, så execution plan inte bara beskriver påverkan utan även vad som faktiskt skulle lämnas vidare till operatör eller brokerkö.
+- Klar: broker-/handoffspåret i PPP bär nu också ett explicit backend-kontrakt, så kö, target scope, readiness och operatörssammanfattning inte bara är UI-data utan en verifierad brokerstruktur.
+- Klar: broker-handoffet i PPP bär nu också approvals, blockeringsorsak och ticket preview, så panelen visar ett verkligt brokerärende i preview-form och inte bara en lös payload.
+- Klar: PPP-statusen visar nu också broker lane som en förstklassig del av PAL-läget, så kö, preview-only-läge och broker-sammanfattning syns redan innan ett kommando bekräftas.
+- Klar: broker lane i PPP-statusen visar nu också vilka muterande kommandon som faktiskt stöds och vilken approval-kedja de följer, så PAL-läget känns som en riktig operativ kö och inte bara en statustext.
+- Klar: PPP:s brokerlager täcker nu mer än ett enda exempelkommando, med separat broker preview för `submit_change_order`, så PAL-spåret börjar spegla verkliga projekt- och ekonomiåtgärder i stället för bara arkivering.
+- Klar: execution plan i PPP visar nu också ett backend-styrt broker-resultat med `queued_for_review` eller `held_by_blockers`, så panelen skiljer på preview, handoff och faktiskt brokerutfall utan att köra någon riktig mutation.
+- Klar: PPP-statusen visar nu också broker life cycle med köläge och senaste brokerärenden, så PAL-panelen fungerar mer som en operativ review-lane än bara ett policykort.
+- Klar: PPP-statusen visar nu också ett enkelt broker history-/auditspår med orsaker till varför tickets hölls eller gick vidare, så review-lanen blir förklarbar även utanför själva execution plan.
+- Klar: PPP har nu också ett första verkligt read-only granskningsflöde för projektets dokumentyta, så panelen kan granska ritningar, modeller, approvals och release-beredskap utan att gå via fri LLM eller mutera data.
+- Klar: PPP har nu också ett read-only arbetsflödesgranskningsflöde för workflow- och anbudsliknande lägen, så panelen kan flagga blockerare, friktion och nästa säkra steg i pågående review-flöden utan fri LLM eller mutationer.
+- Klar: PPP:s read-only dokument- och workflow-granskning verifieras nu också via riktiga `/api/ppp/suggestions`- och `/api/ppp/message`-anrop efter login, så PAL-spåret täcks av mer verkliga användarscenarier än rena agentenhetstester.
 - Kvar: faktisk implementation av resten av PAL-specen i backend, UI, policy-lager och bredare verifiering.
+
+Statusnotering 2026-03-23:
+- Klar: PAL-spåret har nu också explicit regressionsverifiering för degraded mode vid lokal LLM-otillgänglighet, så fallback-läget blir testbart (`tests/test_ppp_pal.py`).
+- Klar: approval flow och broker-resultat är fortsatt verifierade i samma svit, inklusive `awaiting_confirmation`, `held_by_blockers` och `queued_for_review` (`tests/test_ppp_pal.py`).
+- Kvar: UI/UX för PPP behöver göras mer diskret och professionell i shellen för att minska visuell dominans utan att förlora explainability.
+- Kvar: command-discovery från current view är nu påbörjad via höger-klick/context actions i projektlistan, men behöver breddas till fler prioriterade vyer.
 
 - Etablera PPP som strikt lokal-only assistent utan internet, externa API:er eller fri filaccess.
 - Lås PPP:s filåtkomst till `app/ai/ppp/` och gör all kontext backend-medierad via sanerade payloads.
@@ -323,6 +353,8 @@ Statusnotering 2026-03-20:
 - Gör PPP read-only by default och inför explicit command whitelist med nekande standardsvar för otillåtna operationer.
 - Uppdatera UI/UX så att PPP upplevs diskret, explainable och icke-påträngande i själva Planet Planner-appens arbetsflöden.
 - Lägg till verifiering för PAL-reglerna: feature-flag, local-only-konfiguration, sandboxbegränsning, whitelist-policy och säkra fallback-svar.
+- PPP skall vara en assistent som kan läsa igenom dokument och/eller arbetsflöden för att fånga upp eventuella missar eller fel av användaren.
+- Användaren skall kunna skicka ett request till PPP att kontrollera t.ex. anbud som arbetas med just nu.
 
 Första leverans 2026-03-20:
 - PPP använder nu PPP-specifika LLM-env-vars med lokal-only enforcement.
@@ -360,6 +392,7 @@ Statusnotering 2026-03-20:
 - Inför mer avsiktlig motion, hover-djup, reveal-sekvenser och responsiva mikrointeraktioner med respekt för `prefers-reduced-motion`.
 - Prioritera de vyer som ingår i standarddemon och PPP-flödet, så att UI-lyftet bär både produktdemo och assistentupplevelse.
 - Dokumentera UI-principer och komponentstandard så att Legendary UI-spåret inte regressar tillbaka till ad hoc-styling.
+- Användare skall kunna använda "Höger-Klick" på datormusen för att visa en lista på möjliga kommandon enligt de som existerar i current view.
 
 Klart när:
 - Slutdemon följer riktningen i `docs/legendary_ui.md` i navigation, kärnkomponenter och huvudsakliga demo-vyer.
@@ -392,7 +425,32 @@ Statusnotering 2026-03-20:
 - Klar: klassiska HTML-formulär i team-, klient-, bolags-, CRM manage-, economy- och adminflödena ligger nu också under samma CSRF-baslinje, och layouten injicerar dold `csrf_token` i POST-former som saknar fältet.
 - Klar: specialfallen utanför de vanligaste CRUD-vyerna ligger nu också under samma CSRF-baslinje, inklusive display-PIN, incoming/outgoing invoice-formulär och HR-dokumentflödet, verifierat i säkerhets- och route-tester.
 - Klar: nästa inputvalideringssteg är nu på plats för fil- och formulärflöden, där incoming invoice-upload verifierar PDF content type, filnamn, supplier email, amount, currency och due date server-side, och HR-dokument verifierar employee_id, file_name/path, visibility och datum innan skrivning.
-- Kvar: ett samlat och verifierat security-spår för auth, authorization, sessions, input validation, data protection, säker loggning, auditability, headers, secrets och säker default-konfiguration.
+- Klar: security headers gäller nu också som verifierad global web-baslinje, inklusive `Content-Security-Policy`, `Cross-Origin-Resource-Policy` och `Origin-Agent-Cluster` på vanliga appytor och inte bara auth-flödet.
+- Klar: appen har nu också en första verifierad request-throttle-baslinje för abuse-känsliga mutationer, där dashboard-create/import/duplicate/widget-create och incoming invoice upload/simulate/approve kan rate-limitas per användare/IP med `429` och `Retry-After`.
+- Klar: throttlade dashboard- och incoming invoice-försök audit-loggas nu också som `security.request_throttled`, så blockerade abuseförsök blir synliga i efterhand och inte bara returnerar `429`.
+- Klar: exportspåret ligger nu också under samma abuse-/audit-baslinje, där `/logs/export`, HR-exporten och klientrapport-exporten kan throttlas per användare/IP med `429`, `Retry-After` och säkerhetsloggning av blockerade försök.
+- Klar: invoice-filvägarna för view/download av incoming- och outgoing-PDF:er ligger nu också under samma abuse-/audit-baslinje, med `429`, `Retry-After` och `security.request_throttled` på blockerade försök.
+- Klar: projektdagbokens bildstream ligger nu också under samma abuse-/audit-baslinje, med `429`, `Retry-After` och `security.request_throttled` på blockerade försök.
+- Klar: projektdagbokens bilduppladdning valideras nu också server-side för tillåten bildtyp, filstorlek, filnamn och max antal filer, och upload-vägen ligger under samma throttle-/audit-baslinje som övriga abuse-känsliga uploadflöden.
+- Klar: projektdagbokens bilduppladdning verifierar nu också filsignatur (magic bytes) för tillåtna bildtyper, så uploaden inte längre enbart litar på browserns `content_type`.
+- Klar: appen har nu också central säker felhantering för både HTML- och API-ytor, med gemensam safe error rendering för `400/403/404/413/429/500`, JSON-svar på API-vägar och en verifierad request-size-baslinje via `MAX_CONTENT_LENGTH`.
+- Klar: adminmutationer för roller, permissions och användare audit-loggas nu också som egna säkerhetshändelser, och blockerade CSRF-försök i adminflödet loggas explicit i stället för att bara returnera fel.
+- Klar: adminmutationerna ligger nu också under samma abuse-baslinje som övriga känsliga write-vägar, med rate limiting, `429`/`Retry-After` på fetch-spåret och säkerhetsloggning av blockerade försök.
+- Klar: deny-by-default-spåret är nu också bättre auditerbart, där blockerade permission-gates och generated API-gates loggas som `security.authorization_denied` i stället för att bara returnera `401`/`403`.
+- Klar: även de explicita rollgaterna i admin-, system-, economy- och projektmodulen audit-loggar nu blockerade försök som `security.authorization_denied`, så både permission- och role-based deny-flöden lämnar samma typ av säkerhetsspår.
+- Klar: även autentiseringskrav på skyddade sidor lämnar nu egna säkerhetsspår, där `login_required`-redirects loggas som `security.authentication_required` i stället för att bara skicka användaren till login utan audit trail.
+- Klar: auth- och sessionflödet lämnar nu också tydligare säkerhetsspår vid registerfel, lyckad registrering, lyckad sessionsstart efter login och logout, så authkedjan inte bara är skyddad utan också spårbar.
+- Klar: även tidigt avvisade authförsök med ogiltig CSRF på login och register loggas nu som säkerhetshändelser, så authkedjan lämnar audit trail även när den stoppas före inloggning eller registrering.
+- Klar: en explicit security-gaplista finns nu i `docs/security_gaplist.md`, som bryter ned kvarvarande restpunkter mot `docs/security.md` i verifierbara delsteg i stället för en enda grov slutrad.
+- Kvar: stäng de sista konkreta restpunkterna i gaplistan, främst tenant/scope-inventering, CSRF-restinventering och filpolicy för lagringsnamn.
+
+Statusnotering 2026-03-23:
+- Klar: `/logs/export` ligger nu också under explicit regressionsverifiering för throttle + audit, inklusive `security.request_throttled` och bucket `logs.export` (`tests/test_logs_security.py`).
+- Klar: samlad route-inventering av download/export/adminspecialfall finns nu i `docs/security_route_inventory.md`, inklusive markerade `klart`/`out-of-scope`.
+- Klar: samlad bucket-policy för throttling finns nu i `docs/security_throttle_bucket_policy.md`.
+- Klar: enkel incident-/review-rutin för auditloggar finns nu i `docs/security_incident_review_routine.md`.
+- Klar: dokumenterad production-hardening-checklista finns nu i `docs/security_production_hardening.md` för secrets, secure cookies, HTTPS och log retention.
+- Klar: password reset/email verification är nu explicit markerade som framtida demo-spår i säkerhetsdokumentationen.
 
 - Kartlägg nuvarande attackyta per modul: auth, admin, HR, projekt, ekonomi, invoices, PPP, file- eller exportflöden och launcher/runtime.
 - Etablera en explicit security baseline för server-side validering, deny-by-default authorization, tenant-/scope-kontroller och säkra fallbackar.
@@ -432,19 +490,90 @@ Statusnotering 2026-03-20:
 - Klar: HR-API-spåret är nu också påbörjat via `hr_api_query_service` och `hr_api_mutation_service`, så `/api/hr/*` för employees, leave, time, documents, cases, onboarding och audit följer samma service-/querymönster utan att route- eller permission-kontrakt ändrats.
 - Klar: auth-spåret är nu också påbörjat via `auth_query_service` och `auth_mutation_service`, så login/register/logout, throttling, sessionflöde och auth-logging inte längre behöver ligga direkt i `auth_views.py`.
 - Klar: de mindre operativa modulerna för team och legacy task-API är nu också påbörjade via `team_query_service`, `team_mutation_service`, `task_api_query_service` och `task_api_mutation_service`, och har egna route-regressionstester i baslinjen.
-- Klar: generated CRUD-spåret är nu uppdelat internt i `app/views/generated/common.py`, `app/views/generated/core_views.py`, `app/views/generated/meta_views.py` och `app/views/generated/domain_views.py`, medan `app/views/generated/generated_views.py` nu i huvudsak bara aggregerar blueprints och authz-skydd. Baslinjen verifierar fortsatt admin-CRUD på `/api/cache/*` utöver authz-testen.
+- Klar: generated CRUD-spåret är nu uppdelat internt i `app/views/generated/common.py`, core-slices (`core_area_views.py`, `core_budget_views.py`, `core_platform_views.py`), meta-slices (`meta_project_entity_views.py`, `meta_project_catalog_views.py`, `meta_access_views.py`, `meta_identity_views.py`) och domain-slices (`domain_commercial_cost_views.py`, `domain_commercial_customer_views.py`, `domain_operational_issue_views.py`, `domain_operational_site_views.py`), medan `core_views.py`/`meta_project_views.py`/`meta_views.py`/`domain_commercial_views.py`/`domain_operational_views.py`/`domain_views.py` fungerar som kompatibilitetswrappers och `generated_views.py` i huvudsak bara aggregerar blueprints och authz-skydd. Baslinjen verifierar fortsatt admin-CRUD på `/api/cache/*` utöver authz-testen.
 - Klar: scaffold-appstarten är nu också delad i registry- och shelllager via `app/scaffold/blueprint_registry.py` och `app/scaffold/shell_routes.py`, så `app/scaffold/blueprints.py` inte längre behöver bära både all blueprint-registrering och shell/root-routes direkt.
 - Klar: legacy-kompatibilitetslagret för gamla projektvägar är nu datadrivet i `app/views/legacy/legacy_routes.py` i stället för handskrivet route-för-route, och har egen regressionsyta i baseline.
 - Klar: projektdomänens route-lager är nu även splittrat i `app/views/projects/project_ops_routes.py` och `app/views/projects/project_finance_routes.py`, så `app/views/projects/project_views.py` inte längre behöver bära operations-, tid-, diary-, issue-, deviation-, budget- och cost-estimate-routes direkt.
 - Klar: projektdomänen har nu också en första explicit `project structure`-yta som samlar corporate context, command structure, lifecycle, WBS-preview och relaterade avtal enligt riktningen i `docs/construction_project_structure.md`.
+- Klar: projektdomänen har nu en separat `WBS`-yta som fördjupar previewn till en egen vy för phase, sub area, work package, activity och execution window.
+- Klar: projektdomänen har nu en separat `corporate context`-yta som fördjupar bolag, business area, region, department, portfolio, kundram och portföljkoppling till andra projektytor.
 - Klar: projektdomänen har nu också en explicit `contract / governance`-yta som lyfter ansvarskedja, kontraktsram och relaterade avtal som egen del av projektstrukturen.
-- Klar: projektdomänen har nu också en explicit `procurement`-yta som lyfter leverantörer, underentreprenörer och inköps-/approval-status som egen del av projektstrukturen.
+- Klar: projektdomänen har nu också explicita ytor för `procurement`, `production`, `reporting` och `risks`, så leverantörsflöde, genomförande, command center och riskregister är egna delar av projektstrukturen.
+- Klar: `risks` är nu också första nya projektslicen med enkel mutation, så riskregistret kan utökas i projektet och inte bara läsas som demo-data.
+- Klar: `reporting` börjar nu också konsumera de nya projektslicarna, så nya risker, dokument, change orders och produktionschecklistor kan slå igenom i project command center.
+- Klar: `reporting` bär nu också en separat readiness-/release-yta för dokument, produktion och risktryck, så project command center speglar faktisk genomförandeberedskap och inte bara KPI:er och historik.
+- Klar: `reporting` bär nu också mobile companion-handoff som del av command center, så fältflödet kan visas i samma ledningsbild som risk, docs, produktion och ÄTA.
+- Klar: `production` bär nu också mobile companion-handoff som del av utförandeytan, så arbetsorder- och tidflödet syns i produktionskontext och inte bara i integrations-/reportinglagret.
+- Klar: change orders från `procurement` slår nu även igenom i project economy overview, så procurement påverkar inte bara command center utan också den ekonomiska projektberättelsen.
+- Klar: riskregistret slår nu också igenom i project economy overview, så ekonomivyn visar både change-bild och aktuell riskbelastning per projekt.
+- Klar: produktionschecklistor slår nu också igenom i `quality & safety`, så utförandekontrollerna blir en del av kvalitetsuppföljningen och inte bara av produktionsytan.
+- Klar: `WBS` slår nu också igenom i planeringsytan, så tidsplanen visar samma work package-struktur som project structure och WBS-vyn.
 - Klar: projektdomänen har nu också en explicit `resources`-yta som lyfter bemanning, maskiner och material som egen del av projektstrukturen.
+- Klar: projektdomänen har nu också en explicit `quality & safety`-yta som samlar issues, avvikelser och safety-noteringar som egen del av projektstrukturen.
+- Klar: `quality & safety` är nu också muterbar via quality-observationer, och nya observationer slår igenom i reporting som en egen aktivitetssignal.
+- Klar: `resources` är nu också muterbar via resource requests, och nya requests slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `contract` är nu också muterbar via contract decisions, och nya beslut slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `corporate` är nu också muterbar via corporate signals, och nya signaler slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `wbs` är nu också muterbar via manuella entries, och nya WBS-entries slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `project structure` är nu också muterbar via lifecycle-signaler, och nya signaler slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `project structure` är nu också muterbar via command-signaler, och nya signaler slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `project structure` är nu också muterbar via owner/status-overrides per command-domän, och nya overrides slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `project structure` är nu också muterbar via lifecycle stage status-overrides per steg, och nya overrides slår igenom i reporting som KPI/readiness/aktivitetssignal.
+- Klar: `reporting` är nu också muterbar via manuella reporting-signaler, och nya signaler slår igenom i KPI/readiness/recent activity i samma command center.
+- Klar: `schedule` är nu också muterbar via manuella planning-signaler, och nya signaler slår igenom i reporting som KPI/readiness/recent activity.
+- Klar: `procurement` är nu också breddad med manuella supplier/UE-signaler, och nya signaler slår igenom i reporting som KPI/readiness/recent activity.
+- Klar: `project economy overview` bär nu även supplier/UE-signal-mått per projekt (inkl. open count), så procurement syns tydligare i ekonomiuppföljningen.
+- Klar: `production` bär nu även supplier/UE-signaler från procurement (inkl. open count), så operativ uppföljning syns i genomförandeytan och inte bara i procurement.
+- Klar: `quality` bär nu även supplier/UE-signaler från procurement (inkl. open count), så kvalitetsuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `risks` bär nu även supplier/UE-signaler från procurement (inkl. open count), så riskuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `schedule` bär nu även supplier/UE-signaler från procurement (inkl. open count), så planeringsuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `resources` bär nu även supplier/UE-signaler från procurement (inkl. open count), så resursuppföljningen speglar samma operativa leverantörssignaler.
 - Klar: adminspåret är nu även splittrat i `app/views/admin/admin_read_routes.py` och `app/views/admin/admin_mutation_routes.py`, så `app/views/admin/admin_views.py` inte längre behöver bära både läs- och muteringsroutes direkt.
 - Klar: CRM-manage-spåret är nu även splittrat i `app/views/clients/manage_clients_read_routes.py` och `app/views/clients/manage_clients_mutation_routes.py`, så `app/views/clients/manage_clients_views.py` inte längre behöver bära både läs-, export- och muteringsroutes direkt.
 - Klar: HR-API-spåret är nu även splittrat i `app/blueprints/hr_api_read_routes.py` och `app/blueprints/hr_api_mutation_routes.py`, så `app/blueprints/api.py` inte längre behöver bära alla `/api/hr/*`-handlers direkt.
-- Kvar: faktisk blueprint-/domänkonsolidering, dokumenterad `_old`-strategi i kod, service-layer-extraktion i fler moduler och gradvis omstrukturering mot en enhetlig ERP-arkitektur.
-- Kvar: projektdomänen följer ännu inte fullt ut enterprise-strukturen i `docs/construction_project_structure.md` för production, quality & safety, risks, reporting, bredare documents och djupare WBS/corporate context.
+- Klar: projektdomänens enterprise-routes för `resources`, `production`, `risks`, `quality` och `reporting` är nu även splittrade till `app/views/projects/project_enterprise_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens enterprise-routes för `structure`, `corporate`, `wbs` och `contract` är nu även splittrade till `app/views/projects/project_structure_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens procurement-routes för `view/create/supplier` är nu även splittrade till `app/views/projects/project_procurement_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens schedule-routes för `view/create` är nu även splittrade till `app/views/projects/project_schedule_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens documents-routes för `view/create` är nu även splittrade till `app/views/projects/project_documents_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens details-routes för `project details` och `invoice approvers` är nu även splittrade till `app/views/projects/project_details_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens economy overview-route är nu även splittrad till `app/views/projects/project_economy_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomänens core-routes för `list/create/update/delete` är nu även splittrade till `app/views/projects/project_core_routes.py`, så `app/views/projects/project_views.py` bär färre ansvar i samma aggregatfil.
+- Klar: projektdomanens time/diary-routes for `logbook`, `time`, `time-entries`, `diary` och `diary/image` ar nu aven splittrade till `app/views/projects/project_time_diary_routes.py`, sa `app/views/projects/project_ops_routes.py` bar farre ansvar i samma aggregatfil.
+- Klar: projektdomanens issues/deviations-routes for `issues`, `deviations`, `deviation/toggle` och `deviations/*/notes` ar nu aven splittrade till `app/views/projects/project_issue_deviation_routes.py`, sa `app/views/projects/project_ops_routes.py` bar farre ansvar i samma aggregatfil.
+- Klar: projektdomanens schedule task-routes for `schedule/tasks`, `schedule/tasks/<id>`, `schedule/tasks/<id>/dates` och `schedule/reorder` ar nu aven splittrade till `app/views/projects/project_schedule_task_routes.py`, medan `app/views/projects/project_ops_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens time/diary-routes ar nu vidare splittrade till `app/views/projects/project_time_routes.py` och `app/views/projects/project_diary_routes.py`, medan `app/views/projects/project_time_diary_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens finance-routes ar nu vidare splittrade till `app/views/projects/project_budget_routes.py` och `app/views/projects/project_cost_estimate_routes.py`, medan `app/views/projects/project_finance_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: adminsparets mutationsroutes ar nu vidare splittrade till `app/views/admin/admin_role_permission_mutation_routes.py` och `app/views/admin/admin_user_mutation_routes.py`, medan `app/views/admin/admin_mutation_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens enterprise-routes ar nu vidare splittrade till `app/views/projects/project_enterprise_read_routes.py` och `app/views/projects/project_enterprise_mutation_routes.py`, medan `app/views/projects/project_enterprise_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: generated domain-routes ar nu vidare splittrade till `app/views/generated/domain_commercial_views.py` och `app/views/generated/domain_operational_views.py`, medan `app/views/generated/domain_views.py` ar kvar som kompatibilitetswrapper.
+- Klar: generated domain-subroutes ar nu vidare splittrade till `app/views/generated/domain_commercial_cost_views.py`, `app/views/generated/domain_commercial_customer_views.py`, `app/views/generated/domain_operational_issue_views.py` och `app/views/generated/domain_operational_site_views.py`, medan `app/views/generated/domain_commercial_views.py` och `app/views/generated/domain_operational_views.py` ar kvar som kompatibilitetswrappers.
+- Klar: generated meta-routes ar nu vidare splittrade till `app/views/generated/meta_project_views.py`, `app/views/generated/meta_access_views.py` och `app/views/generated/meta_identity_views.py`, medan `app/views/generated/meta_views.py` ar kvar som kompatibilitetswrapper.
+- Klar: generated meta-project-subroutes ar nu vidare splittrade till `app/views/generated/meta_project_entity_views.py` och `app/views/generated/meta_project_catalog_views.py`, medan `app/views/generated/meta_project_views.py` ar kvar som kompatibilitetswrapper.
+- Klar: generated core-routes ar nu vidare splittrade till `app/views/generated/core_area_views.py`, `app/views/generated/core_budget_views.py` och `app/views/generated/core_platform_views.py`, medan `app/views/generated/core_views.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens helper-lager ar nu vidare splittrat till `app/views/projects/project_base.py`, medan `app/views/projects/project_views.py` ar kvar som kompatibilitetsentrypoint for route-slicarna.
+- Klar: projektdomanens helper-subspaar ar nu vidare splittrade till `app/views/projects/project_service_helpers.py` och `app/views/projects/project_scope_helpers.py`, medan `app/views/projects/project_base.py` ar kvar som kompatibilitetsentrypoint for delade imports till route-slicarna.
+- Klar: projektdomanens diary-subspaar ar nu vidare splittrade till `app/views/projects/project_diary_entry_routes.py` och `app/views/projects/project_diary_image_routes.py`, medan `app/views/projects/project_diary_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens structure-subspaar ar nu vidare splittrade till `app/views/projects/project_structure_read_routes.py` och `app/views/projects/project_structure_mutation_routes.py`, medan `app/views/projects/project_structure_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens issue/deviation-subspaar ar nu vidare splittrade till `app/views/projects/project_issue_deviation_read_routes.py` och `app/views/projects/project_issue_deviation_mutation_routes.py`, medan `app/views/projects/project_issue_deviation_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens schedule-task-subspaar ar nu vidare splittrade till `app/views/projects/project_schedule_task_read_routes.py` och `app/views/projects/project_schedule_task_mutation_routes.py`, medan `app/views/projects/project_schedule_task_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens cost-estimate-subspaar ar nu vidare splittrade till `app/views/projects/project_cost_estimate_read_routes.py` och `app/views/projects/project_cost_estimate_mutation_routes.py`, medan `app/views/projects/project_cost_estimate_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens budget-subspaar ar nu vidare splittrade till `app/views/projects/project_budget_read_routes.py` och `app/views/projects/project_budget_mutation_routes.py`, medan `app/views/projects/project_budget_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens time-subspaar ar nu vidare splittrade till `app/views/projects/project_time_read_routes.py` och `app/views/projects/project_time_mutation_routes.py`, medan `app/views/projects/project_time_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens procurement-subspaar ar nu vidare splittrade till `app/views/projects/project_procurement_read_routes.py` och `app/views/projects/project_procurement_mutation_routes.py`, medan `app/views/projects/project_procurement_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens schedule-subspaar ar nu vidare splittrade till `app/views/projects/project_schedule_read_routes.py` och `app/views/projects/project_schedule_mutation_routes.py`, medan `app/views/projects/project_schedule_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens documents-subspaar ar nu vidare splittrade till `app/views/projects/project_documents_read_routes.py` och `app/views/projects/project_documents_mutation_routes.py`, medan `app/views/projects/project_documents_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens details-subspaar ar nu vidare splittrade till `app/views/projects/project_details_read_routes.py` och `app/views/projects/project_details_mutation_routes.py`, medan `app/views/projects/project_details_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: projektdomanens core-subspaar ar nu vidare splittrade till `app/views/projects/project_core_read_routes.py` och `app/views/projects/project_core_mutation_routes.py`, medan `app/views/projects/project_core_routes.py` ar kvar som kompatibilitetswrapper.
+- Klar: `app/views/projects/project_views.py` importerar nu aktiva read/mutation-slicor direkt for budget/cost-estimate/diary/structure/time/issue-deviation/schedule-task, med interna dispatch-adaptrar for mixed-method-kontrakt, medan `*_routes.py`-modulerna ar kvar som kompatibilitetswrappers.
+- Klar: mixed-method-wrappers for issue/deviation, schedule-task och time ar nu tunnare delegatorer som ateranvander dispatch-kontrakten i `project_views.py` i stallet for att dubblera samma GET/POST-dispatchlogik.
+- Klar: wrapper-kedjorna for finance/time-diary ar nu plattade sa `project_finance_routes.py` och `project_time_diary_routes.py` importerar aktiva slicor/dispatch direkt i stallet for att kedja via andra wrappers.
+- Klar: wrapper-exit-kandidatmatris med wave-ordning och guardrails ar nu dokumenterad i `docs/legacy_inventory.md` och `docs/legacy_compatibility_strategy.md`.
+- Klar: Wave 1 wrapper-removal ar nu genomford for `project_finance_routes.py`, `project_time_diary_routes.py` och `project_ops_routes.py` efter dependency-scan och regressionsverifiering.
+- Klar: Wave 2 wrapper-removal ar nu genomford for `project_budget_routes.py`, `project_cost_estimate_routes.py`, `project_diary_routes.py`, `project_issue_deviation_routes.py`, `project_schedule_task_routes.py`, `project_structure_routes.py`, `project_time_routes.py`, `project_enterprise_routes.py`, `project_schedule_routes.py`, `project_documents_routes.py`, `project_core_routes.py`, `project_details_routes.py` och `project_procurement_routes.py` efter dependency-scan och sekventiell regressionsverifiering.
+- Klar: legacy-kompatibilitet kontra ny huvudstruktur ar nu tydligare dokumenterad i `docs/legacy_compatibility_strategy.md`, inklusive wrapper-regler, `_old`-kriterier och exit-checklista for avveckling av kompatibilitetslager.
+- Kvar: faktisk blueprint-/domankonsolidering, service-layer-extraktion i fler moduler och gradvis omstrukturering mot en enhetlig ERP-arkitektur.
+- Kvar: projektdomänen följer ännu inte fullt ut enterprise-strukturen i `docs/construction_project_structure.md` främst för mer muterbara enterpriseslices.
 
 - Kartlägg nuvarande Flask-struktur per domän: auth, admin, projekt, planering, HR, klient/CRM, ekonomi, fakturor, dashboards, dokument och AI.
 - Definiera vad som ska bevaras, flyttas, konsolideras eller märkas `_old` innan större refactors i produktionsnära vägar.
@@ -478,6 +607,11 @@ Statusnotering 2026-03-20:
 - Klar: companion-backenden har nu också ett första explicit shared domain contract för arbetsorder, inklusive kontraktsversion och mock-gateway mot huvudappens framtida datayta.
 - Klar: companion-backenden har nu också ett explicit shared domain contract för tidrapportering, så mobilens tidsflöde följer samma adapter- och kontraktsmönster som arbetsorder.
 - Klar: companion-checken verifierar nu inte bara struktur utan också de viktigaste kontraktsytorna för auth, work orders och time tracking innan spåret räknas som grönt i baseline.
+- Klar: integrationsregistret i huvudappen visar nu också mobile companion som egen integrationsyta med delade auth-, work order- och time-tracking-kontrakt.
+- Klar: integrationsytan visar nu också ett konkret `work order -> time -> web`-handoff med companionens delade kontrakt som källa, så mobilspåret syns i huvudappens produktberättelse och inte bara i roadmaptexten.
+- Klar: project reporting visar nu också mobile companion-handoff som del av command center, så fältflödet syns i operativ webbuppföljning och inte bara i integrationslagret.
+- Klar: project production visar nu också mobile companion-handoff som del av utförandeytan, så fältflödet syns där produktionen faktiskt arbetar och inte bara i reporting.
+- Klar: project time visar nu också mobile companion-handoff som del av tidflödet, så kedjan från arbetsorder till tiduppföljning syns i en faktisk arbetsyta.
 - Kvar: koppla companion-backend mot huvudappens auth-, projekt- och datakontrakt, och göra mobilkompanjonen demo-klar som faktisk del av produktberättelsen.
 
 - Kartlägg hur companion-backend ska återanvända eller adaptera huvudappens auth, användare, projekt, arbetsordrar, tid, dagbok och körjournal.
@@ -498,7 +632,12 @@ Status: `Pågående`
 
 Statusnotering 2026-03-20:
 - Klar: delar av grunden finns indirekt via app factory, feature flags, diagnostics, launcher-status, health, companion-adapters och PPP:s kontraktsmodell.
-- Kvar: ett uttryckligt integrationslager saknas fortfarande som egen produktdel i roadmapen och demon.
+- Klar: huvudytan `/dashboard` bär nu en explicit integrationskedja för SAP-/Procore-/ACC-/Primavera-/Power BI-motsvarighet, så integrationslagret syns i själva demon och inte bara i roadmaptexten.
+- Klar: `/settings/integrations` bär nu en explicit integrationsregistry-yta med source of truth, adapterroller och enkel integrationsdiagnostik för ERP, produktion, dokument, planering, analytics och mobile companion.
+- Klar: integrationsytan bär nu också adapterstatus och en enkel integrationshändelselogg, så flödet kan förklaras som något som rör sig mellan domäner och inte bara som statisk struktur.
+- Klar: integrationsytan visar nu också vilka delade mobile companion-kontrakt som faktiskt finns, så fältläget är en konkret del av integrationslagret.
+- Klar: integrationsytan visar nu också ett konkret field handoff från mobile companion till webbuppföljning, så integrationslagret bär ett verkligt tväryteflöde.
+- Kvar: ett fullare adapter-/gatewaylager för events, master data och integrationsloggning saknas fortfarande som egen produktdel.
 
 - Definiera en integrationsmodell för externa eller framtida system: SAP, Procore, Autodesk ACC, Primavera, BI/datalager och mobil companion.
 - Etablera tydligare adapter-/gatewayyta för master data, events, ETL och integrationsloggning.
@@ -512,14 +651,17 @@ Klart när:
 ### Fas 12: Documents / Drawings / BIM
 Syfte: stänga ACC-/dokumentgapet i referensflödet.
 
-Status: `Ej påbörjad`
+Status: `Pågående`
 
 Statusnotering 2026-03-20:
 - Klar: dokumentstöd finns i delar av appen, och HR-dokumentflödet är redan säkrat och verifierat.
 - Klar: projektdetaljen bär nu en första ACC-liknande demo-yta för ritningar, modeller och arbetsdokument med tydlig koppling till tidsplan och produktion.
 - Klar: en separat projektvy för dokument, ritningar och approvals finns nu i standarddemon, så dokumentspåret är ett eget steg i projektresan.
 - Klar: dokumentvyn visar nu även revisionslogg och koppling till genomförandeflöden, så dokumentkedjan kan förklaras från samgranskning till produktion.
-- Kvar: riktiga dokumentversioner, godkännanden, projektövergripande dokumentyta och en bredare modell-/ritningsresa i standarddemon.
+- Klar: dokumentvyn bär nu också egna delsektioner för drawings, models, workdocs och approval gates, så ACC-strukturen är tydligare i själva projektresan.
+- Klar: `documents` kan nu också ta emot nya projektposter via dokumentytan, så spåret är inte längre helt read-only i standarddemon.
+- Klar: dokumentberedskap slår nu också igenom i planeringsytan, så tidsplanen visar release gates och dokument som är redo för genomförande.
+- Kvar: riktiga dokumentversioner, projektövergripande dokumentyta och en bredare modell-/ritningsresa i standarddemon.
 
 - Etablera en tydlig dokumentmodul för projektkopplade filer, ritningar och dokumentversioner.
 - Lägg till revisionshistorik, enkel approval/status och rollstyrd åtkomst till projektets dokumentyta.
@@ -538,7 +680,19 @@ Status: `Pågående`
 Statusnotering 2026-03-20:
 - Klar: delar finns redan via incoming invoices, cost mapping, budget/cost estimate, avvikelser och projektoperationer.
 - Klar: projektdomänen har nu en första explicit `procurement`-yta som lyfter leverantörer, underentreprenörer och inköps-/approval-status som egen projektslice.
-- Kvar: inköp, leverantörer, UE och ÄTA är ännu inte ett helt sammanhållet demonstrerbart spår med riktiga change/ÄTA-flöden.
+- Klar: procurement-ytan bär nu också egna delsektioner för purchase orders, UE och ÄTA/change orders, så återflödet går att visa mer sammanhållet i projektdomänen.
+- Klar: `procurement` kan nu också ta emot nya ÄTA/change orders via projektets egen yta, så spåret är inte längre helt read-only i standarddemon.
+- Klar: projektdomänen har nu en separat `production`-yta som samlar dagliga rapporter, checklistor och operativa arbetsströmmar från tid, dagbok, planering och dokument.
+- Klar: `production` kan nu också ta emot nya checklistor via projektets egen yta, så genomförandespåret är inte längre helt read-only i standarddemon.
+- Klar: projektdomänen har nu även en separat `reporting`-yta som fungerar som Project Command Center med KPI:er, senaste aktivitet, väntande godkännanden och historik.
+- Klar: projektdomänen har nu en separat `risks`-yta som binder ihop riskregister, triggers, mitigering och signaler från procurement, documents, quality och reporting.
+- Klar: `risks` kan nu även ta emot nya riskposter via projektets egen yta, så spåret är inte längre helt read-only.
+- Klar: `production` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så operativ uppföljning syns i genomförandeytan och inte bara i procurement/economy.
+- Klar: `quality` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så kvalitetsuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `risks` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så riskuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `schedule` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så planeringsuppföljningen speglar samma operativa leverantörssignaler.
+- Klar: `resources` konsumerar nu också supplier/UE-signaler från procurement (inkl. open count), så resursuppföljningen speglar samma operativa leverantörssignaler.
+- Kvar: inköp, leverantörer, UE och ÄTA är ännu inte ett helt sammanhållet demonstrerbart spår från mutation till full ekonomi-/produktionsstyrning i hela kedjan.
 
 - Etablera inköps- och leverantörsflöde med tydlig koppling till projekt och ekonomi.
 - Lägg till ett tydligare UE-spår för underentreprenörer och deras projektkoppling.
@@ -552,11 +706,13 @@ Klart när:
 ### Fas 14: Analytics / Datalager / Power BI Narrative
 Syfte: göra dashboard-spåret till tydlig intern motsvarighet till datalager/Power BI-lagret i `docs/check.md`.
 
-Status: `Ej påbörjad`
+Status: `Pågående`
 
 Statusnotering 2026-03-20:
 - Klar: dashboards, KPI-vyer och ledningsliknande presentationer finns redan i appen.
-- Kvar: dashboards upplevs ännu främst som intern dashboardfunktion, inte som tydligt warehouse-/analytics-lager i produktberättelsen.
+- Klar: dashboarddetaljen bär nu en explicit analytics-/ledningstavla från den nya projektstrukturen, så dashboards kan förklaras tydligare som intern motsvarighet till datalager/Power BI-lager.
+- Klar: dashboarddetaljen bär nu också mobile companion-handoff som del av analytics-signalen, så BI-lagret speglar kedjan från fält till ledning.
+- Kvar: analytics-spåret är fortfarande mest en produktberättelse ovanpå dashboards, inte ännu ett fullt utbyggt warehouse-/fabric-lager.
 
 - Definiera vilka KPI:er, prognoser och ledningsmått som ska representera data warehouse/Power BI-lagret i demon.
 - Koppla tydligare ihop projekt, ekonomi, HR, fakturor och produktion till ett gemensamt analytics narrative.

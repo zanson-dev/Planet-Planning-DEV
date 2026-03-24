@@ -27,8 +27,20 @@
     statusPolicy: root.querySelector("[data-ppp-status-policy]"),
     statusMcp: root.querySelector("[data-ppp-status-mcp]"),
     statusContext7: root.querySelector("[data-ppp-status-context7]"),
+    statusBroker: root.querySelector("[data-ppp-status-broker]"),
     modeTitle: root.querySelector("[data-ppp-mode-title]"),
     modeText: root.querySelector("[data-ppp-mode-text]"),
+    opsTitle: root.querySelector("[data-ppp-ops-title]"),
+    opsText: root.querySelector("[data-ppp-ops-text]"),
+    safeSteps: root.querySelector("[data-ppp-safe-steps]"),
+    approvalLane: root.querySelector("[data-ppp-approval-lane]"),
+    brokerLane: root.querySelector("[data-ppp-broker-lane]"),
+    brokerCommands: root.querySelector("[data-ppp-broker-commands]"),
+    brokerTickets: root.querySelector("[data-ppp-broker-tickets]"),
+    brokerAudit: root.querySelector("[data-ppp-broker-audit]"),
+    compactText: root.querySelector("[data-ppp-compact-text]"),
+    approvalTemplate: root.querySelector("[data-ppp-approval-template]"),
+    executionTemplate: root.querySelector("[data-ppp-execution-template]"),
   };
 
   function truncateText(text, maxLen) {
@@ -68,7 +80,7 @@
       setBubble(`Try: ${truncateText(hint, 70)}`);
       return;
     }
-    setBubble("Need help?");
+    setBubble("");
   }
 
   function nudgeAssistant() {
@@ -83,6 +95,8 @@
   function setOpen(open) {
     state = stateApi.setOpen(state, open);
     root.classList.toggle("ppp--collapsed", !state.open);
+    root.classList.toggle("ppp--compact", !state.open);
+    root.setAttribute("data-ppp-mode", state.open ? "expanded" : "compact");
     if (elements.body) {
       elements.body.hidden = !state.open;
     }
@@ -121,14 +135,148 @@
       }
 
       if (msg.meta && msg.meta.requires_confirmation && msg.meta.command) {
+        if (elements.approvalTemplate && msg.meta.approval_flow) {
+          const approvalNode = elements.approvalTemplate.content.firstElementChild.cloneNode(true);
+          const title = approvalNode.querySelector("[data-ppp-approval-title]");
+          const summary = approvalNode.querySelector("[data-ppp-approval-summary]");
+          const next = approvalNode.querySelector("[data-ppp-approval-next]");
+          if (title) {
+            title.textContent = msg.meta.command_description
+              ? `${msg.meta.approval_flow.label}: ${msg.meta.command_description}`
+              : msg.meta.approval_flow.label || "Awaiting confirmation";
+          }
+          if (summary) {
+            summary.textContent = msg.meta.approval_flow.summary || "";
+          }
+          if (next) {
+            next.textContent = msg.meta.approval_flow.next_step || "";
+          }
+          node.appendChild(approvalNode);
+        }
         const confirmBtn = document.createElement("button");
         confirmBtn.type = "button";
         confirmBtn.className = "ppp__confirm";
-        confirmBtn.textContent = "Confirm";
+        confirmBtn.textContent = "Review and confirm";
         confirmBtn.addEventListener("click", () => {
           sendMessage("Confirm", msg.meta.command, true);
         });
         node.appendChild(confirmBtn);
+      }
+
+      if (msg.meta && msg.meta.execution_plan && elements.executionTemplate) {
+        const planNode = elements.executionTemplate.content.firstElementChild.cloneNode(true);
+        const title = planNode.querySelector("[data-ppp-plan-title]");
+        const summary = planNode.querySelector("[data-ppp-plan-summary]");
+        const steps = planNode.querySelector("[data-ppp-plan-steps]");
+        const previewTitle = planNode.querySelector("[data-ppp-plan-preview-title]");
+        const previewSummary = planNode.querySelector("[data-ppp-plan-preview-summary]");
+        const previewState = planNode.querySelector("[data-ppp-plan-preview-state]");
+        const previewAction = planNode.querySelector("[data-ppp-plan-preview-action]");
+        const previewBlocked = planNode.querySelector("[data-ppp-plan-preview-blocked]");
+        const previewChecks = planNode.querySelector("[data-ppp-plan-preview-checks]");
+        const handoffSummary = planNode.querySelector("[data-ppp-plan-handoff-summary]");
+        const handoffDetails = planNode.querySelector("[data-ppp-plan-handoff-details]");
+        const handoffApprovals = planNode.querySelector("[data-ppp-plan-handoff-approvals]");
+        const resultSummary = planNode.querySelector("[data-ppp-plan-result-summary]");
+        const resultDetails = planNode.querySelector("[data-ppp-plan-result-details]");
+        const plan = msg.meta.execution_plan;
+        if (title) {
+          title.textContent = `${plan.command || "command"} on ${plan.target || "current target"}`;
+        }
+        if (summary) {
+          summary.textContent = `Broker mode: ${plan.broker_mode || "preview_only"}. Authorization: ${plan.authorization || "backend_required"}.`;
+        }
+        if (steps && Array.isArray(plan.steps)) {
+          steps.innerHTML = "";
+          plan.steps.forEach((step) => {
+            const item = document.createElement("li");
+            item.textContent = step;
+            steps.appendChild(item);
+          });
+        }
+        if (plan.preview_result) {
+          if (previewTitle) {
+            previewTitle.textContent = plan.preview_result.label || "Preview";
+          }
+          if (previewSummary) {
+            previewSummary.textContent = plan.preview_result.summary || "";
+          }
+          if (previewState) {
+            previewState.textContent = plan.preview_result.ready_to_submit ? "Ready for broker handoff" : "Blocked pending review";
+          }
+          if (previewAction) {
+            previewAction.textContent = plan.preview_result.recommended_operator_action || "";
+          }
+          if (previewBlocked && Array.isArray(plan.preview_result.blocked_by)) {
+            previewBlocked.innerHTML = "";
+            plan.preview_result.blocked_by.forEach((step) => {
+              const item = document.createElement("li");
+              item.textContent = step;
+              previewBlocked.appendChild(item);
+            });
+          }
+          if (previewChecks && Array.isArray(plan.preview_result.checks)) {
+            previewChecks.innerHTML = "";
+            plan.preview_result.checks.forEach((step) => {
+              const item = document.createElement("li");
+              item.textContent = step;
+              previewChecks.appendChild(item);
+            });
+          }
+        }
+        if (plan.handoff_packet) {
+          if (handoffSummary) {
+            handoffSummary.textContent = `${plan.handoff_packet.command || "command"} queued for ${plan.handoff_packet.queue || "broker review"}. Ticket ${plan.handoff_packet.ticket_preview?.ticket_id || "preview"}.`;
+          }
+          if (handoffDetails) {
+            handoffDetails.innerHTML = "";
+            [
+              `Requested by: ${plan.handoff_packet.requested_by || "operator"}`,
+              `Target scope: ${plan.handoff_packet.target_scope || plan.target || "current target"}`,
+              `Ready to submit: ${plan.handoff_packet.ready_to_submit ? "yes" : "no"}`,
+              `Blocker reason: ${plan.handoff_packet.blocker_reason || "none"}`,
+              `Ticket state: ${plan.handoff_packet.ticket_preview?.state || "ready_for_review"}`,
+              `Operator summary: ${plan.handoff_packet.operator_summary || "Review required"}`,
+            ].forEach((step) => {
+              const item = document.createElement("li");
+              item.textContent = step;
+              handoffDetails.appendChild(item);
+            });
+          }
+          if (handoffApprovals && Array.isArray(plan.handoff_packet.required_approvals)) {
+            handoffApprovals.innerHTML = "";
+            plan.handoff_packet.required_approvals.forEach((step) => {
+              const item = document.createElement("li");
+              item.textContent = `Approval: ${step}`;
+              handoffApprovals.appendChild(item);
+            });
+          }
+        }
+        if (plan.broker_result) {
+          if (resultSummary) {
+            resultSummary.textContent = `${plan.broker_result.label || "Broker result"}: ${plan.broker_result.summary || ""}`;
+          }
+          if (resultDetails) {
+            resultDetails.innerHTML = "";
+            [
+              `Status: ${plan.broker_result.status || "preview_only"}`,
+              `Next owner: ${plan.broker_result.next_owner || "operator"}`,
+              `Operator action: ${plan.broker_result.operator_action || "Review required"}`,
+            ].forEach((step) => {
+              const item = document.createElement("li");
+              item.textContent = step;
+              resultDetails.appendChild(item);
+            });
+            if (Array.isArray(plan.broker_result.blocked_by)) {
+              plan.broker_result.blocked_by.forEach((step) => {
+                const item = document.createElement("li");
+                item.textContent = `Blocker: ${step}`;
+                resultDetails.appendChild(item);
+              });
+            }
+          }
+        }
+        node.appendChild(planNode);
       }
 
       elements.messages.appendChild(node);
@@ -201,6 +349,23 @@
       },
       selected_task_ids: selectedTaskIds,
     };
+  }
+
+  function isPlainObject(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function mergeContext(baseContext, overrideContext) {
+    const base = isPlainObject(baseContext) ? { ...baseContext } : {};
+    const override = isPlainObject(overrideContext) ? overrideContext : {};
+    const merged = { ...base, ...override };
+    const baseUi = isPlainObject(base.ui_context) ? base.ui_context : {};
+    const overrideUi = isPlainObject(override.ui_context) ? override.ui_context : {};
+    merged.ui_context = { ...baseUi, ...overrideUi };
+    if (Array.isArray(override.selected_task_ids)) {
+      merged.selected_task_ids = override.selected_task_ids.slice(0, 20);
+    }
+    return merged;
   }
 
   function addMessage(role, text, meta) {
@@ -297,6 +462,10 @@
         ? `${context7.preset_count || 0} presets`
         : "Disabled";
     }
+    if (elements.statusBroker) {
+      const broker = status.broker || {};
+      elements.statusBroker.textContent = `${broker.queue || "ppp_review_queue"} / ${broker.queue_state || "preview-only"}`;
+    }
     if (elements.modeTitle) {
       elements.modeTitle.textContent = llmConfigured ? policySummary : "Safe assist";
     }
@@ -304,6 +473,76 @@
       elements.modeText.textContent = llmConfigured
         ? modeExplanation
         : "PPP kör fortfarande inom PAL-reglerna, men saknar lokal LLM-konfiguration och blir därför mer begränsad tills local-only modellen är aktiv.";
+    }
+    if (elements.compactText) {
+      elements.compactText.textContent = llmConfigured
+        ? "Read-only by default. Expand for full context."
+        : "Local model missing. Expand for guarded fallback details.";
+    }
+    if (elements.opsTitle) {
+      elements.opsTitle.textContent = status.operational_state?.label || "PPP håller sig inom PAL-reglerna";
+    }
+    if (elements.opsText) {
+      elements.opsText.textContent =
+        status.operational_state?.summary ||
+        "Panelen visar vad som är säkert att göra just nu och när ett steg kräver uttrycklig bekräftelse.";
+    }
+    if (elements.safeSteps) {
+      elements.safeSteps.innerHTML = "";
+      const steps = Array.isArray(status.safe_next_steps) ? status.safe_next_steps : [];
+      steps.forEach((step) => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        elements.safeSteps.appendChild(item);
+      });
+    }
+    if (elements.approvalLane) {
+      const approvals = Array.isArray(status.approval_lane?.required_approvals)
+        ? status.approval_lane.required_approvals.join(" -> ")
+        : "";
+      elements.approvalLane.textContent = approvals
+        ? `${status.approval_lane?.summary || ""} Required approvals: ${approvals}.`
+        : status.approval_lane?.summary ||
+          "Muterande steg stoppas tills du uttryckligen bekräftar dem.";
+    }
+    if (elements.brokerLane) {
+      const approvals = Array.isArray(status.broker?.required_approvals)
+        ? status.broker.required_approvals.join(" -> ")
+        : "";
+      elements.brokerLane.textContent = approvals
+        ? `${status.broker?.summary || ""} Approval chain: ${approvals}.`
+        : status.broker?.summary ||
+          "Bekräftade kommandon går till broker preview och handoff i stället för direkt körning.";
+    }
+    if (elements.brokerCommands) {
+      elements.brokerCommands.innerHTML = "";
+      const commands = Array.isArray(status.broker?.commands) ? status.broker.commands : [];
+      commands.forEach((entry) => {
+        const item = document.createElement("li");
+        const approvals = Array.isArray(entry.required_approvals) ? entry.required_approvals.join(" -> ") : "";
+        item.textContent = approvals
+          ? `${entry.command || "command"}: ${entry.description || "Brokered action"} (${approvals})`
+          : `${entry.command || "command"}: ${entry.description || "Brokered action"}`;
+        elements.brokerCommands.appendChild(item);
+      });
+    }
+    if (elements.brokerTickets) {
+      elements.brokerTickets.innerHTML = "";
+      const tickets = Array.isArray(status.broker?.recent_tickets) ? status.broker.recent_tickets : [];
+      tickets.forEach((entry) => {
+        const item = document.createElement("li");
+        item.textContent = `${entry.ticket_id || "PPP-ticket"}: ${entry.status || "preview"} -> ${entry.owner || "operator"}${entry.reason ? ` (${entry.reason})` : ""}`;
+        elements.brokerTickets.appendChild(item);
+      });
+    }
+    if (elements.brokerAudit) {
+      elements.brokerAudit.innerHTML = "";
+      const trail = Array.isArray(status.broker?.audit_trail) ? status.broker.audit_trail : [];
+      trail.forEach((entry) => {
+        const item = document.createElement("li");
+        item.textContent = `${entry.ticket_id || "PPP-ticket"}: ${entry.event || "broker_event"} - ${entry.summary || "No summary"}`;
+        elements.brokerAudit.appendChild(item);
+      });
     }
   }
 
@@ -324,15 +563,16 @@
       });
   }
 
-  function sendMessage(text, command, confirm) {
+  function sendMessage(text, command, confirm, contextOverride) {
     const content = (text || "").trim();
     if (!content && !command) return;
     addMessage("user", content || "Command", null);
+    const mergedContext = mergeContext(collectContext(), contextOverride);
     const payload = {
       message: content,
       command: command,
       confirm: Boolean(confirm),
-      ...collectContext(),
+      ...mergedContext,
     };
     api
       .sendMessage(payload)
@@ -400,6 +640,17 @@
       sendMessage("Review latest repo update.", null, false);
     });
   }
+
+  window.addEventListener("ppp:context-action", (event) => {
+    const detail = isPlainObject(event?.detail) ? event.detail : {};
+    const command = typeof detail.command === "string" ? detail.command.trim() : "";
+    const message = typeof detail.message === "string" ? detail.message.trim() : "";
+    const context = isPlainObject(detail.context) ? detail.context : {};
+    if (!command && !message) return;
+    setOpen(true);
+    sendMessage(message || "Context action", command || null, false, context);
+    if (elements.input) elements.input.focus();
+  });
 
   setOpen(state.open);
   renderMessages();

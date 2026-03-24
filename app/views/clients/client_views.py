@@ -119,5 +119,7 @@ def get_client(client_id):
 @client_bp.route("/", methods=["POST"])
 @require_permission("CLIENTS_MANAGE")
 def create_client():
+    if not validate_csrf():
+        return jsonify({"status": "error", "message": "invalid csrf token"}), 400
     payload, status_code = _crm_mutation_service().create_client_from_json(request.get_json() or {})
     return jsonify(payload), status_code

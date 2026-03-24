@@ -29,9 +29,9 @@ _require_expected_python()
 
 import sqlite3
 
-
-from flask import Flask, current_app, g, render_template, redirect, session,jsonify, request, abort
+from flask import Flask, current_app, g, jsonify, render_template, request, session
 from datetime import datetime
+from werkzeug.exceptions import HTTPException
 
 
 from invoice_config import configure_invoice
@@ -56,6 +56,7 @@ from config import (
     DB_FILE,
     DEBUG,
     PERMANENT_SESSION_LIFETIME_MINUTES,
+    CSP_ENABLED,
     SECRET_KEY,
     SECURITY_HEADERS_ENABLED,
     SERVER_GATE,
@@ -63,6 +64,13 @@ from config import (
     LOGIN_LOCKOUT_SECONDS,
     LOGIN_MAX_ATTEMPTS,
     LOGIN_WINDOW_SECONDS,
+    MAX_CONTENT_LENGTH,
+    PROJECT_DIARY_IMAGE_ALLOWED_TYPES,
+    PROJECT_DIARY_IMAGE_MAX_BYTES,
+    PROJECT_DIARY_IMAGE_MAX_FILES,
+    REQUEST_THROTTLE_LOCKOUT_SECONDS,
+    REQUEST_THROTTLE_MAX_ATTEMPTS,
+    REQUEST_THROTTLE_WINDOW_SECONDS,
     SESSION_COOKIE_HTTPONLY,
     SESSION_COOKIE_NAME,
     SESSION_COOKIE_SAMESITE,
@@ -138,6 +146,10 @@ def create_app():
         "SECURITY_HEADERS_ENABLED",
         "1" if SECURITY_HEADERS_ENABLED else "0",
     )
+    app.config["CSP_ENABLED"] = _env_flag(
+        "CSP_ENABLED",
+        "1" if CSP_ENABLED else "0",
+    )
     app.config["CSRF_ENABLED"] = _env_flag(
         "CSRF_ENABLED",
         "1" if CSRF_ENABLED else "0",
@@ -145,6 +157,28 @@ def create_app():
     app.config["LOGIN_MAX_ATTEMPTS"] = max(1, int(os.getenv("LOGIN_MAX_ATTEMPTS", str(LOGIN_MAX_ATTEMPTS))))
     app.config["LOGIN_WINDOW_SECONDS"] = max(30, int(os.getenv("LOGIN_WINDOW_SECONDS", str(LOGIN_WINDOW_SECONDS))))
     app.config["LOGIN_LOCKOUT_SECONDS"] = max(30, int(os.getenv("LOGIN_LOCKOUT_SECONDS", str(LOGIN_LOCKOUT_SECONDS))))
+    app.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = max(
+        1, int(os.getenv("REQUEST_THROTTLE_MAX_ATTEMPTS", str(REQUEST_THROTTLE_MAX_ATTEMPTS)))
+    )
+    app.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = max(
+        30, int(os.getenv("REQUEST_THROTTLE_WINDOW_SECONDS", str(REQUEST_THROTTLE_WINDOW_SECONDS)))
+    )
+    app.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] = max(
+        30, int(os.getenv("REQUEST_THROTTLE_LOCKOUT_SECONDS", str(REQUEST_THROTTLE_LOCKOUT_SECONDS)))
+    )
+    app.config["MAX_CONTENT_LENGTH"] = max(
+        1024, int(os.getenv("MAX_CONTENT_LENGTH", str(MAX_CONTENT_LENGTH)))
+    )
+    app.config["PROJECT_DIARY_IMAGE_MAX_FILES"] = max(
+        1, int(os.getenv("PROJECT_DIARY_IMAGE_MAX_FILES", str(PROJECT_DIARY_IMAGE_MAX_FILES)))
+    )
+    app.config["PROJECT_DIARY_IMAGE_MAX_BYTES"] = max(
+        1024, int(os.getenv("PROJECT_DIARY_IMAGE_MAX_BYTES", str(PROJECT_DIARY_IMAGE_MAX_BYTES)))
+    )
+    allowed_diary_types = os.getenv("PROJECT_DIARY_IMAGE_ALLOWED_TYPES", PROJECT_DIARY_IMAGE_ALLOWED_TYPES)
+    app.config["PROJECT_DIARY_IMAGE_ALLOWED_TYPES"] = tuple(
+        value.strip().lower() for value in str(allowed_diary_types).split(",") if value.strip()
+    ) or ("image/jpeg", "image/png", "image/webp", "image/gif")
     app.config["FEATURE_PROFILE"] = (os.getenv("FEATURE_PROFILE") or "default").strip().lower()
     app.config["FEATURE_DASHBOARDS_ENABLED"] = _feature_flag("FEATURE_DASHBOARDS_ENABLED", "1")
     app.config["FEATURE_INVOICES_ENABLED"] = _feature_flag("FEATURE_INVOICES_ENABLED", "1")
@@ -201,6 +235,26 @@ def create_app():
             response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
             response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
             response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+            response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+            response.headers.setdefault("Origin-Agent-Cluster", "?1")
+            if app.config.get("CSP_ENABLED"):
+                response.headers.setdefault(
+                    "Content-Security-Policy",
+                    "; ".join(
+                        [
+                            "default-src 'self'",
+                            "script-src 'self' 'unsafe-inline' https://cdn.socket.io",
+                            "style-src 'self' 'unsafe-inline'",
+                            "img-src 'self' data: blob:",
+                            "font-src 'self' data:",
+                            "connect-src 'self' ws: wss:",
+                            "object-src 'none'",
+                            "base-uri 'self'",
+                            "frame-ancestors 'self'",
+                            "form-action 'self'",
+                        ]
+                    ),
+                )
         if request.path.startswith("/auth/"):
             response.headers.setdefault("Cache-Control", "no-store")
             response.headers.setdefault("Pragma", "no-cache")
@@ -238,6 +292,69 @@ def create_app():
             session["user"] = user
         except Exception:
             pass
+
+    def _request_prefers_json_errors() -> bool:
+        path = request.path or ""
+        if path.startswith("/api/") or "/api/" in path:
+            return True
+        if (request.headers.get("X-Requested-With") or "").lower() == "fetch":
+            return True
+        if request.is_json:
+            return True
+        best = request.accept_mimetypes.best_match(["application/json", "text/html"])
+        return best == "application/json" and (
+            request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]
+        )
+
+    def _safe_error_payload(status_code: int, description: str | None = None) -> tuple[str, str]:
+        default_messages = {
+            400: ("Invalid request", "The request could not be processed."),
+            403: ("Access denied", "You do not have permission to access this resource."),
+            404: ("Not found", "The requested resource could not be found."),
+            413: ("Request too large", "The submitted payload exceeds the allowed size."),
+            429: ("Too many requests", "Too many requests were received. Try again shortly."),
+            500: ("Server error", "An unexpected error occurred. Try again later."),
+        }
+        title, fallback = default_messages.get(status_code, ("Request failed", "The request could not be completed."))
+        message = fallback
+        if description and status_code != 500:
+            message = description
+        return title, message
+
+    def _render_error(status_code: int, description: str | None = None):
+        title, message = _safe_error_payload(status_code, description)
+        if _request_prefers_json_errors():
+            response = jsonify(
+                {
+                    "status": "error",
+                    "error": title.lower().replace(" ", "_"),
+                    "message": message,
+                }
+            )
+            response.status_code = status_code
+            return response
+        return (
+            render_template(
+                "error_page.html",
+                error_code=status_code,
+                error_title=title,
+                error_message=message,
+            ),
+            status_code,
+        )
+
+    @app.errorhandler(HTTPException)
+    def _handle_http_exception(exc: HTTPException):
+        default_description = getattr(exc.__class__, "description", None)
+        description = exc.description
+        if description == default_description:
+            description = None
+        return _render_error(exc.code or 500, description)
+
+    @app.errorhandler(Exception)
+    def _handle_unexpected_exception(exc: Exception):
+        app.logger.exception("Unhandled application error", exc_info=exc)
+        return _render_error(500)
 
     @app.teardown_appcontext
     def _close_db(error=None):

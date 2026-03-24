@@ -47,13 +47,34 @@ COMMAND_REGISTRY: Final[dict[str, dict[str, object]]] = {
         "read_only": True,
         "description": "Prepare a project checklist without changing data.",
     },
+    "review_project_documents": {
+        "read_only": True,
+        "description": "Review drawings, models, workdocs and approval readiness using backend-provided project document context.",
+    },
+    "review_current_workflow": {
+        "read_only": True,
+        "description": "Review the current workflow or tender-like working state using backend-provided page, error and activity context.",
+    },
     "archive_project": {
         "read_only": False,
         "description": "Example mutating command that must stay confirmation-gated until brokered safely.",
     },
+    "submit_change_order": {
+        "read_only": False,
+        "description": "Prepare a brokered change order handoff using backend-provided project and finance context.",
+    },
 }
 
 ALLOWED_COMMANDS: set[str] = set(COMMAND_REGISTRY)
+PROJECT_SCOPE_COMMANDS: Final[set[str]] = {
+    "suggest_deadline",
+    "analyze_gantt_conflicts",
+    "surface_project_risks",
+    "prepare_project_checklist",
+    "review_project_documents",
+    "archive_project",
+    "submit_change_order",
+}
 
 
 @dataclass(frozen=True)
@@ -81,11 +102,28 @@ def describe_command_policy() -> dict[str, object]:
     }
 
 
+def describe_command(command: str | None) -> dict[str, object]:
+    """Return a safe description for a single PPP command."""
+    normalized = normalize_command(command)
+    config = COMMAND_REGISTRY.get(normalized) or {}
+    return {
+        "command": normalized,
+        "description": str(config.get("description") or "").strip(),
+        "read_only": bool(config.get("read_only", True)),
+    }
+
+
 def normalize_command(command: str | None) -> str:
     """Normalize a command string to a safe, lowercase identifier."""
     if not command:
         return ""
     return str(command).strip().lower()
+
+
+def command_requires_project_scope(command: str | None) -> bool:
+    """Return whether a command requires explicit project scope."""
+    normalized = normalize_command(command)
+    return normalized in PROJECT_SCOPE_COMMANDS
 
 
 def evaluate_command(command: str | None, *, confirmed: bool) -> CommandDecision:

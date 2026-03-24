@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, g, request, redirect, url_for
 from utils.auth import login_required
+from utils.csrf import validate_csrf
 from utils.decorators import enforce_permission
 from services.case_service import CaseService
 
@@ -13,6 +14,8 @@ def cases_index():
     service = CaseService(g.db, actor_user_id=None)
     if request.method == "POST":
         enforce_permission("HR_CASE_EDIT")
+        if not validate_csrf():
+            return ("invalid csrf token", 400)
         payload = {
             "employee_id": request.form.get("employee_id"),
             "title": request.form.get("title"),

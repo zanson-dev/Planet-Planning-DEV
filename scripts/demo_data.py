@@ -13,6 +13,7 @@ import bcrypt
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = REPO_ROOT / "app"
+MIGRATIONS_DIR = APP_DIR / "database" / "migrations"
 repo_root_str = str(REPO_ROOT)
 app_dir_str = str(APP_DIR)
 for path in (repo_root_str, app_dir_str):
@@ -22,6 +23,8 @@ sys.path.insert(0, repo_root_str)
 sys.path.insert(1, app_dir_str)
 
 from app.config import DB_FILE
+from app.database.sql_query._0003_planetplanner import sqlQuery
+from scripts.seed_budget_and_cost_categories import upsert_budget_categories, upsert_cost_categories
 
 
 DEMO_USERNAME = "demo_admin"
@@ -326,6 +329,90 @@ def commit_with_retry(conn: sqlite3.Connection, attempts: int = 3, delay_seconds
         raise last_error
 
 
+def table_exists(conn: sqlite3.Connection, table_name: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table_name,),
+    ).fetchone()
+    return row is not None
+
+
+def ensure_demo_schema(conn: sqlite3.Connection) -> None:
+    required_tables = (
+        "user",
+        "role",
+        "project",
+        "companies",
+        "clientlist",
+        "client_contracts",
+        "client_opportunities",
+        "dashboards",
+        "outgoing_invoice",
+        "incoming_invoice",
+    )
+    if all(table_exists(conn, name) for name in required_tables):
+        return
+
+    if not table_exists(conn, "user") or not table_exists(conn, "project"):
+        conn.executescript(sqlQuery())
+        commit_with_retry(conn)
+
+    if not table_exists(conn, "gantt_task"):
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS gantt_task (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id INTEGER UNIQUE,
+                project_id INTEGER,
+                name TEXT NOT NULL,
+                start TEXT,
+                end TEXT,
+                progress INTEGER DEFAULT 0,
+                assigned_to TEXT,
+                color TEXT,
+                dependencies TEXT,
+                notes TEXT,
+                budget_category_id INTEGER,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                sort_order INTEGER DEFAULT 0,
+                is_subheader INTEGER NOT NULL DEFAULT 0,
+                group_id INTEGER,
+                type TEXT NOT NULL DEFAULT 'task',
+                status TEXT NOT NULL DEFAULT 'not_started',
+                FOREIGN KEY(project_id) REFERENCES project(project_id),
+                FOREIGN KEY(group_id) REFERENCES gantt_task(id)
+            );
+
+            CREATE TRIGGER IF NOT EXISTS gantt_task_sync_task_id_insert
+            AFTER INSERT ON gantt_task
+            FOR EACH ROW
+            WHEN NEW.task_id IS NULL
+            BEGIN
+                UPDATE gantt_task SET task_id = NEW.id WHERE id = NEW.id;
+            END;
+            """
+        )
+        commit_with_retry(conn)
+
+    for migration_path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        sql_script = migration_path.read_text(encoding="utf-8")
+        try:
+            conn.executescript(sql_script)
+        except sqlite3.OperationalError as exc:
+            message = str(exc).lower()
+            if any(
+                marker in message
+                for marker in (
+                    "duplicate column name",
+                    "already exists",
+                )
+            ):
+                continue
+            raise
+    commit_with_retry(conn)
+
+
 def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_FILE, timeout=30.0)
     conn.row_factory = sqlite3.Row
@@ -338,6 +425,7 @@ def connect() -> sqlite3.Connection:
         # Some local/WSL-backed filesystems do not reliably support switching
         # SQLite journaling mode during repeated test/bootstrap runs.
         pass
+    ensure_demo_schema(conn)
     return conn
 
 
@@ -355,7 +443,14 @@ def ensure_role(conn: sqlite3.Connection, role_name: str) -> int:
 
 def ensure_demo_user(conn: sqlite3.Connection) -> int:
     row = conn.execute(
-        "SELECT user_id FROM user WHERE username = ? OR email_address = ? ORDER BY user_id ASC LIMIT 1",
+        """
+        SELECT user_id
+          FROM user
+         WHERE lower(trim(coalesce(username, ''))) = lower(trim(?))
+            OR lower(trim(coalesce(email_address, ''))) = lower(trim(?))
+         ORDER BY user_id ASC
+         LIMIT 1
+        """,
         (DEMO_USERNAME, DEMO_EMAIL),
     ).fetchone()
     if row:
@@ -370,15 +465,39 @@ def ensure_demo_user(conn: sqlite3.Connection) -> int:
         )
     else:
         password = bcrypt.hashpw(DEMO_PASSWORD.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-        cur = conn.execute(
-            """
-            INSERT INTO user (username, password, email_address, is_auth)
-            VALUES (?, ?, ?, ?)
-            """,
-            (DEMO_USERNAME, password, DEMO_EMAIL, 1),
-        )
-        commit_with_retry(conn)
-        user_id = int(cur.lastrowid)
+        try:
+            cur = conn.execute(
+                """
+                INSERT INTO user (username, password, email_address, is_auth)
+                VALUES (?, ?, ?, ?)
+                """,
+                (DEMO_USERNAME, password, DEMO_EMAIL, 1),
+            )
+            commit_with_retry(conn)
+            user_id = int(cur.lastrowid)
+        except sqlite3.IntegrityError:
+            row = conn.execute(
+                """
+                SELECT user_id
+                  FROM user
+                 WHERE lower(trim(coalesce(username, ''))) = lower(trim(?))
+                    OR lower(trim(coalesce(email_address, ''))) = lower(trim(?))
+                 ORDER BY user_id ASC
+                 LIMIT 1
+                """,
+                (DEMO_USERNAME, DEMO_EMAIL),
+            ).fetchone()
+            if not row:
+                raise
+            user_id = int(row["user_id"])
+            conn.execute(
+                """
+                UPDATE user
+                   SET username = ?, email_address = ?, is_auth = 1
+                 WHERE user_id = ?
+                """,
+                (DEMO_USERNAME, DEMO_EMAIL, user_id),
+            )
 
     role_id = ensure_role(conn, DEMO_ROLE)
     conn.execute(
@@ -672,6 +791,7 @@ def ensure_demo_gantt_tasks(conn: sqlite3.Connection, project_ids: list[int]) ->
 
 
 def ensure_demo_project_budget(conn: sqlite3.Connection, user_id: int, project_ids: list[int]) -> None:
+    ensure_demo_finance_categories(conn)
     if len(project_ids) <= DEMO_BUDGET["project_index"]:
         return
 
@@ -736,18 +856,40 @@ def ensure_demo_project_budget(conn: sqlite3.Connection, user_id: int, project_i
                 (item["unit_cost"], item["line_total"], category_id, int(row["budget_item_id"])),
             )
             continue
-        conn.execute(
-            """
-            INSERT INTO budget_item (budget_id, description, unit_cost, line_total, budget_category_id)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (budget_id, item["description"], item["unit_cost"], item["line_total"], category_id),
-        )
+        budget_item_columns = {row["name"] for row in conn.execute("PRAGMA table_info(budget_item)").fetchall()}
+        if "item_name" in budget_item_columns:
+            conn.execute(
+                """
+                INSERT INTO budget_item (
+                    budget_id, item_name, category, description, unit, quantity, unit_cost, line_total, budget_category_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    budget_id,
+                    item["description"],
+                    item["category_name"],
+                    item["description"],
+                    "st",
+                    1,
+                    item["unit_cost"],
+                    item["line_total"],
+                    category_id,
+                ),
+            )
+        else:
+            conn.execute(
+                """
+                INSERT INTO budget_item (budget_id, description, unit_cost, line_total, budget_category_id)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (budget_id, item["description"], item["unit_cost"], item["line_total"], category_id),
+            )
 
     commit_with_retry(conn)
 
 
 def ensure_demo_project_cost_estimate(conn: sqlite3.Connection, user_id: int, project_ids: list[int]) -> None:
+    ensure_demo_finance_categories(conn)
     if len(project_ids) <= DEMO_COST_ESTIMATE["project_index"]:
         return
 
@@ -1098,7 +1240,121 @@ def ensure_demo_opportunities(conn: sqlite3.Connection, client_ids: dict[str, in
     return opportunity_ids
 
 
+def ensure_demo_hr_tables(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_employee (
+            employee_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            first_name TEXT NOT NULL,
+            last_name TEXT NOT NULL,
+            email TEXT,
+            department TEXT,
+            title TEXT,
+            status TEXT DEFAULT 'active',
+            hire_date TEXT,
+            manager_id INTEGER,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_leave_request (
+            leave_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            employee_id INTEGER,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            leave_type TEXT,
+            status TEXT DEFAULT 'pending',
+            reason TEXT,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_case (
+            case_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            employee_id INTEGER,
+            title TEXT NOT NULL,
+            status TEXT DEFAULT 'open',
+            priority TEXT DEFAULT 'medium',
+            assigned_to INTEGER,
+            description TEXT,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_onboarding_template (
+            template_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_time_entry (
+            time_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            employee_id INTEGER,
+            entry_date TEXT NOT NULL,
+            hours REAL NOT NULL,
+            notes TEXT,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS hr_document (
+            document_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            employee_id INTEGER,
+            file_name TEXT NOT NULL,
+            file_path TEXT NOT NULL,
+            visibility TEXT DEFAULT 'internal',
+            uploaded_by INTEGER,
+            uploaded_at TEXT,
+            created_at TEXT,
+            updated_at TEXT
+        )
+        """
+    )
+
+
+def ensure_demo_finance_categories(conn: sqlite3.Connection) -> None:
+    upsert_budget_categories(conn)
+    upsert_cost_categories(conn)
+    budget_item_columns = {row["name"] for row in conn.execute("PRAGMA table_info(budget_item)").fetchall()}
+    if "budget_category_id" not in budget_item_columns:
+        conn.execute("ALTER TABLE budget_item ADD COLUMN budget_category_id INTEGER")
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO account (account_number, name, kind, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, 1, ?, ?)
+        """,
+        ("1000", "DEMO Huvudkonto", "main", now_iso(), now_iso()),
+    )
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO account (account_number, name, kind, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, 1, ?, ?)
+        """,
+        ("4010", "DEMO Materialkonto", "cost", now_iso(), now_iso()),
+    )
+    commit_with_retry(conn)
+
+
 def ensure_demo_hr(conn: sqlite3.Connection, user_id: int) -> list[int]:
+    ensure_demo_hr_tables(conn)
     employee_ids: list[int] = []
     manager_id: int | None = None
     for first_name, last_name, email, department, title in DEMO_EMPLOYEES:
@@ -1301,6 +1557,7 @@ def ensure_demo_invoice(conn: sqlite3.Connection, user_id: int, project_ids: lis
 
 def reset_demo_data(conn: sqlite3.Connection) -> None:
     conn.execute("PRAGMA foreign_keys = OFF")
+    ensure_demo_hr_tables(conn)
 
     project_ids = [
         int(row["project_id"])
@@ -1388,19 +1645,42 @@ def reset_demo_data(conn: sqlite3.Connection) -> None:
     conn.execute("DELETE FROM companies WHERE company_name LIKE 'DEMO %'")
 
     conn.execute(
-        "DELETE FROM user_role_map WHERE user_id IN (SELECT user_id FROM user WHERE username = ?)",
+        """
+        DELETE FROM user_role_map
+         WHERE user_id IN (
+            SELECT user_id
+              FROM user
+             WHERE lower(trim(coalesce(username, ''))) = lower(trim(?))
+         )
+        """,
         (DEMO_USERNAME,),
     )
     conn.execute(
-        "DELETE FROM user_role_map WHERE user_id IN (SELECT user_id FROM user WHERE username = ? OR email_address = ?)",
+        """
+        DELETE FROM user_role_map
+         WHERE user_id IN (
+            SELECT user_id
+              FROM user
+             WHERE lower(trim(coalesce(username, ''))) = lower(trim(?))
+                OR lower(trim(coalesce(email_address, ''))) = lower(trim(?))
+         )
+        """,
         (DEMO_USERNAME, DEMO_EMAIL),
     )
-    conn.execute("DELETE FROM user WHERE username = ? OR email_address = ?", (DEMO_USERNAME, DEMO_EMAIL))
+    conn.execute(
+        """
+        DELETE FROM user
+         WHERE lower(trim(coalesce(username, ''))) = lower(trim(?))
+            OR lower(trim(coalesce(email_address, ''))) = lower(trim(?))
+        """,
+        (DEMO_USERNAME, DEMO_EMAIL),
+    )
     commit_with_retry(conn)
     conn.execute("PRAGMA foreign_keys = ON")
 
 
 def demo_status(conn: sqlite3.Connection) -> dict[str, int]:
+    ensure_demo_hr_tables(conn)
     return {
         "users": int(conn.execute("SELECT COUNT(*) FROM user WHERE username = ?", (DEMO_USERNAME,)).fetchone()[0]),
         "companies": int(conn.execute("SELECT COUNT(*) FROM companies WHERE company_name LIKE 'DEMO %'").fetchone()[0]),
@@ -1460,6 +1740,7 @@ def demo_status(conn: sqlite3.Connection) -> dict[str, int]:
 
 
 def seed_demo_data(conn: sqlite3.Connection) -> None:
+    ensure_demo_hr_tables(conn)
     user_id = ensure_demo_user(conn)
     company_ids = ensure_demo_companies(conn)
     client_ids = ensure_demo_clients(conn, company_ids)

@@ -4,38 +4,107 @@ from datetime import datetime
 
 from flask import abort
 
-from dao.document_dao import DocumentDAO
 from services.audit_service import AuditService
 
 
 class DocumentService:
     def __init__(self, db, actor_user_id=None):
         self.db = db
-        self.dao = DocumentDAO(db)
         self.audit = AuditService(db)
         self.actor_user_id = actor_user_id
+        self._ensure_table()
+
+    def _ensure_table(self):
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS hr_document (
+                document_id INTEGER PRIMARY KEY,
+                employee_id INTEGER,
+                file_name TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                category TEXT,
+                visibility TEXT,
+                uploaded_by TEXT,
+                uploaded_at TEXT
+            )
+            """
+        )
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(hr_document)").fetchall()}
+        if "category" not in columns:
+            self.db.execute("ALTER TABLE hr_document ADD COLUMN category TEXT")
+        self.db.commit()
 
     def list(self):
-        return [dict(r) for r in self.dao.list()]
+        rows = self.db.execute(
+            """
+            SELECT document_id, employee_id, file_name, file_path, category, visibility, uploaded_by, uploaded_at
+              FROM hr_document
+             ORDER BY document_id DESC
+            """
+        ).fetchall()
+        return [dict(r) for r in rows]
 
     def get(self, document_id):
-        row = self.dao.get(document_id)
+        row = self.db.execute(
+            """
+            SELECT document_id, employee_id, file_name, file_path, category, visibility, uploaded_by, uploaded_at
+              FROM hr_document
+             WHERE document_id=?
+            """,
+            (document_id,),
+        ).fetchone()
         return dict(row) if row else None
 
     def create(self, payload):
         payload = self._validate_payload(payload)
-        document_id = self.dao.create(payload)
+        cur = self.db.cursor()
+        cur.execute(
+            """
+            INSERT INTO hr_document (
+                employee_id, file_name, file_path, category, visibility, uploaded_by, uploaded_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                payload["employee_id"],
+                payload["file_name"],
+                payload["file_path"],
+                payload["category"],
+                payload["visibility"],
+                payload["uploaded_by"],
+                payload["uploaded_at"],
+            ),
+        )
+        self.db.commit()
+        document_id = int(cur.lastrowid)
         self.audit.log(self.actor_user_id, "document", document_id, "create", payload)
         return self.get(document_id)
 
     def update(self, document_id, payload):
         payload = self._validate_payload(payload)
-        self.dao.update(document_id, payload)
+        self.db.execute(
+            """
+            UPDATE hr_document
+               SET employee_id=?, file_name=?, file_path=?, category=?, visibility=?, uploaded_by=?, uploaded_at=?
+             WHERE document_id=?
+            """,
+            (
+                payload["employee_id"],
+                payload["file_name"],
+                payload["file_path"],
+                payload["category"],
+                payload["visibility"],
+                payload["uploaded_by"],
+                payload["uploaded_at"],
+                document_id,
+            ),
+        )
+        self.db.commit()
         self.audit.log(self.actor_user_id, "document", document_id, "update", payload)
         return self.get(document_id)
 
     def delete(self, document_id):
-        self.dao.delete(document_id)
+        self.db.execute("DELETE FROM hr_document WHERE document_id=?", (document_id,))
+        self.db.commit()
         self.audit.log(self.actor_user_id, "document", document_id, "delete", {})
 
     @staticmethod

@@ -1,12 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, session, g, current_app
-<<<<<<< Updated upstream
 from services.user_service import UserService
-=======
-from services.auth_service import AuthService
 from services.auth_mutation_service import AuthMutationService
 from services.auth_query_service import AuthQueryService
 from utils.csrf import get_csrf_token, validate_csrf
->>>>>>> Stashed changes
 
 try:
     from logging_system.services.sanitizer import stable_hash
@@ -14,6 +10,7 @@ except Exception:  # pragma: no cover
     stable_hash = None  # type: ignore[assignment]
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+AuthService = UserService
 
 def svc():
     return UserService(g.db)
@@ -49,10 +46,31 @@ def _hash_username(username: str | None) -> str | None:
         salt = "dev"
     return stable_hash(username, salt=salt)
 
+
+def _log_auth_csrf_rejected(flow: str) -> None:
+    logger = _app_logger()
+    if not logger:
+        return
+    logger.log_event(
+        event_type="security.csrf_rejected",
+        level="warning",
+        actor_user_id=None,
+        request_id=getattr(request, "request_id", None) or request.headers.get("X-Request-Id"),
+        route=request.path,
+        method=request.method,
+        status_code=400,
+        duration_ms=None,
+        ip=request.remote_addr,
+        user_agent=request.headers.get("User-Agent"),
+        message="invalid_csrf_token",
+        payload={"scope": flow},
+    )
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         if not validate_csrf():
+            _log_auth_csrf_rejected("auth.login")
             return (
                 render_template("auth/login.html", **_query_service().get_login_bundle(error="Ogiltig säkerhetstoken.")),
                 400,
@@ -77,6 +95,16 @@ def login():
             session["roles"] = user.get("roles", ["USER"])
             session.permanent = True
             get_csrf_token()
+            _mutation_service().log_session_started(
+                user=user,
+                request_meta={
+                    "request_id": getattr(request, "request_id", None) or request.headers.get("X-Request-Id"),
+                    "route": request.path,
+                    "method": request.method,
+                    "ip": request.remote_addr,
+                    "user_agent": request.headers.get("User-Agent"),
+                },
+            )
             return redirect("/project")
         status = 429 if outcome["status"] == "throttled" else 200
         headers = {"Retry-After": str(outcome["retry_after"])} if outcome["status"] == "throttled" else None
@@ -92,6 +120,7 @@ def login():
 def register():
     if request.method == "POST":
         if not validate_csrf():
+            _log_auth_csrf_rejected("auth.register")
             return (
                 render_template("auth/register.html", **_query_service().get_register_bundle(error="Ogiltig säkerhetstoken.")),
                 400,
@@ -102,6 +131,13 @@ def register():
                 password=request.form["password"],
                 email_address=request.form["email_address"],
                 role_id=request.form.get("role_id"),
+                request_meta={
+                    "request_id": getattr(request, "request_id", None) or request.headers.get("X-Request-Id"),
+                    "route": request.path,
+                    "method": request.method,
+                    "ip": request.remote_addr,
+                    "user_agent": request.headers.get("User-Agent"),
+                },
             )
         except ValueError as e:
             return render_template("auth/register.html", **_query_service().get_register_bundle(error=str(e)))

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from services.auth_service import AuthService
+from services.user_service import UserService as AuthService
 from utils.login_throttle import check_login_allowed, clear_login_throttle, record_failed_login
 
 
@@ -91,9 +91,30 @@ class AuthMutationService:
         password: str,
         email_address: str,
         role_id: str | None,
+        request_meta: dict[str, Any],
     ) -> None:
         parsed_role_id = int(role_id) if role_id else None
-        self.auth_service.register(username, password, email_address, parsed_role_id)
+        try:
+            self.auth_service.register(username, password, email_address, parsed_role_id)
+        except ValueError as exc:
+            self._log(
+                event_type="auth.register_failed",
+                level="warning",
+                actor_user_id=None,
+                status_code=400,
+                request_meta=request_meta,
+                message="invalid_registration",
+                payload={"username_hash": self._hash_username(username)},
+            )
+            raise exc
+        self._log(
+            event_type="auth.register_success",
+            level="info",
+            actor_user_id=None,
+            status_code=201,
+            request_meta=request_meta,
+            payload={"username_hash": self._hash_username(username)},
+        )
 
     def logout(self, *, user: dict[str, Any] | None, request_meta: dict[str, Any]) -> None:
         uid = None
@@ -108,6 +129,21 @@ class AuthMutationService:
             status_code=200,
             request_meta=request_meta,
             payload=None,
+        )
+
+    def log_session_started(self, *, user: dict[str, Any], request_meta: dict[str, Any]) -> None:
+        uid = user.get("user_id") or user.get("id")
+        try:
+            actor_user_id = int(uid) if uid is not None else None
+        except (TypeError, ValueError):
+            actor_user_id = None
+        self._log(
+            event_type="auth.session_started",
+            level="info",
+            actor_user_id=actor_user_id,
+            status_code=200,
+            request_meta=request_meta,
+            payload={"roles": list(user.get("roles") or [])},
         )
 
     def _hash_username(self, username: str | None) -> str | None:

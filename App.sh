@@ -136,16 +136,8 @@ run_start() {
       cmd.exe /c "$WIN_EXE"
       ;;
     *)
-      if [ "$is_wsl" = "1" ] && command -v cmd.exe >/dev/null 2>&1; then
-        WIN_EXE="C:\\Users\\sebas\\Documents\\Code\\Kalkyl\\shell\\planetplanner.exe"
-        set +e
-        cmd.exe /c "$WIN_EXE"
-        cmd_status=$?
-        set -e
-        if [ "$cmd_status" -ne 0 ]; then
-          echo "Windows interop failed (cmd.exe exit $cmd_status); falling back to bash."
-          bash "$REPO_ROOT/shell/scripts/start.sh"
-        fi
+      if [ "$is_wsl" = "1" ]; then
+        bash "$REPO_ROOT/shell/scripts/start.sh"
       else
         bash "$REPO_ROOT/shell/scripts/start.sh"
       fi

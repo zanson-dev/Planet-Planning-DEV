@@ -154,6 +154,23 @@ def build_context(
         except Exception:
             project = None
 
+    project_documents = None
+    if db and project_id:
+        try:
+            from services.project_query_service import ProjectQueryService
+
+            bundle = ProjectQueryService(db).get_project_documents_bundle(project_id)
+            if bundle:
+                project_documents = {
+                    "summary": _strip_pii(bundle.get("summary") or {}),
+                    "documents": _strip_pii((bundle.get("documents") or [])[:8]),
+                    "approvals": _strip_pii((bundle.get("approvals") or [])[:6]),
+                    "revision_log": _strip_pii((bundle.get("revision_log") or [])[:6]),
+                    "linked_flows": _strip_pii((bundle.get("linked_flows") or [])[:6]),
+                }
+        except Exception:
+            project_documents = None
+
     gantt_tasks: list[dict[str, Any]] = []
     if db and project_id:
         try:
@@ -216,6 +233,7 @@ def build_context(
         "current_page: page-specific guidance and suggestions.",
         "user: role-aware responses and permission-safe language.",
         "active_project: project-specific context.",
+        "project_documents: document readiness, approvals and revision state for safe review flows.",
         "selected_tasks: focus on user-selected work items.",
         "recent_actions: detect repeats and recent errors.",
         "repo_workflow: highlight recent repo updates.",
@@ -226,6 +244,7 @@ def build_context(
         "current_page": page,
         "user": _strip_pii(safe_user),
         "active_project": _strip_pii(project),
+        "project_documents": _strip_pii(project_documents),
         "selected_tasks": _strip_pii(selected_tasks),
         "gantt_tasks": _strip_pii(gantt_tasks[:120]),
         "ui_context": ui_context_safe,

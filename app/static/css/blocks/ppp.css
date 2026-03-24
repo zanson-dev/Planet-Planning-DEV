@@ -17,6 +17,79 @@
   backdrop-filter: blur(24px);
 }
 
+.ppp__compact-summary {
+  display: none;
+}
+
+.ppp--compact {
+  width: 336px;
+  border-color: rgba(108, 177, 255, 0.2);
+  box-shadow: 0 14px 36px rgba(4, 10, 22, 0.34), 0 0 12px rgba(108, 177, 255, 0.08);
+}
+
+.ppp--compact .ppp__header {
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 0;
+}
+
+.ppp--compact .ppp__avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 11px;
+  animation: none;
+}
+
+.ppp--compact .ppp__eyebrow,
+.ppp--compact .ppp__status {
+  display: none;
+}
+
+.ppp--compact .ppp__name {
+  font-size: 13px;
+}
+
+.ppp--compact .ppp__toggle {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.ppp--compact .ppp__compact-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+.ppp--compact .ppp__bubble {
+  display: none !important;
+}
+
+.ppp__compact-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(108, 177, 255, 0.26);
+  background: rgba(108, 177, 255, 0.12);
+  color: rgba(232, 240, 255, 0.95);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ppp__compact-text {
+  color: rgba(226, 235, 255, 0.72);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.ppp:not(.ppp--compact) .ppp__compact-summary {
+  display: none;
+}
+
 .ppp--collapsed .ppp__body {
   display: none;
 }

@@ -67,8 +67,7 @@ echo "==> Running baseline tests"
   "$REPO_ROOT/tests/test_project_mutation_routes.py" \
   "$REPO_ROOT/tests/test_demo_schedule_flow.py" \
   "$REPO_ROOT/tests/test_demo_support_views.py" \
-  "$REPO_ROOT/tests/test_employees.py" \
-  "$REPO_ROOT/tests/test_leave.py" \
-  "$REPO_ROOT/tests/test_rbac.py"
+  "$REPO_ROOT/tests/test_admin_routes.py" \
+  "$REPO_ROOT/tests/test_system_and_settings_routes.py"
 
 echo "Bootstrap complete"

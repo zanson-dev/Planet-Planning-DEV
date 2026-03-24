@@ -9,6 +9,7 @@ from services.incoming_invoice_mutation_service import IncomingInvoiceMutationSe
 from services.incoming_invoice_query_service import IncomingInvoiceQueryService
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+from utils.request_throttle import consume_request_throttle
 
 
 incoming_invoices_bp = Blueprint(
@@ -73,6 +74,37 @@ def _mutation_service() -> IncomingInvoiceMutationService:
     return IncomingInvoiceMutationService(g.db, actor_user_id=_user_id(), logger=_app_logger())
 
 
+def _check_throttle(bucket: str) -> None:
+    actor = str(_user_id() or "anonymous")
+    outcome = consume_request_throttle(
+        current_app,
+        bucket=bucket,
+        actor=actor,
+        remote_addr=request.remote_addr,
+        max_attempts=int(current_app.config.get("REQUEST_THROTTLE_MAX_ATTEMPTS") or 10),
+        window_seconds=int(current_app.config.get("REQUEST_THROTTLE_WINDOW_SECONDS") or 60),
+        lockout_seconds=int(current_app.config.get("REQUEST_THROTTLE_LOCKOUT_SECONDS") or 120),
+    )
+    if not outcome["allowed"]:
+        logger = _app_logger()
+        if logger:
+            logger.log_event(
+                event_type="security.request_throttled",
+                level="warning",
+                actor_user_id=_user_id(),
+                request_id=None,
+                route=request.path,
+                method=request.method,
+                status_code=429,
+                duration_ms=None,
+                ip=request.remote_addr,
+                user_agent=request.headers.get("User-Agent"),
+                message="rate_limit_exceeded",
+                payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
+            )
+        abort(429, f"rate limit exceeded ({outcome['retry_after']}s)")
+
+
 @incoming_invoices_bp.get("")
 @incoming_invoices_bp.get("/")
 @login_required
@@ -108,6 +140,7 @@ def upload_form():
 @login_required
 def upload_submit():
     _ensure_invoice_viewer()
+    _check_throttle("incoming.upload")
     if not validate_csrf():
         abort(400, "invalid csrf token")
     incoming_id = _mutation_service().create_uploaded_invoice(
@@ -122,6 +155,7 @@ def upload_submit():
 @login_required
 def simulate_incoming():
     _ensure_invoice_viewer()
+    _check_throttle("incoming.simulate")
     if not validate_csrf():
         abort(400, "invalid csrf token")
     if get_invoice_mode() != "dev" or not current_app.config.get("INVOICE_ENABLE_DEV_SIMULATIONS", True):
@@ -162,6 +196,7 @@ def update_incoming(incoming_id: int):
 def approve_incoming(incoming_id: int):
     _ensure_invoice_viewer()
     _ensure_can_act_on_incoming(incoming_id)
+    _check_throttle("incoming.approve")
     if not validate_csrf():
         abort(400, "invalid csrf token")
     _mutation_service().approve_incoming(incoming_id, request.form)
