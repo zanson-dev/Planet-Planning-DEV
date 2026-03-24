@@ -34,6 +34,13 @@ def test_demo_admin_can_reach_seeded_schedule_flow(app_instance, demo_seeded, au
     assert b'id="summary-progress">1<' in schedule_page.data
     assert b'id="summary-not-started">1<' in schedule_page.data
     assert b'id="summary-delayed">0<' in schedule_page.data
+    assert "Work breakdown i tidsplanen".encode("utf-8") in schedule_page.data
+    assert b"WP-01" in schedule_page.data
+    assert b"WP-02" in schedule_page.data
+    assert "Dokumentberedskap i tidsplanen".encode("utf-8") in schedule_page.data
+    assert "Production release".encode("utf-8") in schedule_page.data
+    assert "A-101 Plan 01 Samordning".encode("utf-8") in schedule_page.data
+    assert "Ventilation zon B".encode("utf-8") in schedule_page.data
 
     schedule_tasks = client.get(f"/project/{project_id}/schedule/tasks")
     assert schedule_tasks.status_code == 200

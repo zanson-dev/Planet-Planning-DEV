@@ -1,0 +1,223 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">WBS</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Work Breakdown Structure för projektet med fas, delområde, work package, aktivitet och uppföljning.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/schedule">Till planning</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/production">Till production</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/reporting">Till reporting</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project wbs">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa projektets operativa nedbrytning</h3>
+        <p class="demo-guide__text">Använd den här ytan för att förklara hur planering och produktion bryts ner från fas till work package och aktivitet, och hur samma struktur används i uppföljningen.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/production">Visa production</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/reporting">Visa reporting</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">WBS Summary</p>
+                <h3 class="logbook-card__title">Nedbrytningsöversikt</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Rader</span>
+                <span>Faser</span>
+                <span>Work packages</span>
+                <span>Snittprogress</span>
+                <span>Öppna entries</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.rows }}</span>
+                <span>{{ summary.phases }}</span>
+                <span>{{ summary.work_packages }}</span>
+                <span>{{ summary.avg_progress }}%</span>
+                <span>{{ summary.open_wbs_entries }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Entry</p>
+                <h3 class="logbook-card__title">Registrera WBS-entry</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/wbs">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Activity</span>
+                    <input name="activity" required placeholder="Exempel: Installera schaktstöd i zon C">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Phase</span>
+                    <input name="phase" value="Execution">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Sub area</span>
+                    <input name="sub_area" value="Main Area">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Work package</span>
+                    <input name="work_package" value="WP-MAN">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Planned</option>
+                        <option>Active</option>
+                        <option>Open</option>
+                        <option>Completed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Progress</span>
+                    <input name="progress" type="number" min="0" max="100" value="0">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Start</span>
+                    <input name="start_date" placeholder="YYYY-MM-DD">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Slut</span>
+                    <input name="end_date" placeholder="YYYY-MM-DD">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Planning Lead">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="WBS / Planning">
+                </label>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara entry</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">WBS Entries</p>
+                <h3 class="logbook-card__title">Manuella entries i breakdownen</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Activity</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Source</span>
+            </div>
+            {% for row in wbs_entries[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.work_package }}<br><strong>{{ row.activity }}</strong></span>
+                <span>{{ row.status or "-" }}{% if row.progress is not none %}<br>{{ row.progress }}%{% endif %}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.source or "-" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">WBS entries</p>
+                <h4 class="empty-state__title">Inga manuella entries ännu</h4>
+                <p class="empty-state__text">Registrera en entry för att visa att WBS-slicen är muterbar och kan följas upp i reporting.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Hierarchy</p>
+                <h3 class="logbook-card__title">Fas, delområde, work package och aktivitet</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Phase</span>
+                <span>Sub Area</span>
+                <span>Work Package</span>
+                <span>Activity</span>
+                <span>Status</span>
+                <span>Progress</span>
+            </div>
+            {% for row in rows %}
+            <div class="logbook-table__row">
+                <span>{{ row.phase }}</span>
+                <span>{{ row.sub_area }}</span>
+                <span>{{ row.work_package }}</span>
+                <span>{{ row.activity }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.progress }}%</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">WBS</p>
+                <h4 class="empty-state__title">Ingen WBS ännu</h4>
+                <p class="empty-state__text">Lägg till planeringsdata för att bryta ner projektet i fas, work package och aktivitet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Execution Window</p>
+                <h3 class="logbook-card__title">Tid och utförande per paket</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Work Package</span>
+                <span>Task</span>
+                <span>Start</span>
+                <span>Slut</span>
+            </div>
+            {% for row in rows %}
+            <div class="logbook-table__row">
+                <span>{{ row.work_package }}</span>
+                <span>{{ row.task_name }}</span>
+                <span>{{ row.start_date }}</span>
+                <span>{{ row.end_date }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

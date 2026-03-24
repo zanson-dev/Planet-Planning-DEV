@@ -409,6 +409,10 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Add new cost item row
+function csrfToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
+}
+
 async function addCostItem(categoryId) {
   const costCat = document.getElementById(`cost_cat_new_${categoryId}`)?.value || "";
   const accountNumber = document.getElementById(`account_new_${categoryId}`)?.value || "";
@@ -418,7 +422,7 @@ async function addCostItem(categoryId) {
 
   const res = await fetch(window.location.pathname + '/item/add', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken() },
     body: JSON.stringify({
       category_id: costCat || categoryId,
       item_name: document.getElementById(`cost_cat_new_${categoryId}`)?.selectedOptions[0]?.text || "Ny post",
@@ -439,7 +443,7 @@ async function addCostItem(categoryId) {
 
 async function deleteCostItem(id) {
   if (!confirm("Ta bort raden?")) return;
-  const res = await fetch(`/cost-estimate/item/${id}/delete`, { method: "POST" });
+  const res = await fetch(`/cost-estimate/item/${id}/delete`, { method: "POST", headers: { "X-CSRF-Token": csrfToken() } });
   if (res.ok) {
     window.location.reload();
   }
@@ -450,7 +454,11 @@ async function updateCostItemAccount(id, accountNumber) {
   if (accountNumber) body.set('account_number', accountNumber);
   const res = await fetch(`/cost-estimate/item/${id}/account`, {
     method: "POST",
-    headers: { "X-Requested-With": "fetch", "Content-Type": "application/x-www-form-urlencoded" },
+    headers: {
+      "X-Requested-With": "fetch",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "X-CSRF-Token": csrfToken(),
+    },
     body: body.toString(),
   });
   if (res.ok) {
@@ -461,7 +469,10 @@ async function updateCostItemAccount(id, accountNumber) {
 }
 
 async function cleanupCostEstimate() {
-  const res = await fetch(`/project/{{ project.id }}/cost-estimate/cleanup`, { method: "POST" });
+  const res = await fetch(`/project/{{ project.id }}/cost-estimate/cleanup`, {
+    method: "POST",
+    headers: { "X-CSRF-Token": csrfToken() },
+  });
   if (res.ok) {
     window.location.reload();
   } else {
@@ -470,7 +481,10 @@ async function cleanupCostEstimate() {
 }
 
 async function restoreCostDefaults() {
-  const res = await fetch(`/project/{{ project.id }}/cost-estimate/restore`, { method: "POST" });
+  const res = await fetch(`/project/{{ project.id }}/cost-estimate/restore`, {
+    method: "POST",
+    headers: { "X-CSRF-Token": csrfToken() },
+  });
   if (res.ok) {
     window.location.reload();
   } else {

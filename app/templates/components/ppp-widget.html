@@ -1,4 +1,4 @@
-<div class="ppp ppp--collapsed" data-ppp>
+<div class="ppp ppp--collapsed ppp--compact" data-ppp data-ppp-mode="compact">
   <div class="ppp__header">
     <div class="ppp__assistant">
       <div class="ppp__avatar" aria-hidden="true">PPP</div>
@@ -15,6 +15,10 @@
     <button class="ppp__toggle" type="button" data-ppp-toggle aria-expanded="false" aria-controls="pppBody">
       Open
     </button>
+  </div>
+  <div class="ppp__compact-summary" data-ppp-compact-summary>
+    <span class="ppp__compact-badge">PAL</span>
+    <span class="ppp__compact-text" data-ppp-compact-text>Read-only by default. Expand for full context.</span>
   </div>
   <div class="ppp__body" data-ppp-body id="pppBody" hidden>
     <div class="ppp__intro">
@@ -42,12 +46,55 @@
           <dt>Context7</dt>
           <dd data-ppp-status-context7>Kontrollerar...</dd>
         </div>
+        <div class="ppp__status-item">
+          <dt>Broker</dt>
+          <dd data-ppp-status-broker>Kontrollerar...</dd>
+        </div>
       </dl>
       <div class="ppp__mode-card" data-ppp-mode-card>
         <p class="ppp__mode-eyebrow">Current mode</p>
         <p class="ppp__mode-title" data-ppp-mode-title>Safe assist</p>
         <p class="ppp__mode-text" data-ppp-mode-text>Ställ en fråga om aktuell vy, be om nästa steg eller granska förslag innan du bekräftar någon åtgärd.</p>
       </div>
+      <section class="ppp__ops" aria-label="Operational safeguards">
+        <div class="ppp__ops-card">
+          <p class="ppp__ops-eyebrow">Operational safeguards</p>
+          <p class="ppp__ops-title" data-ppp-ops-title>PPP håller sig inom PAL-reglerna</p>
+          <p class="ppp__ops-text" data-ppp-ops-text>Panelen visar vad som är säkert att göra just nu och när ett steg kräver uttrycklig bekräftelse.</p>
+        </div>
+        <div class="ppp__ops-grid">
+          <article class="ppp__ops-pane">
+            <p class="ppp__ops-pane-title">Next safe steps</p>
+            <ul class="ppp__ops-list" data-ppp-safe-steps>
+              <li>Fråga PPP om läget i aktuell vy.</li>
+              <li>Be om rekommenderat nästa steg innan du ändrar något.</li>
+              <li>Granska varför-svaret innan du bekräftar en åtgärd.</li>
+            </ul>
+          </article>
+          <article class="ppp__ops-pane">
+            <p class="ppp__ops-pane-title">Approval lane</p>
+            <p class="ppp__ops-approval" data-ppp-approval-lane>Muterande steg stoppas tills du uttryckligen bekräftar dem.</p>
+          </article>
+          <article class="ppp__ops-pane">
+            <p class="ppp__ops-pane-title">Broker lane</p>
+            <p class="ppp__ops-approval" data-ppp-broker-lane>Bekräftade kommandon går till broker preview och handoff.</p>
+            <ul class="ppp__ops-list" data-ppp-broker-commands>
+              <li>archive_project: Example mutating command that must stay confirmation-gated until brokered safely. (operator_confirmation -&gt; backend_authorization)</li>
+              <li>submit_change_order: Prepare a brokered change order handoff using backend-provided project and finance context. (operator_confirmation -&gt; backend_authorization)</li>
+            </ul>
+            <p class="ppp__ops-pane-title">Latest broker tickets</p>
+            <ul class="ppp__ops-list" data-ppp-broker-tickets>
+              <li>PPP-ARCHIVE_PROJECT-2: held_by_blockers - 2 open error signals should be reviewed before broker review can continue.</li>
+              <li>PPP-SUBMIT_CHANGE_ORDER-1: queued_for_review - Commercial scope was validated and the packet is ready for finance review.</li>
+            </ul>
+            <p class="ppp__ops-pane-title">Broker audit trail</p>
+            <ul class="ppp__ops-list" data-ppp-broker-audit>
+              <li>PPP-ARCHIVE_PROJECT-2: broker_hold - Archive request stayed with the operator because blocker signals are still open.</li>
+              <li>PPP-SUBMIT_CHANGE_ORDER-1: broker_queued - Change-order packet entered the broker review lane for finance validation.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
     </div>
     <section class="ppp__guide" aria-label="How to use PPP">
       <p class="ppp__guide-eyebrow">How to use PPP</p>
@@ -67,6 +114,41 @@
       </div>
     </section>
     <div class="ppp__messages" data-ppp-messages role="log" aria-live="polite"></div>
+    <template data-ppp-approval-template>
+      <div class="ppp__approval-flow">
+        <p class="ppp__approval-eyebrow">Approval lane</p>
+        <p class="ppp__approval-title" data-ppp-approval-title></p>
+        <p class="ppp__approval-text" data-ppp-approval-summary></p>
+        <p class="ppp__approval-next" data-ppp-approval-next></p>
+      </div>
+    </template>
+    <template data-ppp-execution-template>
+      <div class="ppp__approval-flow ppp__approval-flow--plan">
+        <p class="ppp__approval-eyebrow">Execution plan</p>
+        <p class="ppp__approval-title" data-ppp-plan-title></p>
+        <p class="ppp__approval-text" data-ppp-plan-summary></p>
+        <ul class="ppp__ops-list" data-ppp-plan-steps></ul>
+        <div class="ppp__details-block">
+          <strong data-ppp-plan-preview-title></strong>
+          <p class="ppp__approval-text" data-ppp-plan-preview-summary></p>
+          <p class="ppp__approval-text" data-ppp-plan-preview-state></p>
+          <p class="ppp__approval-next" data-ppp-plan-preview-action></p>
+          <ul class="ppp__ops-list" data-ppp-plan-preview-blocked></ul>
+          <ul class="ppp__ops-list" data-ppp-plan-preview-checks></ul>
+        </div>
+        <div class="ppp__details-block">
+          <strong data-ppp-plan-handoff-title>Broker handoff</strong>
+          <p class="ppp__approval-text" data-ppp-plan-handoff-summary></p>
+          <ul class="ppp__ops-list" data-ppp-plan-handoff-details></ul>
+          <ul class="ppp__ops-list" data-ppp-plan-handoff-approvals></ul>
+        </div>
+        <div class="ppp__details-block">
+          <strong data-ppp-plan-result-title>Broker result</strong>
+          <p class="ppp__approval-text" data-ppp-plan-result-summary></p>
+          <ul class="ppp__ops-list" data-ppp-plan-result-details></ul>
+        </div>
+      </div>
+    </template>
     <div class="ppp__repo" data-ppp-repo hidden>
       <div class="ppp__repo-header">
         <span class="ppp__repo-title">Repo workflow</span>

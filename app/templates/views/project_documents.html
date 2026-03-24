@@ -65,14 +65,106 @@
                 <span>Objekt</span>
                 <span>Ritningar</span>
                 <span>Modeller</span>
+                <span>Arbetsdokument</span>
                 <span>Godkända</span>
             </div>
             <div class="logbook-table__row">
                 <span>{{ summary.documents }}</span>
                 <span>{{ summary.drawings }}</span>
                 <span>{{ summary.models }}</span>
+                <span>{{ summary.workdocs }}</span>
                 <span>{{ summary.approved }}</span>
             </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Document</p>
+                <h3 class="logbook-card__title">Lägg till projektdokument</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/documents">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Typ</span>
+                    <select name="kind">
+                        <option>Dokument</option>
+                        <option>Ritning</option>
+                        <option>Modell</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Titel</span>
+                    <input name="title" required placeholder="Exempel: E-204 Kabeldragning zon C">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Revision</span>
+                    <input name="revision" value="Rev A">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <input name="status" value="Shared">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Approval</span>
+                    <input name="approval" value="Pending review">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Koppling</span>
+                    <input name="linked_area" placeholder="Exempel: Zon C / El">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Källa</span>
+                    <input name="source" value="Project workspace">
+                </label>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara dokument</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Drawings & Models</p>
+                <h3 class="logbook-card__title">Ritningar, modeller och arbetsdokument</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Spår</span>
+                <span>Objekt</span>
+                <span>Status</span>
+                <span>Koppling</span>
+            </div>
+            {% for doc in drawings %}
+            <div class="logbook-table__row">
+                <span>Drawings</span>
+                <span>{{ doc.title }}<br><small class="muted">{{ doc.revision }}</small></span>
+                <span>{{ doc.status }}</span>
+                <span>{{ doc.linked_area }}</span>
+            </div>
+            {% endfor %}
+            {% for doc in models %}
+            <div class="logbook-table__row">
+                <span>Models</span>
+                <span>{{ doc.title }}<br><small class="muted">{{ doc.revision }}</small></span>
+                <span>{{ doc.status }}</span>
+                <span>{{ doc.linked_area }}</span>
+            </div>
+            {% endfor %}
+            {% for doc in workdocs %}
+            <div class="logbook-table__row">
+                <span>Workdocs</span>
+                <span>{{ doc.title }}<br><small class="muted">{{ doc.revision }}</small></span>
+                <span>{{ doc.status }}</span>
+                <span>{{ doc.linked_area }}</span>
+            </div>
+            {% endfor %}
         </div>
     </section>
 
@@ -143,6 +235,39 @@
                 <p class="empty-state__eyebrow">Revisionslogg</p>
                 <h4 class="empty-state__title">Ingen dokumenthistorik ännu</h4>
                 <p class="empty-state__text">Lägg till revisionshändelser för att visa hur dokument går från samgranskning till produktionsgodkännande.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Approvals</p>
+                <h3 class="logbook-card__title">Approval gates och release-steg</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Dokument</span>
+                <span>Gate</span>
+                <span>Status</span>
+                <span>Ägare</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in approvals %}
+            <div class="logbook-table__row">
+                <span>{{ row.document_title }}</span>
+                <span>{{ row.gate }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.owner }}</span>
+                <span>{{ row.next_step }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Approvals</p>
+                <h4 class="empty-state__title">Inga approval-steg ännu</h4>
+                <p class="empty-state__text">Lägg till release- och granskningssteg för att visa en tydligare dokumentstyrning mot produktion.</p>
             </div>
             {% endfor %}
         </div>

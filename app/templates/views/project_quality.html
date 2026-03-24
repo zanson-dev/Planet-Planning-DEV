@@ -1,0 +1,331 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Quality & Safety</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Visa kvalitet, avvikelser och säkerhetsobservationer som egen projektslice i samma enterprise-struktur som planning, procurement och resources.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/issues">Till issues</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/deviations">Till deviations</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/diary">Till diary</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project quality and safety">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa quality och safety som ledningsyta</h3>
+        <p class="demo-guide__text">Använd den här vyn för att knyta ihop ärenden, avvikelser och daglig säkerhetsuppföljning i en gemensam kvalitetsyta i stället för tre lösa undersidor.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/issues">Visa issues</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/deviations">Visa deviations</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/diary">Visa diary</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Quality Summary</p>
+                <h3 class="logbook-card__title">Kvalitetsöversikt</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Issues</span>
+                <span>Deviations</span>
+                <span>Quality observations</span>
+                <span>Safety notes</span>
+                <span>Production controls</span>
+                <span>Open items</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.issues }}</span>
+                <span>{{ summary.deviations }}</span>
+                <span>{{ summary.quality_observations }}</span>
+                <span>{{ summary.safety_notes }}</span>
+                <span>{{ summary.production_checklists }}</span>
+                <span>{{ summary.open_items }}</span>
+            </div>
+        </div>
+        <div class="logbook-table" style="margin-top:1rem;">
+            <div class="logbook-table__head">
+                <span>Supplier signals</span>
+                <span>Open supplier signals</span>
+                <span>Flow</span>
+                <span>Use</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.supplier_signals }}</span>
+                <span>{{ summary.open_supplier_signals }}</span>
+                <span>Supplier / UE alignment</span>
+                <span>Procurement -> quality</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Observation</p>
+                <h3 class="logbook-card__title">Registrera quality-observation</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/quality">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Observation</span>
+                    <input name="title" required placeholder="Exempel: Kontrollpunkt saknar sign-off i zon B">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Område</span>
+                    <input name="area" value="Quality / General">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Nivå</span>
+                    <select name="severity">
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Low</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Open</option>
+                        <option>Watching</option>
+                        <option>Mitigating</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Ägare</span>
+                    <input name="owner" value="Quality Lead">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Kopplat flöde</span>
+                    <input name="linked_flow" value="Quality / Reporting">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Notering</span>
+                <textarea name="note" rows="2" placeholder="Vad behöver följas upp och när?"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara observation</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Quality Observations</p>
+                <h3 class="logbook-card__title">Manuella observationer för kvalitet och säkerhet</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Observation</span>
+                <span>Status</span>
+                <span>Ägare</span>
+                <span>Kopplat flöde</span>
+            </div>
+            {% for row in quality_observations[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.area or "-" }}<br><strong>{{ row.title }}</strong>{% if row.note %}<br>{{ row.note }}{% endif %}</span>
+                <span>{{ row.status or "-" }} / {{ row.severity or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.linked_flow or "-" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Quality observations</p>
+                <h4 class="empty-state__title">Inga manuella observationer ännu</h4>
+                <p class="empty-state__text">Registrera observationer här för att visa att quality-slicen är muterbar och driver uppföljning i reporting.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Issues</p>
+                <h3 class="logbook-card__title">Aktiva kvalitetsärenden</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Titel</span>
+                <span>Status</span>
+                <span>Ägare</span>
+            </div>
+            {% for row in issues[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.issue_date or "-" }}</span>
+                <span>{{ row.issue_title }}</span>
+                <span>{{ row.issue_status or "-" }}</span>
+                <span>{{ row.owner_name or "Okänd" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Issues</p>
+                <h4 class="empty-state__title">Inga kvalitetsärenden ännu</h4>
+                <p class="empty-state__text">Lägg till ett första ärende för att visa hur kvalitetsfrågor fångas, ägs och följs upp i projektet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Deviations</p>
+                <h3 class="logbook-card__title">Avvikelser och korrigerande åtgärder</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Titel</span>
+                <span>Status</span>
+                <span>Skapad av</span>
+            </div>
+            {% for row in deviations[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.title }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.creator_name or "Okänd" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Deviations</p>
+                <h4 class="empty-state__title">Inga avvikelser ännu</h4>
+                <p class="empty-state__text">Lägg till avvikelser för att visa spårning, ansvar och korrigerande åtgärder som egen kvalitetsdisciplin.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Safety</p>
+                <h3 class="logbook-card__title">Säkerhetsobservationer från dagboken</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Rubrik</span>
+                <span>Safety notes</span>
+                <span>Blockers</span>
+            </div>
+            {% for row in safety_notes[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.entry_date }}</span>
+                <span>{{ row.title }}</span>
+                <span>{{ row.safety_notes }}</span>
+                <span>{{ row.blockers }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Safety</p>
+                <h4 class="empty-state__title">Inga safety notes ännu</h4>
+                <p class="empty-state__text">Använd dagboken för att visa riskobservationer, hinder och säkerhetsuppföljning som del av den samlade kvalitetsytan.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Production Controls</p>
+                <h3 class="logbook-card__title">Produktionschecklistor i kvalitetsuppföljningen</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Område</span>
+                <span>Checklista</span>
+                <span>Status</span>
+                <span>Ägare</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in production_checklists[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.area or "-" }}</span>
+                <span>{{ row.checklist }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.next_step or "-" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Production controls</p>
+                <h4 class="empty-state__title">Inga produktionschecklistor ännu</h4>
+                <p class="empty-state__text">När produktionen registrerar checklistor ska de också följas upp här som kvalitetskontroller.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Supplier & UE Signals</p>
+                <h3 class="logbook-card__title">Procurement-signaler i quality</h3>
+            </div>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Aktör</span>
+                <span>Signal</span>
+                <span>Status</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in supplier_signals[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.supplier or "-" }}</span>
+                <span>{{ row.signal_type or "-" }}{% if row.impact %}<br>{{ row.impact }}{% endif %}</span>
+                <span>{{ row.status or "-" }}{% if row.owner %}<br>{{ row.owner }}{% endif %}</span>
+                <span>{{ row.next_step or "-" }}{% if row.source %}<br>{{ row.source }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Supplier signals</p>
+                <h4 class="empty-state__title">Inga supplier/UE-signaler än</h4>
+                <p class="empty-state__text">När procurement registrerar supplier-signaler visas de här som del av quality- och safety-uppföljningen.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

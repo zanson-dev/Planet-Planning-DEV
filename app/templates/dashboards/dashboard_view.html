@@ -36,6 +36,78 @@
     </section>
     {% endif %}
 
+    {% if analytics_signal %}
+    <section class="legendary-panel" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:12px;">
+            <div>
+                <p class="legendary-page__eyebrow">Analytics Layer</p>
+                <h3 style="margin:0;">Enterprise signals från projektstyrningen</h3>
+                <p class="dashboards__subtitle" style="margin:6px 0 0;">Dashboarden visar nu samma ledningssignaler som projektets command center, så demon kan förklaras som intern motsvarighet till datalager och Power BI-lager.</p>
+            </div>
+            <a class="btn btn--secondary btn--small" href="/project/{{ analytics_signal.project_id }}/reporting">Öppna reporting</a>
+        </div>
+        <div class="gantt-summary" style="margin-bottom:12px;">
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Schedule</span>
+                <span class="gantt-summary__value">{{ analytics_signal.schedule_progress }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Docs ready</span>
+                <span class="gantt-summary__value">{{ analytics_signal.approved_docs }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Open risks</span>
+                <span class="gantt-summary__value">{{ analytics_signal.open_risks }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">ÄTA value</span>
+                <span class="gantt-summary__value">{{ analytics_signal.change_order_value }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Mobile steps</span>
+                <span class="gantt-summary__value">{{ analytics_signal.mobile_steps }}</span>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Signal</span>
+                <span>Status</span>
+                <span>Källa</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Document release</span>
+                <span>{{ analytics_signal.document_release }}</span>
+                <span>Documents / Drawings / BIM</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Production controls</span>
+                <span>{{ analytics_signal.production_controls }}</span>
+                <span>Production / Quality</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Risk pressure</span>
+                <span>{{ analytics_signal.risk_pressure }}</span>
+                <span>Risks / Reporting</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Change orders</span>
+                <span>{{ analytics_signal.change_orders }} / {{ analytics_signal.change_order_value }}</span>
+                <span>Procurement / Economy</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Mobile work order</span>
+                <span>{{ analytics_signal.mobile_work_order }}</span>
+                <span>Field / Mobile Companion</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>Mobile time handoff</span>
+                <span>{{ analytics_signal.mobile_time_status }}</span>
+                <span>Field / Time / Reporting</span>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <section class="legendary-panel dashboards__grid dashboards__grid--view" id="dashboardGrid">
         {% for widget in widgets %}
             {% include "components/widget_card.html" %}

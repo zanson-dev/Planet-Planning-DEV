@@ -11,6 +11,7 @@
 {% endblock %}
 
 {% block content %}
+  {% set summary = summary|default({}, true) %}
   <section class="layout-page legendary-page legendary-reveal">
     <div class="wrapper wrapper--full">
       <header class="legendary-page__hero layout-section" style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
@@ -44,27 +45,51 @@
           <div class="inv-grid">
             <div>
               <div class="inv-hint">Projects</div>
-              <div><strong>{{ summary.projects }}</strong></div>
+              <div><strong>{{ summary.projects|default(0) }}</strong></div>
             </div>
             <div>
               <div class="inv-hint">Incoming pending</div>
-              <div><strong>{{ "%.2f"|format(summary.incoming_pending_total) }}</strong></div>
+              <div><strong>{{ "%.2f"|format(summary.incoming_pending_total|default(0)) }}</strong></div>
             </div>
             <div>
               <div class="inv-hint">Budget total</div>
-              <div><strong>{{ "%.2f"|format(summary.budget_total) }}</strong></div>
+              <div><strong>{{ "%.2f"|format(summary.budget_total|default(0)) }}</strong></div>
             </div>
             <div>
               <div class="inv-hint">Incoming approved</div>
-              <div><strong>{{ "%.2f"|format(summary.incoming_approved_total) }}</strong></div>
+              <div><strong>{{ "%.2f"|format(summary.incoming_approved_total|default(0)) }}</strong></div>
             </div>
             <div>
               <div class="inv-hint">Cost estimate total</div>
-              <div><strong>{{ "%.2f"|format(summary.cost_estimate_total) }}</strong></div>
+              <div><strong>{{ "%.2f"|format(summary.cost_estimate_total|default(0)) }}</strong></div>
             </div>
             <div>
               <div class="inv-hint">Outgoing invoices total</div>
-              <div><strong>{{ "%.2f"|format(summary.outgoing_total) }}</strong></div>
+              <div><strong>{{ "%.2f"|format(summary.outgoing_total|default(0)) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Change orders</div>
+              <div><strong>{{ summary.change_order_count|default(0) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Change order value</div>
+              <div><strong>{{ "%.2f"|format(summary.change_order_total|default(0)) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Supplier signals</div>
+              <div><strong>{{ summary.supplier_signal_count|default(0) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Open supplier signals</div>
+              <div><strong>{{ summary.open_supplier_signal_count|default(0) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Risks</div>
+              <div><strong>{{ summary.risk_count|default(0) }}</strong></div>
+            </div>
+            <div>
+              <div class="inv-hint">Open risks</div>
+              <div><strong>{{ summary.open_risk_count|default(0) }}</strong></div>
             </div>
           </div>
         </div>
@@ -99,6 +124,12 @@
               <th>Outgoing (paid)</th>
               <th>Incoming approved</th>
               <th>Incoming pending</th>
+              <th>Change orders</th>
+              <th>Change value</th>
+              <th>Supplier signals</th>
+              <th>Open supplier signals</th>
+              <th>Risks</th>
+              <th>Open risks</th>
               <th>Left (budget - approved - pending)</th>
             </tr>
           </thead>
@@ -126,6 +157,12 @@
                     <span class="muted">({{ p.incoming_pending_count }})</span>
                   {% endif %}
                 </td>
+                <td>{{ p.change_order_count or 0 }}</td>
+                <td>{{ "%.2f"|format(p.change_order_value or 0) }}</td>
+                <td>{{ p.supplier_signal_count or 0 }}</td>
+                <td>{{ p.open_supplier_signal_count or 0 }}</td>
+                <td>{{ p.risk_count or 0 }}</td>
+                <td>{{ p.open_risk_count or 0 }}</td>
                 <td>
                   {% if left < 0 %}
                     <span class="inv-lock">{{ "%.2f"|format(left) }}</span>
@@ -135,7 +172,7 @@
                 </td>
               </tr>
             {% else %}
-              <tr><td colspan="9" class="inv-empty">Project economy is empty until at least one active project exists.</td></tr>
+              <tr><td colspan="15" class="inv-empty">Project economy is empty until at least one active project exists.</td></tr>
             {% endfor %}
           </tbody>
         </table>

@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section"><h2>HR-ärenden</h2></header>
+    <div class="layout-section">
+      {% for item in cases %}
+      <div>{{ item.title }}</div>
+      {% else %}
+      <div>Inga HR-ärenden</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

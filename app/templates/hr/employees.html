@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section">
+      <h2>Medarbetare</h2>
+    </header>
+    <div class="layout-section">
+      {% for employee in employees %}
+      <div>{{ employee.first_name }} {{ employee.last_name }}</div>
+      {% else %}
+      <div>Inga medarbetare</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

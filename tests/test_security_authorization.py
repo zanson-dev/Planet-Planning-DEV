@@ -39,6 +39,7 @@ def test_hr_api_mutation_allows_admin(app_instance, monkeypatch):
     response = client.post(
         "/api/hr/employees",
         json={"first_name": "Ada", "last_name": "Admin"},
+        headers={"X-CSRF-Token": "security-csrf-token"},
     )
 
     assert response.status_code == 201
@@ -46,6 +47,38 @@ def test_hr_api_mutation_allows_admin(app_instance, monkeypatch):
     assert payload is not None
     assert payload["success"] is True
     assert payload["data"]["employee"]["employee_id"] == 99
+
+
+def test_clients_api_create_requires_csrf_for_admin(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["ADMIN"])
+
+    response = client.post(
+        "/api/clients/",
+        json={"fullname": "Blocked API Client", "email_address": "blocked-api@example.com"},
+    )
+
+    assert response.status_code == 400
+    payload = response.get_json()
+    assert payload is not None
+    assert payload["status"] == "error"
+    assert payload["message"] == "invalid csrf token"
+
+
+def test_gantt_api_create_requires_csrf_for_authenticated_user(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["ADMIN"])
+
+    response = client.post(
+        "/api/gantt/project/12/tasks",
+        json={"name": "Blocked Gantt task"},
+    )
+
+    assert response.status_code == 400
+    payload = response.get_json()
+    assert payload is not None
+    assert payload["success"] is False
+    assert payload["errors"] == ["invalid csrf token"]
 
 
 def test_hr_export_requires_admin_or_permission(app_instance):
@@ -67,6 +100,32 @@ def test_hr_export_allows_admin(app_instance):
     assert response.mimetype == "text/csv"
 
 
+def test_hr_export_is_rate_limited_and_logged(app_instance):
+    app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = 1
+    app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = 60
+    app_instance.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] = 60
+    client = app_instance.test_client()
+    _login_session(client, roles=["ADMIN"])
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+
+    first = client.get("/hr/employees/export")
+    assert first.status_code == 200
+
+    blocked = client.get("/hr/employees/export")
+    assert blocked.status_code == 429
+    assert blocked.headers["Retry-After"].isdigit()
+    assert b"rate limit exceeded" in blocked.data
+    assert events[-1]["event_type"] == "security.request_throttled"
+    assert events[-1]["payload"]["bucket"] == "hr.employees.export"
+
+
 def test_hr_audit_requires_admin_or_permission(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -78,6 +137,13 @@ def test_hr_audit_requires_admin_or_permission(app_instance):
 
 def test_generated_api_requires_authentication(app_instance):
     client = app_instance.test_client()
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     response = client.get("/api/cache/")
 
@@ -85,11 +151,20 @@ def test_generated_api_requires_authentication(app_instance):
     payload = response.get_json()
     assert payload is not None
     assert payload["error"] == "authentication_required"
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "authentication_required"
 
 
 def test_generated_api_requires_admin_role(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     response = client.get("/api/cache/")
 
@@ -97,6 +172,8 @@ def test_generated_api_requires_admin_role(app_instance):
     payload = response.get_json()
     assert payload is not None
     assert payload["error"] == "forbidden"
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "forbidden"
 
 
 def test_generated_api_allows_admin(app_instance):
@@ -112,6 +189,13 @@ def test_generated_api_allows_admin(app_instance):
 def test_clients_create_requires_manage_permission(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     response = client.post(
         "/clients/create",
@@ -120,6 +204,9 @@ def test_clients_create_requires_manage_permission(app_instance):
     )
 
     assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "permission_denied"
+    assert events[-1]["payload"]["permission"] == "CLIENTS_MANAGE"
 
 
 def test_clients_create_requires_csrf_for_admin(app_instance):
@@ -179,6 +266,32 @@ def test_client_report_export_allows_admin(app_instance):
     assert response.mimetype == "text/csv"
 
 
+def test_client_report_export_is_rate_limited_and_logged(app_instance):
+    app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = 1
+    app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = 60
+    app_instance.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] = 60
+    client = app_instance.test_client()
+    _login_session(client, roles=["ADMIN"])
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+
+    first = client.get("/clients/reports/export.csv")
+    assert first.status_code == 200
+
+    blocked = client.get("/clients/reports/export.csv")
+    assert blocked.status_code == 429
+    assert blocked.headers["Retry-After"].isdigit()
+    assert b"rate limit exceeded" in blocked.data
+    assert events[-1]["event_type"] == "security.request_throttled"
+    assert events[-1]["payload"]["bucket"] == "clients.reports.export"
+
+
 def test_economy_defaults_requires_csrf_for_admin(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["ADMIN"])
@@ -190,6 +303,25 @@ def test_economy_defaults_requires_csrf_for_admin(app_instance):
     )
 
     assert response.status_code == 400
+
+
+def test_economy_settings_requires_admin_and_logs_denial(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+
+    response = client.get("/settings/economy")
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "role_denied"
+    assert events[-1]["payload"]["gate"] == "economy.admin"
 
 
 def test_client_inline_update_requires_csrf(app_instance):
@@ -283,6 +415,13 @@ def test_company_inline_update_allows_admin_with_csrf(app_instance, monkeypatch)
 def test_project_create_requires_admin_or_manager(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     response = client.post(
         "/projects/active/create",
@@ -290,6 +429,9 @@ def test_project_create_requires_admin_or_manager(app_instance):
     )
 
     assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "role_denied"
+    assert events[-1]["payload"]["gate"] == "projects.admin_or_manager"
 
 
 def test_project_create_allows_manager(app_instance, monkeypatch):
@@ -422,6 +564,20 @@ def test_project_budget_create_requires_admin_or_manager(app_instance):
     assert response.status_code == 403
 
 
+def test_project_budget_create_requires_csrf_for_manager(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["MANAGER"])
+
+    response = client.post(
+        "/projects/active/12/budget/create",
+        data={"total_amount": "1000", "currency": "SEK"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 400
+    assert b"invalid csrf token" in response.data
+
+
 def test_project_cost_estimate_create_requires_admin_or_manager(app_instance):
     client = app_instance.test_client()
     _login_session(client, roles=["USER"])
@@ -433,3 +589,295 @@ def test_project_cost_estimate_create_requires_admin_or_manager(app_instance):
     )
 
     assert response.status_code == 403
+
+
+def test_project_cost_estimate_create_requires_csrf_for_manager(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["MANAGER"])
+
+    response = client.post(
+        "/projects/active/12/cost-estimate/create",
+        data={"total_amount": "1000", "currency": "SEK"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 400
+    assert b"invalid csrf token" in response.data
+
+
+def test_project_details_requires_project_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+
+    response = client.get("/projects/active/12/details")
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "projects.details.view"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 12
+
+
+def test_project_schedule_task_update_requires_project_scope_for_manager(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["MANAGER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+    monkeypatch.setattr(
+        project_views.ProjectService,
+        "get_task",
+        lambda self, task_id: {"id": task_id, "project_id": 77, "name": "Scoped Task"},
+    )
+
+    response = client.put(
+        "/projects/active/schedule/tasks/9",
+        json={"name": "Blocked by scope"},
+        headers={"X-CSRF-Token": "security-csrf-token"},
+    )
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "projects.schedule.tasks.update"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 77
+
+
+def test_gantt_api_update_requires_project_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+    import views.api.gantt_views as gantt_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+    monkeypatch.setattr(
+        gantt_views.GanttService,
+        "get_task",
+        lambda self, task_id: {"id": task_id, "project_id": 55, "name": "Task"},
+    )
+
+    response = client.put(
+        "/api/gantt/task/3",
+        json={"name": "Blocked by scope"},
+        headers={"X-CSRF-Token": "security-csrf-token"},
+    )
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "projects.gantt.task.update"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 55
+
+
+def test_outgoing_invoice_view_requires_project_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+    monkeypatch.setattr(project_views, "_project_id_for_outgoing_invoice", lambda invoice_id: 42)
+
+    response = client.get("/invoices/outgoing/7")
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "outgoing.invoice.view"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 42
+
+
+def test_outgoing_invoice_create_requires_project_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+
+    response = client.post(
+        "/invoices/outgoing/create",
+        data={"project_id": "12", "customer_name": "Blocked by scope"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "outgoing.invoice.create"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 12
+
+
+def test_outgoing_pdf_current_requires_project_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+    import invoices.views.files_views as invoice_files_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+    monkeypatch.setattr(
+        invoice_files_views.OutgoingInvoiceStore,
+        "get",
+        lambda self, invoice_id: {"invoice_id": invoice_id, "project_id": 91, "pdf_relpath": "outgoing/demo.pdf"},
+    )
+
+    response = client.get("/invoices/files/outgoing/3/current")
+
+    assert response.status_code == 403
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "outgoing.invoice.pdf.current"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 91
+
+
+def test_ppp_project_bound_command_requires_explicit_project_context(app_instance):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    response = client.post(
+        "/api/ppp/message",
+        json={
+            "message": "Review docs",
+            "command": "review_project_documents",
+            "page": "/settings/economy/incoming-workflow",
+            "ui_context": {},
+            "selected_task_ids": [],
+        },
+        headers={"X-CSRF-Token": "security-csrf-token"},
+    )
+
+    assert response.status_code == 400
+    payload = response.get_json()
+    assert payload is not None
+    assert payload["error"] == "project_scope_required"
+
+
+def test_ppp_project_bound_command_requires_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views.ProjectService, "get_project", lambda self, pid: {"id": pid, "project_id": pid, "project": "Scoped"})
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+
+    response = client.post(
+        "/api/ppp/message",
+        json={
+            "message": "Review docs",
+            "command": "review_project_documents",
+            "page": "/project/12/documents",
+            "ui_context": {"project_id": 12},
+            "selected_task_ids": [],
+        },
+        headers={"X-CSRF-Token": "security-csrf-token"},
+    )
+
+    assert response.status_code == 403
+    payload = response.get_json()
+    assert payload is not None
+    assert payload["error"] == "forbidden"
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "ppp.command.review_project_documents"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 12
+
+
+def test_ppp_suggestions_with_project_context_requires_scope_and_logs_denial(app_instance, monkeypatch):
+    client = app_instance.test_client()
+    _login_session(client, roles=["USER"])
+
+    import views.projects.project_views as project_views
+
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+    monkeypatch.setattr(project_views.ProjectService, "get_project", lambda self, pid: {"id": pid, "project_id": pid, "project": "Scoped"})
+    monkeypatch.setattr(project_views, "_can_access_project", lambda pid: False)
+
+    response = client.post(
+        "/api/ppp/suggestions",
+        json={
+            "page": "/project/12/documents",
+            "ui_context": {"project_id": 12},
+            "selected_task_ids": [],
+        },
+        headers={"X-CSRF-Token": "security-csrf-token"},
+    )
+
+    assert response.status_code == 403
+    payload = response.get_json()
+    assert payload is not None
+    assert payload["error"] == "forbidden"
+    assert events[-1]["event_type"] == "security.authorization_denied"
+    assert events[-1]["message"] == "resource_scope_denied"
+    assert events[-1]["payload"]["gate"] == "ppp.suggestions.scope"
+    assert events[-1]["payload"]["resource"] == "project"
+    assert events[-1]["payload"]["resource_id"] == 12

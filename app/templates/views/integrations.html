@@ -1,0 +1,221 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/ops-shell.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+{% endblock %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="ops-shell__hero">
+      <div class="ops-shell__hero-inner">
+        <div>
+          <p class="ops-shell__eyebrow">Integration Control Surface</p>
+          <h2 class="ops-shell__title">Integration Registry Command Deck</h2>
+          <p class="ops-shell__subtitle">Här blir source of truth, adapterroller och enterprise-kedjan tydlig i demon. Ytan knyter ihop ERP, produktion, dokument, planering, analytics och mobilfältläge.</p>
+        </div>
+        <div class="ops-shell__actions">
+          <div class="ops-shell__pill"><span class="ops-shell__dot" aria-hidden="true"></span> Integration narrative active</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="legendary-panel" style="margin:16px 0; padding:18px;">
+      <div class="gantt-summary">
+        <div class="gantt-summary__card">
+          <span class="gantt-summary__label">Integrations</span>
+          <span class="gantt-summary__value">{{ summary.integrations }}</span>
+        </div>
+        <div class="gantt-summary__card">
+          <span class="gantt-summary__label">Sources of truth</span>
+          <span class="gantt-summary__value">{{ summary.sources }}</span>
+        </div>
+        <div class="gantt-summary__card">
+          <span class="gantt-summary__label">Healthy checks</span>
+          <span class="gantt-summary__value">{{ summary.healthy }}</span>
+        </div>
+        <div class="gantt-summary__card">
+          <span class="gantt-summary__label">Mobile companion</span>
+          <span class="gantt-summary__value">{{ summary.companion }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Registry</p>
+          <h3 class="logbook-card__title">Plattformar och adapterroller</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Plattform</span>
+          <span>Roll</span>
+          <span>Status</span>
+          <span>Signal</span>
+        </div>
+        {% for row in registry %}
+        <div class="logbook-table__row">
+          <span><a href="{{ row.destination }}">{{ row.platform }}</a></span>
+          <span>{{ row.role }}</span>
+          <span>{{ row.status }}</span>
+          <span>{{ row.signal }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Source Of Truth</p>
+          <h3 class="logbook-card__title">Domänansvar och sanning</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Domän</span>
+          <span>Ägare</span>
+          <span>Innehåll</span>
+        </div>
+        {% for row in sources %}
+        <div class="logbook-table__row">
+          <span>{{ row.domain }}</span>
+          <span>{{ row.owner }}</span>
+          <span>{{ row.truth }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Adapters</p>
+          <h3 class="logbook-card__title">Adapterstatus och bryggor</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Adapter</span>
+          <span>Läge</span>
+          <span>Status</span>
+          <span>Flöde</span>
+        </div>
+        {% for row in adapters %}
+        <div class="logbook-table__row">
+          <span>{{ row.adapter }}</span>
+          <span>{{ row.mode }}</span>
+          <span>{{ row.status }}</span>
+          <span>{{ row.flow }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Mobile Companion</p>
+          <h3 class="logbook-card__title">Delade kontrakt för fältläget</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Kontrakt</span>
+          <span>Status</span>
+          <span>Detalj</span>
+        </div>
+        {% for row in companion_contracts %}
+        <div class="logbook-table__row">
+          <span>{{ row.contract }}</span>
+          <span>{{ row.status }}</span>
+          <span>{{ row.detail }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Field Handoff</p>
+          <h3 class="logbook-card__title">Arbetsorder till webbuppföljning</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Steg</span>
+          <span>Status</span>
+          <span>Detalj</span>
+        </div>
+        {% for row in field_handoff %}
+        <div class="logbook-table__row">
+          <span>{{ row.step }}</span>
+          <span>{{ row.status }}</span>
+          <span>{{ row.detail }}</span>
+        </div>
+        {% else %}
+        <div class="logbook-table__row">
+          <span>Field handoff</span>
+          <span>Watching</span>
+          <span>Companion bridge is not available in this workspace.</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card" style="margin-bottom:16px;">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Event Log</p>
+          <h3 class="logbook-card__title">Integrationshändelser</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Datum</span>
+          <span>Ström</span>
+          <span>Händelse</span>
+          <span>Effekt</span>
+        </div>
+        {% for row in event_log %}
+        <div class="logbook-table__row">
+          <span>{{ row.when }}</span>
+          <span>{{ row.stream }}</span>
+          <span>{{ row.event }}</span>
+          <span>{{ row.impact }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+      <div class="logbook-card__header">
+        <div>
+          <p class="logbook-card__eyebrow">Diagnostics</p>
+          <h3 class="logbook-card__title">Integrationsdiagnostik</h3>
+        </div>
+      </div>
+      <div class="logbook-table">
+        <div class="logbook-table__head">
+          <span>Kontroll</span>
+          <span>Status</span>
+          <span>Detalj</span>
+        </div>
+        {% for row in diagnostics %}
+        <div class="logbook-table__row">
+          <span>{{ row.name }}</span>
+          <span>{{ row.status }}</span>
+          <span>{{ row.detail }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

@@ -80,6 +80,7 @@ def find_suggestions(context: dict[str, Any]) -> list[dict[str, Any]]:
     recent_actions = context.get("recent_actions") or []
     related_errors = context.get("related_errors") or []
     repo_workflow = context.get("repo_workflow") or {}
+    project_documents = context.get("project_documents") or {}
 
     if ui_context.get("validation_errors"):
         suggestions.append(
@@ -137,6 +138,41 @@ def find_suggestions(context: dict[str, Any]) -> list[dict[str, Any]]:
                 "why": "Recent errors are easiest to resolve right away.",
             }
         )
+
+    current_page = str(context.get("current_page") or "")
+    if (
+        "workflow" in current_page.lower()
+        or "economy" in current_page.lower()
+        or "client_reports" in current_page.lower()
+        or "reports" in current_page.lower()
+    ):
+        suggestions.append(
+            {
+                "id": "workflow_review",
+                "message": "Vill du att jag granskar det pågående arbetsflödet och flaggar risker eller luckor?",
+                "command": "review_current_workflow",
+                "data_used": {
+                    "current_page": current_page,
+                    "recent_actions": len(recent_actions) if isinstance(recent_actions, list) else 0,
+                    "related_errors": len(related_errors) if isinstance(related_errors, list) else 0,
+                },
+                "why": "Aktiva arbetsflöden och anbuds-/granskningssteg mår bra av en snabb read-only kontroll innan nästa beslut tas.",
+            }
+        )
+
+    if isinstance(project_documents, dict) and "documents" in str(context.get("current_page") or "").lower():
+        summary = project_documents.get("summary") or {}
+        document_count = int(summary.get("documents") or 0)
+        if document_count:
+            suggestions.append(
+                {
+                    "id": "document_review",
+                    "message": "Vill du att jag granskar ritningar, modeller och approvals i den här dokumentytan?",
+                    "command": "review_project_documents",
+                    "data_used": {"documents": document_count, "approved": int(summary.get("approved") or 0)},
+                    "why": "Dokumentytor mår bra av snabb kontroll av approvals, revisionsläge och release-beredskap.",
+                }
+            )
 
     if isinstance(repo_workflow, dict):
         if repo_workflow.get("message"):

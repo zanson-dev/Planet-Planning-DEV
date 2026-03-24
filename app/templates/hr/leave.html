@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section"><h2>Frånvaro</h2></header>
+    <div class="layout-section">
+      {% for item in leave_requests %}
+      <div>{{ item.leave_type }} {{ item.start_date }} - {{ item.end_date }}</div>
+      {% else %}
+      <div>Inga frånvaroärenden</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

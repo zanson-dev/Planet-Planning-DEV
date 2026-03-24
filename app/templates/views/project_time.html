@@ -11,6 +11,8 @@
 {% endblock %}
 
 {% block content %}
+{% set summary = summary|default({}, true) %}
+{% set mobile_handoff = mobile_handoff|default([], true) %}
 <div class="wrapper wrapper--full logbook">
     <div class="logbook__header">
         <div>
@@ -41,6 +43,24 @@
                 <h3 class="logbook-card__title">Anvandares timmar</h3>
             </div>
             <span class="logbook-card__pill">Projekt-ID {{ project.id }}</span>
+        </div>
+        <div class="logbook-table logbook-table--6" style="margin-bottom:16px;">
+            <div class="logbook-table__head">
+                <span>Tidrader</span>
+                <span>Loggade timmar</span>
+                <span>Mobile steps</span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.rows|default(0) }}</span>
+                <span>{{ summary.hours|default(0) }}</span>
+                <span>{{ summary.mobile_steps|default(0) }}</span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
         </div>
         <form id="timeEntryForm" class="logbook-form logbook-form--grid">
             <label class="logbook-form__field">
@@ -118,6 +138,45 @@
                 <div class="empty-state__actions">
                     <a class="btn btn--primary" href="/project/{{ project.id }}/time">Registrera tid</a>
                     <a class="btn" href="/project/{{ project.id }}/diary">Visa dagbok</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Field Handoff</p>
+                <h3 class="logbook-card__title">Mobile companion i tidflödet</h3>
+            </div>
+        </div>
+        <div class="logbook-table logbook-table--6">
+            <div class="logbook-table__head">
+                <span>Steg</span>
+                <span>Status</span>
+                <span>Detalj</span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            {% for row in mobile_handoff %}
+            <div class="logbook-table__row">
+                <span>{{ row.step }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.detail }}</span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Field handoff</p>
+                <h4 class="empty-state__title">Inget mobilt tidflöde ännu</h4>
+                <p class="empty-state__text">När mobile companion-flödet är aktivt ska arbetsorder och tidposter synas här som del av projektets tiduppföljning.</p>
+                <div class="empty-state__actions">
+                    <a class="btn btn--primary" href="/settings/integrations">Visa integrationsytan</a>
+                    <a class="btn" href="/project/{{ project.id }}/reporting">Visa reporting</a>
                 </div>
             </div>
             {% endfor %}

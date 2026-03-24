@@ -50,3 +50,8 @@ TestResults.xml
 /shell/.venv
 /shell/logs
 >>>>>>> 1-as
+/tests
+.env.example
+.github/workflows/ci.yml
+/tests
+tests/test_security_baseline.py

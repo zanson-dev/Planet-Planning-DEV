@@ -1,0 +1,228 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Risks</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Riskregister för projektet med triggers, mitigering och koppling till procurement, dokument, quality och reporting.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/quality">Till quality</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/reporting">Till reporting</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project risks">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa risker som egen projektslice</h3>
+        <p class="demo-guide__text">Använd den här ytan för att förklara hur projektrisk inte bara är text i en dagbok, utan ett styrspår som väger samman dokument, procurement, ÄTA, kvalitet och rapportering.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/documents">Visa documents</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/quality">Visa quality & safety</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/reporting">Visa reporting</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Risk Summary</p>
+                <h3 class="logbook-card__title">Risköversikt</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Risker</span>
+                <span>Öppna / bevakning</span>
+                <span>Hög nivå</span>
+                <span>Väntande approvals</span>
+                <span>ÄTA-spår</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.risks }}</span>
+                <span>{{ summary.open }}</span>
+                <span>{{ summary.high }}</span>
+                <span>{{ summary.pending_approvals }}</span>
+                <span>{{ summary.change_orders }}</span>
+            </div>
+        </div>
+        <div class="logbook-table" style="margin-top:1rem;">
+            <div class="logbook-table__head">
+                <span>Supplier signals</span>
+                <span>Open supplier signals</span>
+                <span>Flow</span>
+                <span>Use</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.supplier_signals }}</span>
+                <span>{{ summary.open_supplier_signals }}</span>
+                <span>Supplier / UE alignment</span>
+                <span>Procurement -&gt; risks</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Risk</p>
+                <h3 class="logbook-card__title">Registrera ny projektrisk</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/risks">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Risk</span>
+                    <input name="title" required placeholder="Exempel: Försenad materialrelease zon C">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Kategori</span>
+                    <input name="category" value="Project / General">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Nivå</span>
+                    <select name="severity">
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Low</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Open</option>
+                        <option>Watching</option>
+                        <option>Mitigating</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Ägare</span>
+                    <input name="owner" placeholder="Exempel: Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Kopplat flöde</span>
+                    <input name="linked_flow" placeholder="Exempel: Procurement / Reporting">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Trigger</span>
+                <textarea name="trigger" rows="2" placeholder="Vad triggar risken?"></textarea>
+            </label>
+            <label class="logbook-form__field">
+                <span>Mitigering</span>
+                <textarea name="mitigation" rows="2" placeholder="Hur ska den hanteras?"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara risk</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Risk Register</p>
+                <h3 class="logbook-card__title">Projektets riskregister</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Risk</span>
+                <span>Kategori</span>
+                <span>Nivå</span>
+                <span>Status</span>
+                <span>Ägare</span>
+            </div>
+            {% for row in risks %}
+            <div class="logbook-table__row">
+                <span>{{ row.id }}<br><strong>{{ row.title }}</strong></span>
+                <span>{{ row.category }}</span>
+                <span>{{ row.severity }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.owner }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Risks</p>
+                <h4 class="empty-state__title">Inget riskregister ännu</h4>
+                <p class="empty-state__text">Koppla risker till ändringar, kvalitet, dokument eller procurement för att visa projektets styrning på riktigt.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Triggers & Mitigations</p>
+                <h3 class="logbook-card__title">Vad triggar riskerna och hur de hanteras</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Risk</span>
+                <span>Trigger</span>
+                <span>Mitigering</span>
+                <span>Kopplat flöde</span>
+            </div>
+            {% for row in risks %}
+            <div class="logbook-table__row">
+                <span>{{ row.id }}</span>
+                <span>{{ row.trigger }}</span>
+                <span>{{ row.mitigation }}</span>
+                <span>{{ row.linked_flow }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Signals</p>
+                <h3 class="logbook-card__title">Risksignaler från projektets andra ytor</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Källa</span>
+                <span>Signal</span>
+                <span>Effekt</span>
+            </div>
+            {% for row in signals %}
+            <div class="logbook-table__row">
+                <span>{{ row.source }}</span>
+                <span>{{ row.signal }}</span>
+                <span>{{ row.effect }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Signals</p>
+                <h4 class="empty-state__title">Inga risksignaler ännu</h4>
+                <p class="empty-state__text">När procurement, quality, documents och reporting är kopplade ska deras signaler samlas här.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section"><h2>Audit</h2></header>
+    <div class="layout-section">
+      {% for item in entries %}
+      <div>{{ item.action }}</div>
+      {% else %}
+      <div>Inga auditposter</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

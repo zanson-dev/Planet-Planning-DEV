@@ -1,20 +1,29 @@
-name: CI/CD Workflow - Deploy to WSL on PR/Push
+name: CI
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
   workflow_dispatch:
 
 jobs:
-  runJob:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Python 
-        run: |
-          echo "$SUDO_PASSWORD" | sudo apt-get -update
-          echo "$SUDO_PASSWORD" | sudo apt-get -install -y python3
-      
+      - name: Checkout
+        uses: actions/checkout@v4
 
-          
-      
-        
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
+      - name: Bootstrap
+        run: bash scripts/bootstrap.sh
 
+      - name: Smokecheck
+        run: ./.venv/bin/python scripts/smokecheck.py
+
+      - name: Baseline tests
+        run: ./.venv/bin/python -m pytest tests/test_feature_flags.py tests/test_app_integration.py tests/test_demo_auth_flow.py tests/test_demo_client_flow.py tests/test_demo_dashboard_flow.py tests/test_demo_hr_flow.py tests/test_demo_invoice_flow.py tests/test_employees.py tests/test_leave.py tests/test_rbac.py

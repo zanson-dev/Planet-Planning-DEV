@@ -52,6 +52,216 @@
         </div>
     </div>
 
+    <section class="legendary-panel" style="margin-bottom:16px; padding:18px;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:12px;">
+            <div>
+                <p class="gantt-page__eyebrow">WBS in planning</p>
+                <h3 style="margin:0;">Work breakdown i tidsplanen</h3>
+                <p class="gantt-page__subtitle" style="margin:6px 0 0;">Planeringen visar nu samma phase- och work package-struktur som WBS-vyn, så schema och nedbrytning hänger ihop.</p>
+            </div>
+            <a class="btn btn--secondary btn--small" href="/project/{{ project.id }}/wbs">Öppna WBS</a>
+        </div>
+        <div class="gantt-summary" style="margin-bottom:12px;">
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Faser</span>
+                <span class="gantt-summary__value">{{ wbs_summary.phases }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Work packages</span>
+                <span class="gantt-summary__value">{{ wbs_summary.work_packages }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Aktiva paket</span>
+                <span class="gantt-summary__value">{{ wbs_summary.active_packages }}</span>
+            </div>
+        </div>
+        <div class="gantt-ms__grid" style="display:block;">
+            <div class="logbook-table">
+                <div class="logbook-table__head">
+                    <span>Phase</span>
+                    <span>Sub Area</span>
+                    <span>Work Package</span>
+                    <span>Activity</span>
+                    <span>Status</span>
+                </div>
+                {% for row in wbs_rows %}
+                <div class="logbook-table__row">
+                    <span>{{ row.phase }}</span>
+                    <span>{{ row.sub_area }}</span>
+                    <span>{{ row.work_package }}</span>
+                    <span>{{ row.activity }}</span>
+                    <span>{{ row.status }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel" style="margin-bottom:16px; padding:18px;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:12px;">
+            <div>
+                <p class="gantt-page__eyebrow">Documents in planning</p>
+                <h3 style="margin:0;">Dokumentberedskap i tidsplanen</h3>
+                <p class="gantt-page__subtitle" style="margin:6px 0 0;">Tidsplanen visar nu vilka ritningar, modeller och arbetsdokument som faktiskt är redo att lämnas över till genomförande.</p>
+            </div>
+            <a class="btn btn--secondary btn--small" href="/project/{{ project.id }}/documents">Öppna dokumentyta</a>
+        </div>
+        <div class="gantt-summary" style="margin-bottom:12px;">
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Godkända</span>
+                <span class="gantt-summary__value">{{ document_readiness.approved }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Granskade</span>
+                <span class="gantt-summary__value">{{ document_readiness.reviewed }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Delade</span>
+                <span class="gantt-summary__value">{{ document_readiness.shared }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Release gates</span>
+                <span class="gantt-summary__value">{{ document_readiness.gates }}</span>
+            </div>
+        </div>
+        <div class="gantt-ms__grid" style="display:block;">
+            <div class="logbook-table">
+                <div class="logbook-table__head">
+                    <span>Dokument</span>
+                    <span>Revision</span>
+                    <span>Status</span>
+                    <span>Kopplat arbetsomrade</span>
+                    <span>Release gate</span>
+                    <span>Nasta steg</span>
+                </div>
+                {% for row in release_rows %}
+                <div class="logbook-table__row">
+                    <span>{{ row.title }}</span>
+                    <span>{{ row.revision }}</span>
+                    <span>{{ row.status }}</span>
+                    <span>{{ row.linked_area }}</span>
+                    <span>{{ row.gate }}</span>
+                    <span>{{ row.next_step }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel" style="margin-bottom:16px; padding:18px;">
+        <div style="display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:12px;">
+            <div>
+                <p class="gantt-page__eyebrow">Planning signals</p>
+                <h3 style="margin:0;">Manuella signaler i planeringen</h3>
+                <p class="gantt-page__subtitle" style="margin:6px 0 0;">Registrera planeringssignaler som visar blockerare, samordningsbehov och nasta steg direkt i tidsplanens arbetsyta.</p>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/schedule" style="margin-bottom:12px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Area</span>
+                    <input name="area" value="Planning">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Title</span>
+                    <input name="title" required placeholder="Exempel: Crane slot needs rebooking">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Watching</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Planner">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Needed by</span>
+                    <input name="needed_by" placeholder="YYYY-MM-DD">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Next step</span>
+                    <input name="next_step" value="Review in lookahead forum">
+                </label>
+            </div>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary btn--small" type="submit">Spara planning-signal</button>
+            </div>
+        </form>
+        <div class="gantt-summary" style="margin-bottom:12px;">
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Schedule signals</span>
+                <span class="gantt-summary__value">{{ wbs_summary.schedule_signals }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Open signals</span>
+                <span class="gantt-summary__value">{{ wbs_summary.open_schedule_signals }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Supplier signals</span>
+                <span class="gantt-summary__value">{{ wbs_summary.supplier_signals }}</span>
+            </div>
+            <div class="gantt-summary__card">
+                <span class="gantt-summary__label">Open supplier signals</span>
+                <span class="gantt-summary__value">{{ wbs_summary.open_supplier_signals }}</span>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Area</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Signal</span>
+            </div>
+            {% for row in schedule_signals[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.area or "-" }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}{% if row.needed_by %}<br>{{ row.needed_by }}{% endif %}</span>
+                <span>{{ row.title or "-" }}{% if row.next_step %}<br>{{ row.next_step }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Planning signals</p>
+                <h4 class="empty-state__title">Inga planning-signaler an</h4>
+                <p class="empty-state__text">Registrera en planning-signal for att gora schedule-slicen praktiskt muterbar i vyn.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="logbook-table" style="margin-top:12px;">
+            <div class="logbook-table__head">
+                <span>Supplier</span>
+                <span>Signal type</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Impact</span>
+            </div>
+            {% for row in supplier_signals[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.supplier or "-" }}</span>
+                <span>{{ row.signal_type or "-" }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.impact or row.next_step or "-" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Supplier / UE alignment</p>
+                <h4 class="empty-state__title">Inga supplier-signaler an</h4>
+                <p class="empty-state__text">Nar procurement uppdateras med supplier- och UE-signaler syns de har i planeringsuppfoljningen.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
     <section class="gantt-ms" id="ganttMsRoot">
         <div class="gantt-ms__toolbar">
             <div class="gantt-ms__title">

@@ -9,11 +9,16 @@ def test_app_uses_explicit_session_security_defaults(app_instance):
     assert app_instance.config["SESSION_COOKIE_SAMESITE"] == "Lax"
     assert app_instance.config["SESSION_COOKIE_SECURE"] is False
     assert app_instance.config["SECURITY_HEADERS_ENABLED"] is True
+    assert app_instance.config["CSP_ENABLED"] is True
     assert app_instance.config["CSRF_ENABLED"] is True
     assert app_instance.config["SESSION_REFRESH_EACH_REQUEST"] is False
     assert app_instance.config["LOGIN_MAX_ATTEMPTS"] == 5
     assert app_instance.config["LOGIN_WINDOW_SECONDS"] == 300
     assert app_instance.config["LOGIN_LOCKOUT_SECONDS"] == 300
+    assert app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] == 10
+    assert app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] == 60
+    assert app_instance.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] == 120
+    assert app_instance.config["MAX_CONTENT_LENGTH"] == 16 * 1024 * 1024
 
 
 def test_login_page_sets_security_headers(app_instance):
@@ -26,8 +31,32 @@ def test_login_page_sets_security_headers(app_instance):
     assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert response.headers["Permissions-Policy"] == "camera=(), microphone=(), geolocation=()"
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+    assert response.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+    assert response.headers["Origin-Agent-Cluster"] == "?1"
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert "script-src 'self' 'unsafe-inline' https://cdn.socket.io" in response.headers["Content-Security-Policy"]
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["Pragma"] == "no-cache"
+
+
+def test_authenticated_app_routes_inherit_security_headers(app_instance, demo_seeded, auth_form_post):
+    client = app_instance.test_client()
+    response = auth_form_post(
+        client,
+        "/auth/login",
+        {"username": "demo_admin", "password": "password123"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+
+    dashboard = client.get("/dashboard")
+    assert dashboard.status_code == 200
+    assert dashboard.headers["X-Content-Type-Options"] == "nosniff"
+    assert dashboard.headers["X-Frame-Options"] == "SAMEORIGIN"
+    assert dashboard.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+    assert dashboard.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+    assert dashboard.headers["Origin-Agent-Cluster"] == "?1"
+    assert "default-src 'self'" in dashboard.headers["Content-Security-Policy"]
 
 
 def test_login_sets_session_cookie_with_security_attributes(app_instance, monkeypatch, auth_form_post):
@@ -149,3 +178,34 @@ def test_hr_documents_form_requires_valid_csrf(app_instance):
 
     assert missing.status_code == 400
     assert b"invalid csrf token" in missing.data
+
+
+def test_html_routes_render_safe_error_page(app_instance):
+    client = app_instance.test_client()
+    with client.session_transaction() as session:
+        session["user"] = {"user_id": 2, "username": "user"}
+        session["roles"] = ["USER"]
+
+    response = client.get("/system/timers")
+
+    assert response.status_code == 403
+    body = response.get_data(as_text=True)
+    assert "403 - Access denied" in body
+    assert "You do not have permission to access this resource." in body
+
+
+def test_api_routes_render_json_errors(app_instance):
+    client = app_instance.test_client()
+    with client.session_transaction() as session:
+        session["user"] = {"user_id": 2, "username": "user"}
+        session["roles"] = ["USER"]
+
+    response = client.get("/system/api/timers", headers={"Accept": "application/json"})
+
+    assert response.status_code == 403
+    assert response.is_json is True
+    assert response.get_json() == {
+        "status": "error",
+        "error": "access_denied",
+        "message": "You do not have permission to access this resource.",
+    }

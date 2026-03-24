@@ -1,4 +1,4 @@
-{% extends "layout.html" %}
+﻿{% extends "layout.html" %}
 
 {% block styles %}
 <link rel="stylesheet" href="/static/css/blocks/button.css">
@@ -17,7 +17,7 @@
         <div>
             <p class="legendary-page__eyebrow logbook__eyebrow">Contract & Governance</p>
             <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
-            <p class="legendary-page__lead logbook__subtitle">Visa hur projektets styrning och avtal hänger ihop med kund, portfölj, ansvar och ekonomisk uppföljning.</p>
+            <p class="legendary-page__lead logbook__subtitle">Visa hur projektets styrning och avtal hanger ihop med kund, portfolio, ansvar och ekonomisk uppfoljning.</p>
         </div>
         <div class="legendary-page__hero-actions logbook__actions">
             <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
@@ -30,10 +30,10 @@
     <section class="demo-guide" aria-label="Demo guide for project contract and governance">
         <p class="demo-guide__eyebrow">Demo guide</p>
         <h3 class="demo-guide__title">Visa styrning och kontrakt som egen projektdel</h3>
-        <p class="demo-guide__text">Använd den här vyn för att förklara att projektet inte bara består av planering och produktion, utan också av tydliga styrroller, kundkoppling och kontraktsram.</p>
+        <p class="demo-guide__text">Anvand den har vyn for att forklara att projektet inte bara bestar av planering och produktion, utan ocksa av tydliga styrroller, kundkoppling och kontraktsram.</p>
         <div class="demo-guide__actions">
             <a class="demo-guide__action" href="/project/{{ project.id }}/structure">Visa project structure</a>
-            <a class="demo-guide__action" href="/contracts">Visa hela avtalsportföljen</a>
+            <a class="demo-guide__action" href="/contracts">Visa hela avtalsportfolioen</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/budget">Visa finance</a>
         </div>
     </section>
@@ -49,7 +49,7 @@
         <div class="logbook-table">
             <div class="logbook-table__head">
                 <span>Roll</span>
-                <span>Ägare</span>
+                <span>Agare</span>
                 <span>Omfattning</span>
             </div>
             {% for row in governance %}
@@ -74,14 +74,91 @@
                 <span>Kund</span>
                 <span>Antal avtal</span>
                 <span>Aktiva/signerade</span>
-                <span>Totalt värde</span>
+                <span>Totalt varde</span>
+                <span>Open decisions</span>
             </div>
             <div class="logbook-table__row">
                 <span>{{ corporate_context.customer_company or "-" }}</span>
                 <span>{{ contract_summary.contracts }}</span>
                 <span>{{ contract_summary.active }}</span>
                 <span>{{ contract_summary.value }}</span>
+                <span>{{ contract_summary.open_decisions }}</span>
             </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Decision</p>
+                <h3 class="logbook-card__title">Registrera contract decision</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/contract">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Decision</span>
+                    <input name="title" required placeholder="Exempel: Godkann release av huvudavtal for etapp 2">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending approval</option>
+                        <option>In review</option>
+                        <option>Open</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Agare</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Due date</span>
+                    <input name="due_date" placeholder="YYYY-MM-DD">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Impact</span>
+                <textarea name="impact" rows="2" placeholder="Vilken effekt far beslutet pa governance, leverans eller approval-flode?"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara decision</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Contract Decisions</p>
+                <h3 class="logbook-card__title">Manuella governance- och kontraktsbeslut</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Decision</span>
+                <span>Status</span>
+                <span>Agare</span>
+                <span>Impact</span>
+            </div>
+            {% for row in contract_decisions[:5] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.title }}{% if row.due_date %}<br>Due: {{ row.due_date }}{% endif %}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.impact or "-" }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Contract decisions</p>
+                <h4 class="empty-state__title">Inga contract decisions an</h4>
+                <p class="empty-state__text">Registrera beslut har for att visa att contract-slicen ar muterbar och driver signaler i reporting.</p>
+            </div>
+            {% endfor %}
         </div>
     </section>
 
@@ -98,7 +175,7 @@
                 <span>Typ</span>
                 <span>Status</span>
                 <span>Period</span>
-                <span>Värde</span>
+                <span>Varde</span>
             </div>
             {% for contract in contracts %}
             <div class="logbook-table__row">
@@ -111,8 +188,8 @@
             {% else %}
             <div class="empty-state">
                 <p class="empty-state__eyebrow">Contract</p>
-                <h4 class="empty-state__title">Inga relaterade avtal ännu</h4>
-                <p class="empty-state__text">Koppla projektet till ett klient- eller bolagsavtal för att ge governance- och kontraktsdelen verklig enterprise-form.</p>
+                <h4 class="empty-state__title">Inga relaterade avtal an</h4>
+                <p class="empty-state__text">Koppla projektet till ett klient- eller bolagsavtal for att ge governance- och kontraktsdelen verklig enterprise-form.</p>
             </div>
             {% endfor %}
         </div>

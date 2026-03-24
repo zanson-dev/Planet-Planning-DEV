@@ -18,6 +18,13 @@ def _login_admin(client, auth_form_post) -> None:
 def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
     client = app_instance.test_client()
     _login_admin(client, auth_form_post)
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     roles_page = client.get("/admin/roles")
     assert roles_page.status_code == 200
@@ -34,6 +41,9 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
     payload = create_role.get_json()
     assert payload["status"] == "success"
     assert payload["role"]["role_name"] == "DEMO_TEST_ROLE"
+    assert events[-1]["event_type"] == "admin.mutation"
+    assert events[-1]["message"] == "role.create"
+    assert events[-1]["payload"]["role_name"] == "DEMO_TEST_ROLE"
 
     missing_csrf = client.post(
         "/admin/roles/create",
@@ -42,6 +52,8 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
     )
     assert missing_csrf.status_code == 400
     assert missing_csrf.get_json()["message"] == "invalid csrf token"
+    assert events[-1]["event_type"] == "security.csrf_rejected"
+    assert events[-1]["payload"]["scope"] == "admin.admin_roles"
 
     users_page = client.get("/admin/users")
     assert users_page.status_code == 200
@@ -60,6 +72,13 @@ def test_admin_roles_fetch_create_and_users_page(app_instance, demo_seeded, auth
 def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
     client = app_instance.test_client()
     _login_admin(client, auth_form_post)
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
 
     with sqlite3.connect(demo_data.DB_FILE) as conn:
         row = conn.execute("SELECT user_id FROM user WHERE username = ?", ("demo_admin",)).fetchone()
@@ -77,6 +96,9 @@ def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seed
     payload = update_user.get_json()
     assert payload["status"] == "success"
     assert payload["username"] == "demo_admin"
+    assert events[-1]["event_type"] == "admin.mutation"
+    assert events[-1]["message"] == "user.update"
+    assert events[-1]["payload"]["username"] == "demo_admin"
 
     short_password = client.post(
         f"/admin/users/{user_id}/password",
@@ -87,3 +109,43 @@ def test_admin_users_fetch_update_rejects_short_password(app_instance, demo_seed
     payload = short_password.get_json()
     assert payload["status"] == "error"
     assert payload["message"] == "password too short"
+
+
+def test_admin_fetch_mutations_are_rate_limited_and_logged(app_instance, demo_seeded, auth_form_post, page_csrf_headers):
+    app_instance.config["REQUEST_THROTTLE_MAX_ATTEMPTS"] = 1
+    app_instance.config["REQUEST_THROTTLE_WINDOW_SECONDS"] = 60
+    app_instance.config["REQUEST_THROTTLE_LOCKOUT_SECONDS"] = 60
+
+    client = app_instance.test_client()
+    _login_admin(client, auth_form_post)
+    events = []
+
+    class LoggerStub:
+        def log_event(self, **kwargs):
+            events.append(kwargs)
+
+    app_instance.extensions["app_logger"] = LoggerStub()
+
+    fetch_headers = {"X-Requested-With": "fetch", **page_csrf_headers(client, "/admin/roles")}
+
+    first = client.post(
+        "/admin/roles/create",
+        data={"role_name": "THROTTLE_ROLE", "role_description": "Rate limited"},
+        headers=fetch_headers,
+    )
+    assert first.status_code == 200
+
+    blocked = client.post(
+        "/admin/roles/create",
+        data={"role_name": "THROTTLE_ROLE_2", "role_description": "Rate limited"},
+        headers=fetch_headers,
+    )
+    assert blocked.status_code == 429
+    assert blocked.headers["Retry-After"].isdigit()
+    assert blocked.get_json()["message"] == "rate limit exceeded"
+    assert events[-1]["event_type"] == "security.request_throttled"
+    assert events[-1]["payload"]["bucket"] == "admin.roles.create"
+
+    with sqlite3.connect(demo_data.DB_FILE) as conn:
+        conn.execute("DELETE FROM role WHERE role_name = ?", ("THROTTLE_ROLE",))
+        conn.commit()

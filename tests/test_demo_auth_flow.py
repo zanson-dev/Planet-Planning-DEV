@@ -35,6 +35,11 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Börja i projektlistan".encode("utf-8") in protected.data
     assert "Välj ett seedat projekt".encode("utf-8") in protected.data
 
+    assert "PPP context actions (safe)".encode("utf-8") in protected.data
+    assert b"data-action=\"ppp_summarize\"" in protected.data
+    assert b"data-action=\"ppp_risks\"" in protected.data
+    assert b"data-action=\"ppp_checklist\"" in protected.data
+
     with sqlite3.connect(demo_data.DB_FILE) as conn:
         row = conn.execute(
             "SELECT project_id FROM project WHERE project LIKE 'DEMO -%' ORDER BY project_id ASC LIMIT 1"
@@ -52,8 +57,13 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "A-101 Plan 01 Samordning".encode("utf-8") in project_details.data
     assert "Autodesk ACC-motsvarighet".encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/structure"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/corporate"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/contract"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/procurement"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/production"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/quality"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/risks"'.encode("utf-8") in project_details.data
+    assert f'href="/project/{project_id}/wbs"'.encode("utf-8") in project_details.data
     assert f'href="/project/{project_id}/documents"'.encode("utf-8") in project_details.data
 
     project_structure = client.get(f"/project/{project_id}/structure")
@@ -64,6 +74,23 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Relaterade avtal".encode("utf-8") in project_structure.data
     assert "Building Sweden".encode("utf-8") in project_structure.data
     assert "DEMO Ramavtal VS installation".encode("utf-8") in project_structure.data
+    assert f'href="/project/{project_id}/corporate"'.encode("utf-8") in project_structure.data
+    assert f'href="/project/{project_id}/wbs"'.encode("utf-8") in project_structure.data
+
+    project_corporate = client.get(f"/project/{project_id}/corporate")
+    assert project_corporate.status_code == 200
+    assert "Affärskontext".encode("utf-8") in project_corporate.data
+    assert "Bolags- och portföljhierarki".encode("utf-8") in project_corporate.data
+    assert "Hur portföljen knyter an till projektets andra ytor".encode("utf-8") in project_corporate.data
+    assert "Residential Portfolio".encode("utf-8") in project_corporate.data
+    assert "Business Area Manager".encode("utf-8") in project_corporate.data
+
+    project_wbs = client.get(f"/project/{project_id}/wbs")
+    assert project_wbs.status_code == 200
+    assert "Nedbrytningsöversikt".encode("utf-8") in project_wbs.data
+    assert "Fas, delområde, work package och aktivitet".encode("utf-8") in project_wbs.data
+    assert "Tid och utförande per paket".encode("utf-8") in project_wbs.data
+    assert "WP-01".encode("utf-8") in project_wbs.data
 
     project_contract = client.get(f"/project/{project_id}/contract")
     assert project_contract.status_code == 200
@@ -78,6 +105,23 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Projektets procurementyta".encode("utf-8") in project_procurement.data
     assert "DEMO Incoming Pending Leverantor AB".encode("utf-8") in project_procurement.data
     assert "Awaiting project approval and account mapping".encode("utf-8") in project_procurement.data
+    assert "Inköpsordrar och release".encode("utf-8") in project_procurement.data
+    assert "UE och produktionskoppling".encode("utf-8") in project_procurement.data
+    assert "ÄTA och ändringsstyrning".encode("utf-8") in project_procurement.data
+    assert "ATA-2403".encode("utf-8") in project_procurement.data
+    assert "PO-2401".encode("utf-8") in project_procurement.data
+
+    project_production = client.get(f"/project/{project_id}/production")
+    assert project_production.status_code == 200
+    assert "Produktionsöversikt".encode("utf-8") in project_production.data
+    assert "Dagliga produktionsrapporter".encode("utf-8") in project_production.data
+    assert "Utförande och kontroll".encode("utf-8") in project_production.data
+    assert "Produktionsflöden".encode("utf-8") in project_production.data
+    assert "Daglig produktionskontroll".encode("utf-8") in project_production.data
+    assert "3.5h logged".encode("utf-8") in project_production.data
+    assert "Mobile companion i produktionen".encode("utf-8") in project_production.data
+    assert "Work order assigned".encode("utf-8") in project_production.data
+    assert "Time entry created".encode("utf-8") in project_production.data
 
     project_resources = client.get(f"/project/{project_id}/resources")
     assert project_resources.status_code == 200
@@ -86,11 +130,45 @@ def test_demo_seeded_login_flow_reaches_protected_project_view(app_instance, dem
     assert "Tower Crane KC-12".encode("utf-8") in project_resources.data
     assert "VS installation package".encode("utf-8") in project_resources.data
 
+    project_risks = client.get(f"/project/{project_id}/risks")
+    assert project_risks.status_code == 200
+    assert "Risköversikt".encode("utf-8") in project_risks.data
+    assert "Projektets riskregister".encode("utf-8") in project_risks.data
+    assert "Triggers & Mitigations".encode("utf-8") in project_risks.data
+    assert "Risksignaler från projektets andra ytor".encode("utf-8") in project_risks.data
+    assert "Kabelomdragning kan ge ÄTA och tidplanstapp".encode("utf-8") in project_risks.data
+    assert "PO-2402 väntar på approval och account mapping".encode("utf-8") in project_risks.data
+
+    project_reporting = client.get(f"/project/{project_id}/reporting")
+    assert project_reporting.status_code == 200
+    assert "Projekt-KPI:er".encode("utf-8") in project_reporting.data
+    assert "Väntande beslut".encode("utf-8") in project_reporting.data
+    assert "Senaste aktivitet".encode("utf-8") in project_reporting.data
+    assert "Project Command Center".encode("utf-8") in project_reporting.data
+    assert "Incoming invoice approval".encode("utf-8") in project_reporting.data
+    assert "3.5h logged on extra cable routing".encode("utf-8") in project_reporting.data
+
+    project_quality = client.get(f"/project/{project_id}/quality")
+    assert project_quality.status_code == 200
+    assert "Quality & Safety".encode("utf-8") in project_quality.data
+    assert "Kvalitetsöversikt".encode("utf-8") in project_quality.data
+    assert "Aktiva kvalitetsärenden".encode("utf-8") in project_quality.data
+    assert "Avvikelser och korrigerande åtgärder".encode("utf-8") in project_quality.data
+
+    project_time = client.get(f"/project/{project_id}/time")
+    assert project_time.status_code == 200
+    assert "Mobile companion i tidflödet".encode("utf-8") in project_time.data
+    assert "Work order assigned".encode("utf-8") in project_time.data
+    assert "Time entry created".encode("utf-8") in project_time.data
+
     project_documents = client.get(f"/project/{project_id}/documents")
     assert project_documents.status_code == 200
     assert "Revisioner och approvals".encode("utf-8") in project_documents.data
     assert "Produktionsgodkand av projektledning".encode("utf-8") in project_documents.data
     assert "Samgranskad med installation och VS".encode("utf-8") in project_documents.data
     assert "Revisionslogg".encode("utf-8") in project_documents.data
+    assert "Ritningar, modeller och arbetsdokument".encode("utf-8") in project_documents.data
+    assert "Approval gates och release-steg".encode("utf-8") in project_documents.data
+    assert "Production release".encode("utf-8") in project_documents.data
     assert "Godkand for produktion efter platsmote".encode("utf-8") in project_documents.data
     assert "Koppling till genomförande".encode("utf-8") in project_documents.data

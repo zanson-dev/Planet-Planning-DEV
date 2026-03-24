@@ -1,0 +1,284 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/blocks/button.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-grid.css">
+<link rel="stylesheet" href="/static/css/blocks/layout-section.css">
+<link rel="stylesheet" href="/static/css/blocks/wrapper.css">
+<link rel="stylesheet" href="/static/css/blocks/utils.css">
+<link rel="stylesheet" href="/static/css/blocks/logbook.css">
+<link rel="stylesheet" href="/static/css/blocks/demo-guide.css">
+<link rel="stylesheet" href="/static/css/blocks/empty-state.css">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper wrapper--full legendary-page legendary-reveal logbook">
+    <section class="legendary-page__hero logbook__header">
+        <div>
+            <p class="legendary-page__eyebrow logbook__eyebrow">Reporting</p>
+            <h2 class="legendary-page__title logbook__title">{{ project.project }}</h2>
+            <p class="legendary-page__lead logbook__subtitle">Project Command Center för KPI:er, senaste aktivitet, väntande godkännanden och rapporthistorik.</p>
+        </div>
+        <div class="legendary-page__hero-actions logbook__actions">
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/structure">Till structure</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/quality">Till quality</a>
+            <a class="btn btn--secondary" href="/dashboards">Till dashboards</a>
+        </div>
+    </section>
+
+    {% if demo_mode.enabled %}
+    <section class="demo-guide" aria-label="Demo guide for project reporting">
+        <p class="demo-guide__eyebrow">Demo guide</p>
+        <h3 class="demo-guide__title">Visa projektets command center</h3>
+        <p class="demo-guide__text">Använd den här ytan för att visa hur ekonomi, tidplan, kvalitet, procurement och dokument flödar samman till en operativ ledningsvy.</p>
+        <div class="demo-guide__actions">
+            <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/quality">Visa quality & safety</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/documents">Visa documents</a>
+            <a class="demo-guide__action" href="/dashboards">Visa dashboards</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">KPIs</p>
+                <h3 class="logbook-card__title">Projekt-KPI:er</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>KPI</span>
+                <span>Värde</span>
+                <span>Signal</span>
+            </div>
+            {% for row in kpis %}
+            <div class="logbook-table__row">
+                <span>{{ row.label }}</span>
+                <span>{{ row.value }}</span>
+                <span>{{ row.detail }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Pending Approvals</p>
+                <h3 class="logbook-card__title">Väntande beslut</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Flöde</span>
+                <span>Ägare</span>
+                <span>Status</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in pending_approvals %}
+            <div class="logbook-table__row">
+                <span>{{ row.item }}</span>
+                <span>{{ row.owner }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.next_step }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Execution Readiness</p>
+                <h3 class="logbook-card__title">Release- och genomförandeberedskap</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Ström</span>
+                <span>Status</span>
+                <span>Signal</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in readiness %}
+            <div class="logbook-table__row">
+                <span>{{ row.stream }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.signal }}</span>
+                <span>{{ row.next_step }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Reporting Signal</p>
+                <h3 class="logbook-card__title">Registrera manuell command-center-signal</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/reporting">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Stream</span>
+                    <input name="stream" value="Project command center">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Title</span>
+                    <input name="title" required placeholder="Exempel: Weekly command review pending">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Watching</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Next step</span>
+                    <input name="next_step" value="Review in reporting forum">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project reporting / Manual signal">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Impact</span>
+                <textarea name="impact" rows="2" placeholder="Hur signalen påverkar command center och uppföljning"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara reporting-signal</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Reporting Signals</p>
+                <h3 class="logbook-card__title">Manuella command-center-signaler</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Stream</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Signal</span>
+            </div>
+            {% for row in reporting_signals[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.stream or "-" }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.title or "-" }}{% if row.next_step %}<br>{{ row.next_step }}{% endif %}{% if row.impact %}<br>{{ row.impact }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Reporting signals</p>
+                <h4 class="empty-state__title">Inga reporting-signaler än</h4>
+                <p class="empty-state__text">Registrera en manuell signal för att göra reporting-slicen praktiskt muterbar.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Field Handoff</p>
+                <h3 class="logbook-card__title">Mobile companion till webbuppföljning</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Steg</span>
+                <span>Status</span>
+                <span>Detalj</span>
+            </div>
+            {% for row in mobile_handoff %}
+            <div class="logbook-table__row">
+                <span>{{ row.step }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.detail }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Field handoff</p>
+                <h4 class="empty-state__title">Inget mobilt handoff ännu</h4>
+                <p class="empty-state__text">När mobile companion-flödet är aktivt ska arbetsorder och tidposter speglas här som del av projektets command center.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Recent Activity</p>
+                <h3 class="logbook-card__title">Senaste aktivitet</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Datum</span>
+                <span>Ström</span>
+                <span>Händelse</span>
+                <span>Effekt</span>
+            </div>
+            {% for row in recent_activity %}
+            <div class="logbook-table__row">
+                <span>{{ row.when }}</span>
+                <span>{{ row.stream }}</span>
+                <span>{{ row.title }}</span>
+                <span>{{ row.impact }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Recent activity</p>
+                <h4 class="empty-state__title">Ingen rapporthistorik ännu</h4>
+                <p class="empty-state__text">Aktivitet från tid, dokument, quality och procurement ska sammanfattas här som ledningssignal.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">History</p>
+                <h3 class="logbook-card__title">Rapporthistorik</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Fas</span>
+                <span>Signal</span>
+                <span>Källa</span>
+            </div>
+            {% for row in history %}
+            <div class="logbook-table__row">
+                <span>{{ row.period }}</span>
+                <span>{{ row.signal }}</span>
+                <span>{{ row.source }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

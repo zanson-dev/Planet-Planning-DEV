@@ -165,6 +165,17 @@
             <svg class="hi-icon" aria-hidden="true"><use href="#hi-delete"></use></svg>
             <span>Ta bort</span>
         </button>
+        <div class="project-context-menu__divider" role="separator"></div>
+        <p class="project-context-menu__label">PPP context actions (safe)</p>
+        <button data-action="ppp_summarize" title="PPP: Sammanfatta projekt" aria-label="PPP: Sammanfatta projekt" onclick="projectContextAction('ppp_summarize')">
+            <span>PPP: Sammanfatta projekt</span>
+        </button>
+        <button data-action="ppp_risks" title="PPP: Identifiera risker" aria-label="PPP: Identifiera risker" onclick="projectContextAction('ppp_risks')">
+            <span>PPP: Identifiera risker</span>
+        </button>
+        <button data-action="ppp_checklist" title="PPP: Skapa checklista" aria-label="PPP: Skapa checklista" onclick="projectContextAction('ppp_checklist')">
+            <span>PPP: Skapa checklista</span>
+        </button>
     </div>
     </section>
 </div>

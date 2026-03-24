@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block title %}{{ error_code }} - {{ error_title }}{% endblock %}
+{% block content %}
+<section class="ops-shell">
+  <div class="ops-shell__hero">
+    <span class="ops-shell__eyebrow">Security baseline</span>
+    <h1>{{ error_code }} - {{ error_title }}</h1>
+    <p>{{ error_message }}</p>
+  </div>
+  <div class="ops-shell__panel">
+    <p>This response was handled by the application safety layer.</p>
+  </div>
+</section>
+{% endblock %}

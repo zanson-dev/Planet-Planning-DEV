@@ -229,7 +229,9 @@ document.querySelectorAll('.inline-input').forEach(function(input) {
 });
 
 async function cleanupBudget() {
-  const res = await fetch(`/project/{{ project.id }}/budget/cleanup`, { method: "POST" });
+  const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
+  const headers = token ? { "X-CSRF-Token": token } : {};
+  const res = await fetch(`/project/{{ project.id }}/budget/cleanup`, { method: "POST", headers });
   if (res.ok) {
     window.location.reload();
   } else {
@@ -238,7 +240,9 @@ async function cleanupBudget() {
 }
 
 async function restoreBudgetDefaults() {
-  const res = await fetch(`/project/{{ project.id }}/budget/restore`, { method: "POST" });
+  const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
+  const headers = token ? { "X-CSRF-Token": token } : {};
+  const res = await fetch(`/project/{{ project.id }}/budget/restore`, { method: "POST", headers });
   if (res.ok) {
     window.location.reload();
   } else {

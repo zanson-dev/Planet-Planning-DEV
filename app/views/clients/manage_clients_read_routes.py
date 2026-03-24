@@ -1,10 +1,45 @@
 from __future__ import annotations
 
-from flask import Response, render_template, request
+from flask import Response, current_app, request, session, render_template
 
 from utils.auth import login_required
 from utils.decorators import require_permission
+from utils.request_throttle import consume_request_throttle
 from views.clients import manage_clients_views as base
+
+
+def _check_export_throttle(bucket: str) -> Response | None:
+    user = session.get("user") or {}
+    actor = str(user.get("username") or user.get("user_id") or "anonymous")
+    outcome = consume_request_throttle(
+        current_app,
+        bucket=bucket,
+        actor=actor,
+        remote_addr=request.remote_addr,
+        max_attempts=int(current_app.config.get("REQUEST_THROTTLE_MAX_ATTEMPTS") or 10),
+        window_seconds=int(current_app.config.get("REQUEST_THROTTLE_WINDOW_SECONDS") or 60),
+        lockout_seconds=int(current_app.config.get("REQUEST_THROTTLE_LOCKOUT_SECONDS") or 120),
+    )
+    if outcome["allowed"]:
+        return None
+    logger = current_app.extensions.get("app_logger")
+    if logger:
+        uid = user.get("user_id") or user.get("id")
+        logger.log_event(
+            event_type="security.request_throttled",
+            level="warning",
+            actor_user_id=int(uid) if uid else None,
+            request_id=None,
+            route=request.path,
+            method=request.method,
+            status_code=429,
+            duration_ms=None,
+            ip=request.remote_addr,
+            user_agent=request.headers.get("User-Agent"),
+            message="rate_limit_exceeded",
+            payload={"bucket": bucket, "retry_after": outcome["retry_after"]},
+        )
+    return Response("rate limit exceeded", status=429, headers={"Retry-After": str(outcome["retry_after"])})
 
 
 @base.manage_clients_bp.route("/contracts", methods=["GET"])
@@ -84,6 +119,9 @@ def client_reports_view():
 @base.manage_clients_bp.route("/clients/reports/export.csv", methods=["GET"])
 @require_permission("CLIENT_REPORT_EXPORT")
 def client_reports_export_csv():
+    throttled = _check_export_throttle("clients.reports.export")
+    if throttled:
+        return throttled
     client_id = base._crm_manage_query_service()._to_int(request.args.get("client_id"))
     stage = (request.args.get("stage") or "").strip() or None
     return Response(

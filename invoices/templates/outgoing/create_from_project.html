@@ -69,6 +69,10 @@
         <label class="inv-label">Notes</label>
         <textarea class="inv-input inv-textarea" name="notes" rows="3"></textarea>
 
+        {% if session.get("user") %}
+          <p class="inv-muted">Operator: {{ session.get("user", {}).get("username") }}{% if session.get("roles") %} ({{ session.get("roles")[0] }}){% endif %}</p>
+        {% endif %}
+
         <div class="inv-split">
           <div>
             <h3 class="inv-subtitle">Tasks</h3>
@@ -90,7 +94,14 @@
               {% for te in time_entries %}
                 <label class="inv-check">
                   <input type="checkbox" name="time_entry_id" value="{{ te.id }}" checked>
-                  <span>{{ te.entry_date }} — {{ te.user_name }} — {{ te.hours }}h — {{ te.task_name }}</span>
+                  <span>
+                    {{ te.entry_date }} — {{ te.user_name }}
+                    {% if te.role_names %}({{ te.role_names }}){% endif %}
+                    — {{ te.hours }}h
+                    {% if te.hourly_rate is not none %} — {{ '%.2f'|format(te.hourly_rate) }} SEK/h{% endif %}
+                    {% if te.line_total is not none %} — {{ '%.2f'|format(te.line_total) }} SEK{% endif %}
+                    — {{ te.task_name }}
+                  </span>
                 </label>
               {% else %}
                 <div class="inv-empty">No time entries.</div>
@@ -107,4 +118,3 @@
     {% endif %}
   </div>
 {% endblock %}
-

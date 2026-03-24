@@ -99,6 +99,22 @@
                 {% endfor %}
             </div>
         </section>
+
+        <section class="main-page__panel ops-shell__surface ops-shell__surface--padded">
+            <p class="main-page__panel-eyebrow">Integration Narrative</p>
+            <h3 class="main-section__title">Från ERP till produktion och BI</h3>
+            <div class="main-section__content">
+                {% for row in integration_story or [] %}
+                <div class="main-section__item">
+                    <a href="{{ row.href }}" class="main-section__link">{{ row.platform }}: {{ row.label }}</a>
+                    <span class="main-section__date">Status: {{ row.status }}</span>
+                    <p class="main-page__quick-text" style="margin-top:6px;">{{ row.detail }}</p>
+                </div>
+                {% else %}
+                <p class="main-section__empty">Ingen integrationsberättelse tillgänglig ännu.</p>
+                {% endfor %}
+            </div>
+        </section>
     </div>
 </section>
 {% endblock %}

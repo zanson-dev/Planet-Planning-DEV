@@ -60,6 +60,163 @@
                 <span>{{ summary.value }}</span>
             </div>
         </div>
+        <div class="logbook-table" style="margin-top:1rem;">
+            <div class="logbook-table__head">
+                <span>Purchase orders</span>
+                <span>UE</span>
+                <span>ÄTA / Change</span>
+                <span>ÄTA-värde</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.purchase_orders }}</span>
+                <span>{{ summary.subcontractors }}</span>
+                <span>{{ summary.change_orders }}</span>
+                <span>{{ summary.change_value }}</span>
+            </div>
+        </div>
+        <div class="logbook-table" style="margin-top:1rem;">
+            <div class="logbook-table__head">
+                <span>Supplier signals</span>
+                <span>Open signals</span>
+                <span>Flow</span>
+                <span>Use</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.supplier_signals }}</span>
+                <span>{{ summary.open_supplier_signals }}</span>
+                <span>Supplier / UE alignment</span>
+                <span>Procurement -> reporting</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Change</p>
+                <h3 class="logbook-card__title">Registrera ÄTA / change order</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/procurement">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Referens</span>
+                    <input name="reference" placeholder="Exempel: CO-2501">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Titel</span>
+                    <input name="title" required placeholder="Exempel: Tillägg montage i zon C">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Källa</span>
+                    <input name="source" value="Project / Change">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>draft</option>
+                        <option>customer_approved</option>
+                        <option>priced</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Värde</span>
+                    <input name="value" type="number" step="0.01" placeholder="0.00">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Ekonomisk effekt</span>
+                <textarea name="impact" rows="2" placeholder="Exempel: Pending customer pricing and margin review"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara change order</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Supplier Signal</p>
+                <h3 class="logbook-card__title">Registrera supplier/UE-signal</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/procurement/supplier">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Supplier / UE</span>
+                    <input name="supplier" required placeholder="Exempel: VentPartner AB">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Signaltyp</span>
+                    <input name="signal_type" value="Supplier alignment">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Watching</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Procurement Lead">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project procurement / Supplier signal">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Next step</span>
+                <input name="next_step" value="Review in supplier forum">
+            </label>
+            <label class="logbook-form__field">
+                <span>Impact</span>
+                <textarea name="impact" rows="2" placeholder="Exempel: Låser montageordning i etapp 2 tills avrop är bekräftat"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara supplier-signal</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Supplier Signals</p>
+                <h3 class="logbook-card__title">Supplier- och UE-alignment</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Aktör</span>
+                <span>Signal</span>
+                <span>Status</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in supplier_signals[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.supplier or "-" }}</span>
+                <span>{{ row.signal_type or "-" }}{% if row.impact %}<br>{{ row.impact }}{% endif %}</span>
+                <span>{{ row.status or "-" }}{% if row.owner %}<br>{{ row.owner }}{% endif %}</span>
+                <span>{{ row.next_step or "-" }}{% if row.source %}<br>{{ row.source }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Supplier signals</p>
+                <h4 class="empty-state__title">Inga supplier-signaler än</h4>
+                <p class="empty-state__text">Registrera en supplier/UE-signal för att göra procurement-spåret mer komplett än bara change orders.</p>
+            </div>
+            {% endfor %}
+        </div>
     </section>
 
     <section class="legendary-panel logbook-card">
@@ -94,6 +251,111 @@
                 <p class="empty-state__eyebrow">Procurement</p>
                 <h4 class="empty-state__title">Inga leverantörer eller UE ännu</h4>
                 <p class="empty-state__text">Lägg till leverantörer, UE eller inköpsordrar för att visa procurement som egen projektdel i enterprise-strukturen.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Purchase Orders</p>
+                <h3 class="logbook-card__title">Inköpsordrar och release</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>PO</span>
+                <span>Leverantör</span>
+                <span>Paket</span>
+                <span>Status</span>
+                <span>Värde</span>
+                <span>Koppling</span>
+            </div>
+            {% for row in purchase_orders %}
+            <div class="logbook-table__row">
+                <span>{{ row.reference }}</span>
+                <span>{{ row.supplier }}</span>
+                <span>{{ row.package }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.value }}</span>
+                <span>{{ row.linked_flow }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Purchase orders</p>
+                <h4 class="empty-state__title">Inga inköpsordrar ännu</h4>
+                <p class="empty-state__text">Lägg till PO-release och orderkoppling för att visa procurement som styrt inköpsflöde.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Subcontractors</p>
+                <h3 class="logbook-card__title">UE och produktionskoppling</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>UE</span>
+                <span>Disciplin</span>
+                <span>Avtal</span>
+                <span>Status</span>
+                <span>Scope</span>
+                <span>Nästa steg</span>
+            </div>
+            {% for row in subcontractors %}
+            <div class="logbook-table__row">
+                <span>{{ row.name }}</span>
+                <span>{{ row.discipline }}</span>
+                <span>{{ row.contract_ref }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.scope }}</span>
+                <span>{{ row.next_step }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Subcontractors</p>
+                <h4 class="empty-state__title">Ingen UE-kedja ännu</h4>
+                <p class="empty-state__text">Koppla underentreprenörer till projektpaket och plan för att visa UE-spåret tydligare.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Change Orders</p>
+                <h3 class="logbook-card__title">ÄTA och ändringsstyrning</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Ref</span>
+                <span>ÄTA / Change</span>
+                <span>Källa</span>
+                <span>Status</span>
+                <span>Värde</span>
+                <span>Ekonomisk effekt</span>
+            </div>
+            {% for row in change_orders %}
+            <div class="logbook-table__row">
+                <span>{{ row.reference }}</span>
+                <span>{{ row.title }}</span>
+                <span>{{ row.source }}</span>
+                <span>{{ row.status }}</span>
+                <span>{{ row.value }}</span>
+                <span>{{ row.impact }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Change orders</p>
+                <h4 class="empty-state__title">Inga ÄTA ännu</h4>
+                <p class="empty-state__text">Visa ÄTA ovanpå avvikelse- och ekonomiflödet för att få ett komplett återflöde mot projektstyrningen.</p>
             </div>
             {% endfor %}
         </div>

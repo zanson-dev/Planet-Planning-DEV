@@ -117,6 +117,7 @@ def test_demo_admin_can_map_detected_project_account_to_pending_incoming_workflo
         data={
             "team_leader_user_id": str(user_id),
             "project_manager_user_id": str(user_id),
+            "csrf_token": csrf_token,
         },
         follow_redirects=True,
     )

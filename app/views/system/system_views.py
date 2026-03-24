@@ -5,6 +5,7 @@ from services.system_mutation_service import SystemMutationService
 from services.system_query_service import SystemQueryService
 from utils.auth import login_required
 from utils.csrf import validate_csrf
+from utils.decorators import log_role_denied
 
 
 system_bp = Blueprint("system", __name__, url_prefix="/system")
@@ -13,6 +14,7 @@ system_bp = Blueprint("system", __name__, url_prefix="/system")
 def _ensure_admin():
     roles = user_roles()
     if "ADMIN" not in roles:
+        log_role_denied(required_roles=["ADMIN"], gate="system.admin")
         abort(403)
 
 

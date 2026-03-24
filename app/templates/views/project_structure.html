@@ -21,10 +21,16 @@
         </div>
         <div class="legendary-page__hero-actions logbook__actions">
             <a class="btn btn--secondary" href="/project/{{ project.id }}/details">Till projektdetalj</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/corporate">Till corporate</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/contract">Till contract</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/procurement">Till procurement</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/production">Till production</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/resources">Till resources</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/risks">Till risks</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/quality">Till quality</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/reporting">Till reporting</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/schedule">Till planning</a>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/wbs">Till WBS</a>
             <a class="btn btn--secondary" href="/project/{{ project.id }}/documents">Till documents</a>
         </div>
     </section>
@@ -41,9 +47,15 @@
         </ol>
         <div class="demo-guide__actions">
             <a class="demo-guide__action" href="/project/{{ project.id }}/contract">Visa contract & governance</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/corporate">Visa corporate context</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/procurement">Visa procurement</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/production">Visa production</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/resources">Visa resources</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/risks">Visa risks</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/quality">Visa quality & safety</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/reporting">Visa reporting</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/schedule">Visa planning</a>
+            <a class="demo-guide__action" href="/project/{{ project.id }}/wbs">Visa WBS</a>
             <a class="demo-guide__action" href="/project/{{ project.id }}/documents">Visa documents</a>
             <a class="demo-guide__action" href="/contracts">Visa relaterade avtal</a>
         </div>
@@ -56,6 +68,7 @@
                 <p class="logbook-card__eyebrow">Corporate Context</p>
                 <h3 class="logbook-card__title">Bolagsnivå och portfölj</h3>
             </div>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/corporate">Öppna corporate</a>
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">
@@ -94,9 +107,220 @@
             {% for row in command_structure %}
             <div class="logbook-table__row">
                 <span>{{ row.domain }}</span>
-                <span>{{ row.owner }}</span>
-                <span>{{ row.status }}</span>
+                <span>{{ row.owner }}{% if row.override_note %}<br><small>{{ row.override_note }}</small>{% endif %}</span>
+                <span>{{ row.status }}{% if row.override_source %}<br><small>{{ row.override_source }}</small>{% endif %}</span>
                 <span><a href="{{ row.destination }}">{{ row.destination }}</a></span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Command Summary</p>
+                <h3 class="logbook-card__title">Command-signaler i projektstyrningen</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Domäner</span>
+                <span>Signals</span>
+                <span>Open signals</span>
+                <span>Ownership overrides</span>
+                <span>Overridden domains</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ command_structure|length }}</span>
+                <span>{{ summary.command_signals }}</span>
+                <span>{{ summary.open_command_signals }}</span>
+                <span>{{ summary.command_overrides }}</span>
+                <span>{{ summary.command_domains_overridden }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Command Signal</p>
+                <h3 class="logbook-card__title">Registrera command-signal</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/structure/command">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Domain</span>
+                    <select name="domain">
+                        <option>Governance</option>
+                        <option>Contract</option>
+                        <option>Finance</option>
+                        <option>Planning</option>
+                        <option>Procurement</option>
+                        <option>Production</option>
+                        <option>Quality & Safety</option>
+                        <option>Documents & Drawings</option>
+                        <option>Resources</option>
+                        <option>Risks</option>
+                        <option>Reporting</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Signal</span>
+                    <input name="title" required placeholder="Exempel: Ownership needed for next planning release">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Destination</span>
+                    <input name="destination" value="/project/{{ project.id }}/reporting">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project structure / Command">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Next step</span>
+                <textarea name="next_step" rows="2" placeholder="Vilket nästa steg krävs för att stänga signalen?"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara signal</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Command Signals</p>
+                <h3 class="logbook-card__title">Aktiva signaler i command structure</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Domain</span>
+                <span>Signal</span>
+                <span>Status</span>
+                <span>Owner</span>
+            </div>
+            {% for row in command_signals[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.domain or "-" }}</span>
+                <span><strong>{{ row.title }}</strong>{% if row.next_step %}<br>{{ row.next_step }}{% endif %}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}{% if row.destination %}<br>{{ row.destination }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Command signals</p>
+                <h4 class="empty-state__title">Inga command-signaler an</h4>
+                <p class="empty-state__text">Registrera en command-signal for att visa att structure-slicen ar muterbar och driver reporting.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Ownership Override</p>
+                <h3 class="logbook-card__title">Sätt owner/status per command-domän</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/structure/owner">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Domain</span>
+                    <select name="domain">
+                        <option>Governance</option>
+                        <option>Contract</option>
+                        <option>Finance</option>
+                        <option>Planning</option>
+                        <option>Procurement</option>
+                        <option>Production</option>
+                        <option>Quality & Safety</option>
+                        <option>Documents & Drawings</option>
+                        <option>Resources</option>
+                        <option>Risks</option>
+                        <option>Reporting</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Destination</span>
+                    <input name="destination" value="/project/{{ project.id }}/reporting">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project structure / Command ownership">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Note</span>
+                <textarea name="note" rows="2" placeholder="Exempel: Ownership flyttad till planning lead inför nästa release"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara override</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Command Ownership Overrides</p>
+                <h3 class="logbook-card__title">Aktiva owner/status-overrides per domän</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Domain</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Signal</span>
+            </div>
+            {% for row in command_overrides[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.domain or "-" }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}{% if row.destination %}<br>{{ row.destination }}{% endif %}</span>
+                <span>{{ row.note or "-" }}{% if row.source %}<br>{{ row.source }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Ownership overrides</p>
+                <h4 class="empty-state__title">Inga command-overrides an</h4>
+                <p class="empty-state__text">Registrera en owner/status-override for att göra command structure praktiskt muterbar.</p>
             </div>
             {% endfor %}
         </div>
@@ -117,7 +341,192 @@
             {% for row in lifecycle %}
             <div class="logbook-table__row">
                 <span>{{ row.stage }}</span>
-                <span>{{ row.status }}</span>
+                <span>{{ row.status }}{% if row.override_owner %}<br><small>{{ row.override_owner }}</small>{% endif %}{% if row.override_note %}<br><small>{{ row.override_note }}</small>{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Lifecycle Summary</p>
+                <h3 class="logbook-card__title">Manuella lifecycle-signaler</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Lifecycle stages</span>
+                <span>Signals</span>
+                <span>Open signals</span>
+                <span>Stage overrides</span>
+                <span>Overridden stages</span>
+            </div>
+            <div class="logbook-table__row">
+                <span>{{ summary.lifecycle_stages }}</span>
+                <span>{{ summary.lifecycle_events }}</span>
+                <span>{{ summary.open_lifecycle_events }}</span>
+                <span>{{ summary.lifecycle_stage_overrides }}</span>
+                <span>{{ summary.lifecycle_stages_overridden }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Lifecycle Signal</p>
+                <h3 class="logbook-card__title">Registrera lifecycle-signal</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/structure">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Stage</span>
+                    <input name="stage" required placeholder="Exempel: Procurement gate before start av etapp 2">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Open</option>
+                        <option>Active</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Target date</span>
+                    <input name="target_date" placeholder="YYYY-MM-DD">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project structure / Governance">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Note</span>
+                <textarea name="note" rows="2" placeholder="Vad maste sta klart for att sta steget ska kunna stangas?"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara signal</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Lifecycle Signals</p>
+                <h3 class="logbook-card__title">Aktiva governance- och lifecycle-signaler</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Stage</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Signal</span>
+            </div>
+            {% for row in lifecycle_events[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.stage }}{% if row.target_date %}<br>Target: {{ row.target_date }}{% endif %}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.note or "-" }}{% if row.source %}<br>{{ row.source }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Lifecycle signals</p>
+                <h4 class="empty-state__title">Inga lifecycle-signaler an</h4>
+                <p class="empty-state__text">Registrera en lifecycle-signal for att visa att structure-slicen ar muterbar och driver reporting.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Create Stage Override</p>
+                <h3 class="logbook-card__title">Sätt status per lifecycle-steg</h3>
+            </div>
+        </div>
+        <form class="logbook-form" method="post" action="/project/{{ project.id }}/structure/lifecycle-stage">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="logbook-form__grid">
+                <label class="logbook-form__field">
+                    <span>Stage</span>
+                    <select name="stage">
+                        {% for row in lifecycle %}
+                        <option>{{ row.stage }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Status</span>
+                    <select name="status">
+                        <option>Pending</option>
+                        <option>Active</option>
+                        <option>Open</option>
+                        <option>Next</option>
+                        <option>Done</option>
+                        <option>Closed</option>
+                    </select>
+                </label>
+                <label class="logbook-form__field">
+                    <span>Owner</span>
+                    <input name="owner" value="Project Manager">
+                </label>
+                <label class="logbook-form__field">
+                    <span>Source</span>
+                    <input name="source" value="Project structure / Lifecycle status">
+                </label>
+            </div>
+            <label class="logbook-form__field">
+                <span>Note</span>
+                <textarea name="note" rows="2" placeholder="Exempel: Stage status måste hållas öppen till nästa gate-review"></textarea>
+            </label>
+            <div class="logbook-form__actions">
+                <button class="btn btn--primary" type="submit">Spara stage-override</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="legendary-panel logbook-card">
+        <div class="logbook-card__header">
+            <div>
+                <p class="logbook-card__eyebrow">Lifecycle Stage Overrides</p>
+                <h3 class="logbook-card__title">Aktiva status-overrides per steg</h3>
+            </div>
+        </div>
+        <div class="logbook-table">
+            <div class="logbook-table__head">
+                <span>Skapad</span>
+                <span>Stage</span>
+                <span>Status</span>
+                <span>Owner</span>
+                <span>Signal</span>
+            </div>
+            {% for row in lifecycle_stage_overrides[:6] %}
+            <div class="logbook-table__row">
+                <span>{{ row.created_at or "-" }}</span>
+                <span>{{ row.stage or "-" }}</span>
+                <span>{{ row.status or "-" }}</span>
+                <span>{{ row.owner or "-" }}</span>
+                <span>{{ row.note or "-" }}{% if row.source %}<br>{{ row.source }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state__eyebrow">Lifecycle stage overrides</p>
+                <h4 class="empty-state__title">Inga stage-overrides an</h4>
+                <p class="empty-state__text">Registrera en stage-override for att göra lifecycle-delen praktiskt muterbar.</p>
             </div>
             {% endfor %}
         </div>
@@ -129,6 +538,7 @@
                 <p class="logbook-card__eyebrow">WBS Preview</p>
                 <h3 class="logbook-card__title">Fas, work package och aktivitet</h3>
             </div>
+            <a class="btn btn--secondary" href="/project/{{ project.id }}/wbs">Öppna WBS</a>
         </div>
         <div class="logbook-table">
             <div class="logbook-table__head">

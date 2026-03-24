@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="layout-page">
+  <div class="wrapper wrapper--full">
+    <header class="layout-section"><h2>HR-tid</h2></header>
+    <div class="layout-section">
+      {% for item in time_entries %}
+      <div>{{ item.entry_date }} {{ item.hours }}</div>
+      {% else %}
+      <div>Inga tidposter</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
