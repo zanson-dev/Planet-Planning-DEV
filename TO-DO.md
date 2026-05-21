@@ -22,9 +22,49 @@ ArbetssÃ¤tt:
 6. Fas 4-5: CI/testbarhet och operativ demo-polish dÃ¤r luckor Ã¥terstÃ¥r
 
 ## Nuvarande Fokus
-- [~] Fas 6: Bygga om PPP-upplevelsen till en mer diskret och professionell panel utan att tappa explainability/broker lane
-- [~] Fas 8: GenomfÃ¶ra nÃ¤sta hardeningsteg frÃ¥n tenant/scope-, CSRF- och filpolicyinventeringarna
-- [~] Fas 9: FortsÃ¤tta gÃ¶ra enterprise-slices mer muterbara och mindre demo-read-only
+- [~] Fas 6: Bredda PPP:s diskreta current-view/context action-mÃ¶nster frÃ¥n projektlistan till fler prioriterade arbetsytor
+- [~] Fas 8: StÃ¤nga sista dokumenterade security-closern genom schema-/allowlist-Ã¶versyn av Ã¤ldre formulÃ¤r- och queryvÃ¤gar
+- [~] Fas 9: VÃ¤lja nÃ¤sta enterprise-slices som ska gÃ¥ frÃ¥n read-mostly demo till verkligt arbetbara write-spÃ¥r
+
+## NÃ¤sta Batch (2026-05-20)
+- [x] Fas 6: Peka ut 2-3 prioriterade vyer dÃ¤r PPP context actions ska finnas i nÃ¤sta wave
+- [x] Fas 8: Inventera kvarvarande Ã¤ldre formulÃ¤r-/queryvÃ¤gar och markera `klart`, `delvis klar` eller `out-of-scope`
+- [ ] Fas 8: AvgÃ¶r vilka `delvis klar`-vÃ¤gar som krÃ¤ver faktisk kodhÃ¤rdning kontra dokumenterad demoavgrÃ¤nsning
+- [x] Fas 9: Peka ut vilka enterprise-slices som fortfarande Ã¤r read-mostly och vÃ¤lj nÃ¤sta muterbara batch
+- [ ] Fas 9: Koppla nÃ¤sta muterbara batch till regressions-/kedjetester och slutdemons referensflÃ¶de
+
+## Nästa Batch (2026-05-21)
+- [x] Fas 6: Lås renderingsregel för `review`, `broker` och `blocked` i de tre PPP-vyerna
+- [x] Fas 8: Bryt ned första kodhärdningsbatchen för `/hr/leave` och `/hr/time` till faktiska validatorregler
+- [x] Fas 9: Knyt `production`-wave 2 till referensflödet projekt -> produktion -> reporting -> dashboards/command center
+- [ ] Fas 6: Omsätt renderingsregeln i verklig UI-discovery och regressionsskydd
+- [ ] Fas 8: Implementera och verifiera första validatorbatchen i kod
+- [ ] Fas 9: Förankra nya productionsignaler i konkreta mutations- och propagationstester
+
+## Rekommenderad Implementationsordning (2026-05-21)
+1. HR wave 1: `LeaveService` -> `TimeService` -> tunt route-felstöd
+2. Production wave 1: `site report` mutation och reporting-propagation
+3. PPP wave 1: suggestions/API-discovery för `project details`, `project documents`, `project reporting`
+4. Production wave 1b: command center/dashboard-spegling om kedjan inte redan är tillräckligt verifierad
+
+## Första Arbetschecklista (ready-to-code)
+- [x] HR wave 1: börja i `app/services/leave_service.py`, skriv leave-testerna först och markera först därefter `TimeService` som aktivt steg
+- [x] Production wave 1: börja i `app/services/project_mutation_service.py`, få `site report` att skrivas och synas i production innan reporting kopplas på
+- [x] PPP wave 1: börja i `tests/test_ppp_routes.py`, lås expected suggestions/discovery innan eventuell template- eller JS-justering görs
+- [x] Verifieringsordning låst: service/regression först, sedan route/readmodel, sist shell-/dashboardyta
+
+## Go / No-Go Innan Kodstart
+- [x] `Go`: HR wave 1 har nu tydlig service-ägare, testnamn, file targets och verification gate
+- [x] `Go`: Production wave 1 har nu tydlig payload, file targets, assertion-nivå och commit-slice
+- [x] `Go`: PPP wave 1 har nu tydlig vyavgränsning, testtrio och policygräns utan ny brokerlogik
+- [x] `No-go` om implementationen börjar kräva ny brokerpolicy, bred HR-UI-ombyggnad eller full dashboard-expansion i samma första steg
+
+## Planeringsfreeze (2026-05-21)
+- [x] Roadmap- och TO-DO-nivån är nu tillräckligt konkret för att implementation kan börja utan fler planeringspass
+- [x] Nästa arbete ska i första hand ske i kod och tester, inte i fler dokumentutbyggnader
+- [x] Ny dokumentuppdatering bör först göras efter att minst ett av spåren HR, production eller PPP har fått verklig kodverifiering
+- [x] Nästa dokumenttouch trigger: uppdatera först när `LeaveService`, `site report` eller PPP wave 1 har passerat sin första låsta verification gate
+
 
 ## Stegvis Plan
 
@@ -43,6 +83,26 @@ ArbetssÃ¤tt:
 - [x] GÃ¶r PPP-panelen mer diskret i shellen: kompakt default, tydligare informationshierarki och lÃ¤gre visuell dominans
 - [x] Koppla "hÃ¶ger-klick/context actions" i current view till en tydlig lista av sÃ¤kra PPP-kommandon
 - [x] LÃ¤gg regressionsskydd fÃ¶r diskret UI-lÃ¤ge sÃ¥ panelen inte glider tillbaka till pÃ¥trÃ¤ngande beteende
+- [ ] Bredda current-view/context actions till projektdetaljens enterprise-vyer och minst en dokument-/reportingyta
+- [x] Valt nÃ¤sta wave-vyer fÃ¶r PPP context actions: `project details`, `project documents` och `project reporting`
+- [x] Definierat action-profil per vald vy: `project details` = review/triage, `project documents` = review/compliance, `project reporting` = review + broker lane
+- [x] Valt PPP-kommandon fÃ¶r `project details`: `summarize_project`, `surface_project_risks`, `recommend_next_step`
+- [x] Valt PPP-kommandon fÃ¶r `project documents`: `review_project_documents`, `highlight_missing_data`, `recommend_next_step`
+- [x] Valt PPP-kommandon fÃ¶r `project reporting`: `review_current_workflow`, `summarize_recent_activity`, `submit_change_order` som broker-discovery
+- [x] Tydliggjort PPP-discovery per vy: `project details` = bara `review`, `project documents` = bara `review`, `project reporting` = `review` + en `broker`-yta fÃ¶r `submit_change_order`
+- [x] Dokumenterat första `blocked`-mappning för PAL-gränser: `project details` blockerar `submit_change_order` och `archive_project`, `project documents` blockerar `submit_change_order` och `archive_project`, `project reporting` blockerar `archive_project` men visar `submit_change_order` som enda broker-lane
+- [x] Låst första renderingsregel för PPP-discovery: `review` visas som direkt säkra current-view actions, `broker` visas separat med approval/broker copy och `blocked` visas som policyförklarad men ej körbar yta
+- [x] Låst vy-för-vy-regel för PPP: `project details` visar tre `review`-actions utan broker-lane, `project documents` visar tre `review`-actions plus policyförklarad `blocked`-yta, `project reporting` visar två `review`-actions plus separat broker-lane för `submit_change_order`
+- [x] Första PPP-testankare låsta för nästa vy-wave: `tests/test_ppp_routes.py` för page suggestions/API-review och `tests/test_ppp_pal.py` för policy/renderingnära PAL-kontrakt
+- [x] Första PPP-testnamn skissade: ny routesvåg bör minst täcka `project details`, `project documents` blocked-policy och `project reporting` broker-lane med separata suggestions/message-fall
+- [x] Första PPP-filspår låsta: `tests/test_ppp_routes.py` för page/API-fallen och `tests/test_ppp_pal.py` för read-only/broker/policy-kontrakt innan UI-regressionsskydd kopplas vidare
+- [x] Första PPP-testnamn låsta mot filerna: routesvågen bör börja med `test_ppp_suggestions_include_project_detail_review_actions`, `test_ppp_suggestions_show_blocked_change_order_on_project_documents_page` och `test_ppp_suggestions_include_broker_lane_on_project_reporting_page`
+- [x] Första PPP-assertions låsta: `project details` ska visa review-kommandon utan broker, `project documents` ska exponera blockerad `submit_change_order` som policyyta och `project reporting` ska exponera broker-lane för `submit_change_order` utan att visa `archive_project` som körbar action
+- [x] Första PPP-commit-slice låst: börja med routes/API-suggestions för de tre vyerna, håll PAL-policy oförändrad och lämna full UI-finpolish till nästa wave
+- [x] PPP wave 1 avgränsning låst: ingen ny brokerlogik, ingen ny muterande policy och ingen större shell-/widget-omlayout i första implementationen
+- [x] PPP verifieringspunkt låst: wave 1 är inte klar förrän de tre nya discovery-fallen passerar utan att påverka befintliga document/workflow-tester
+- [x] PPP antagande låst: befintlig PAL-policy och command registry räcker för wave 1 utan nya kommandoidentiteter
+- [ ] LÃ¤gg regressionsskydd fÃ¶r context actions i fler prioriterade vyer Ã¤n projektlistan
 
 ### Fas 7: Legendary UI System
 - [x] Gemensamt cinematic shell, toppnav och ops-shell etablerat
@@ -79,6 +139,29 @@ ArbetssÃ¤tt:
 - [x] Implementera Wave 2 ownership/resource-scope-gate fÃ¶r outgoing invoices enligt `docs/security_tenant_scope_inventory.md`
 - [x] Implementera Wave 3 ownership/resource-scope-gate fÃ¶r PPP API enligt `docs/security_tenant_scope_inventory.md`
 - [x] Implementera fÃ¶rsta virus scanning-hook fÃ¶r incoming invoice (karantÃ¤n + scan + blockeringslogg)
+- [ ] Inventera Ã¤ldre formulÃ¤r- och queryvÃ¤gar fÃ¶r schema/allowlist-status och markera `klart`, `delvis klar` eller `out-of-scope`
+- [x] FÃ¶rsta auditbatch utpekad i `docs/security_gaplist.md`: HR page CRUD-formulÃ¤r (`/hr/employees`, `/hr/leave`, `/hr/time`, `/hr/cases`, `/hr/onboarding`) som `delvis klar`
+- [x] QueryvÃ¤gar med tydlig bounding noterade som `klart` i samma gaplist: `/settings/economy?tab=`, `/hr/employees/export?format=` och `/invoices/outgoing/create?project_id=`
+- [ ] AvgÃ¶r vilka `delvis klar`-vÃ¤gar som krÃ¤ver faktisk validerings-/allowlist-hÃ¤rdning i kod i nÃ¤sta wave
+- [~] GÃ¶r route-fÃ¶r-route-bedÃ¶mning i HR-batchen: datatyper, datumformat, statusallowlist, fÃ¤ltlÃ¤ngder och tomma/defaultade fÃ¤lt
+- [x] FÃ¶rsta routebedÃ¶mning gjord: `/hr/leave` bÃ¶r sannolikt hÃ¤rdas i kod fÃ¶rst, `/hr/time` bÃ¶r sannolikt hÃ¤rdas i kod fÃ¶rst
+- [x] Peka ut vilka HR-routes som troligen kan stÃ¤ngas dokumentationsvÃ¤gen fÃ¶rst och vilka som bÃ¶r fÃ¥ kodhÃ¤rdning fÃ¶rst
+- [x] Routebedömning kompletterad för `/hr/employees`, `/hr/cases` och `/hr/onboarding`
+- [x] Separerat första closure-spåret: `/hr/leave` och `/hr/time` kräver sannolikt service-/validatorlogik, medan `/hr/employees`, `/hr/cases` och `/hr/onboarding` kan börja med dokumenterad schemaregel och lättare boundary-härdning
+- [x] Första validatorplan låst för `/hr/leave`: positiv `employee_id`, ISO-datum, `start_date <= end_date`, allowlist för `leave_type`/`status` och maxlängd för `reason`
+- [x] Första validatorplan låst för `/hr/time`: positiv `employee_id`, ISO-datum för `entry_date`, numeriskt `hours` inom rimligt spann och maxlängd för `notes`
+- [x] Implementeringsordning låst för HR-härdningen: service-/validatorlogik först, därefter route feedback och sist regressionstester
+- [x] Första HR-regressionstestmatris låst: `/hr/leave` behöver happy path + ogiltigt datumspann + ogiltig status/typ, `/hr/time` behöver happy path + ogiltigt datumformat + ogiltigt `hours`-spann
+- [x] Första HR-testankare låsta: ny riktad HR/input-validation-svit för service-regler och litet route-lagerstöd via befintlig security/input-validation-baslinje
+- [x] Första HR-testnamn skissade: leave happy path, leave invalid date relation, leave invalid enum, time invalid date format och time invalid hours range
+- [x] Första HR-filspår låsta: `app/services/leave_service.py`, `app/services/time_service.py` och en riktad testsvit nära `tests/test_input_validation.py`
+- [x] Första HR-exitsekvens låst: leave-regler klara först, time-regler därefter och route-felrespons sist som tunt integrationslager
+- [x] Första HR-klart-när låst: service-lagret avvisar ogiltiga payloads, route-lagret återger fel utan specialregler och regressionspaketet täcker happy path + huvudfel för leave/time
+- [x] Första HR-commit-slice låst: börja med `LeaveService`, ta `TimeService` direkt efter och lämna bredare HR page-polish eller enumkataloger till nästa wave
+- [x] HR wave 1 avgränsning låst: ingen större formombyggnad, inga katalogtabeller och ingen full harmonisering med framtida HR API-mutationer i första batchen
+- [x] HR verifieringspunkt låst: wave 1 är inte klar förrän leave/time-reglerna verifieras i service-test och route-lagret återger fel utan extra specialregler
+- [x] HR antagande låst: befintliga leave/time-tabeller och page-flöden får bära wave 1 utan schemaomläggning eller ny katalogmodell
+- [ ] StÃ¤ng Fas 8 med explicit exit-kriterier i `docs/security_gaplist.md` nÃ¤r sista closern Ã¤r nedbruten
 
 ### Fas 9: Construction ERP Refactor
 - [x] Services/querylager pÃ¥bÃ¶rjade i projekt, CRM, ekonomi, invoices, admin, auth, HR, settings och system
@@ -138,6 +221,27 @@ ArbetssÃ¤tt:
 - [x] Wave 1 wrapper-removal ar nu genomford: `project_finance_routes.py`, `project_time_diary_routes.py` och `project_ops_routes.py` ar borttagna efter dependency-scan och regressionsverifiering
 - [x] Wave 2 wrapper-removal ar nu genomford: `project_budget_routes.py`, `project_cost_estimate_routes.py`, `project_diary_routes.py`, `project_issue_deviation_routes.py`, `project_schedule_task_routes.py`, `project_structure_routes.py`, `project_time_routes.py`, `project_enterprise_routes.py`, `project_schedule_routes.py`, `project_documents_routes.py`, `project_core_routes.py`, `project_details_routes.py` och `project_procurement_routes.py` ar borttagna efter dependency-scan och sekventiell regressionsverifiering
 - [ ] FortsÃ¤tt gÃ¶ra fler enterprise-slices verkligt arbetbara, inte bara demo-readmodels
+- [x] Peka ut nÃ¤sta 1-2 enterprise-slices som ska gÃ¥ frÃ¥n read-mostly till tydligt muterbara arbetsytor
+- [x] NÃ¤sta mutationsbatch vald: `documents` (versioner/approvals/release-steg) och `production` (daily logs/site reports/work order-nÃ¤ra utfÃ¶randesignal)
+- [ ] Bryt ned `documents` till nÃ¤sta mutationswave: dokumentversion, approval gate och release-hÃ¤ndelse som egna signaler
+- [x] Dokumenterat fÃ¶rsta datamodell fÃ¶r `documents`-wave 2: version (`revision`, `version_label`), approval gate (`gate`, `status`, `owner`), release-hÃ¤ndelse (`released_to`, `release_note`, `effective_date`)
+- [x] Brytit ned `production`-wave 2 i tre mutationstyper: site report (`report_date`, `shift`, `area`, `summary`), workfront-status (`workfront`, `status`, `owner`, `eta`) och blocker capture (`blocker_type`, `impact`, `action_owner`, `resolved_at`)
+- [ ] Koppla nÃ¤sta mutationsbatch tydligare till referensflÃ¶det kalkyl -> projekt -> produktion -> analys
+- [ ] Bredda regressions- och kedjetester nÃ¤r nya enterprise-slices blir muterbara
+- [x] FÃ¶rsta testankare utpekade fÃ¶r wave 2: `test_demo_admin_can_create_project_document`, `test_demo_admin_can_create_project_production_checklist`, `test_project_reporting_reflects_new_enterprise_slice_mutations`, `test_project_supplier_signal_flows_into_production_view`, `test_project_reporting_signal_flows_into_reporting`, `test_project_schedule_signal_flows_into_reporting`
+- [x] Första wave 2-testprofil definierad: slice-test för site report/workfront/blockers, reporting-propagation för nya productionsignaler och minst ett kedjetest mot dashboards/command center
+- [x] Referensflöde låst för `production`-wave 2: mutation i produktion ska först ge projektsignal, sedan slå igenom i reporting och därefter synas i dashboard eller command center som operativ återkoppling
+- [x] Första propagationstestkedja låst för `production`-wave 2: skapa production-signal -> verifiera reporting-vyn -> verifiera command center eller dashboard-sammanfattning
+- [x] Första konkreta production-kandidat låst för kedjetest: `site report` bör bli första end-to-end-signal eftersom den naturligt kan synas i både reporting och command center
+- [x] Första `site report`-payload skissad för wave 2: `report_date`, `shift`, `area`, `summary`, `workfront`, `status`, `owner` och `impact` som minsta kedjebärande signal
+- [x] Första production-filspår låsta för `site report`: `app/views/projects/project_enterprise_mutation_routes.py`, `app/services/project_mutation_service.py`, `app/services/project_query_service.py`, `app/templates/views/project_production.html` och `tests/test_project_mutation_routes.py`
+- [x] Första implementationsordning låst för `site report`: mutation + lagring först, reporting-propagation därefter och command center/dashboard-ytan sist
+- [x] Första production-testnamn låsta för kedjan: `test_demo_admin_can_create_project_site_report`, `test_project_site_report_flows_into_reporting` och `test_project_site_report_flows_into_command_center` som nästa logiska trio
+- [x] Första `site report`-assertions låsta: mutation skapar rad i production, reporting visar signalens sammanfattning/workfront/status och command center/dashboard visar samma signal som operativ uppföljning
+- [x] Första production-commit-slice låst: börja med `site report` i production + reporting, lämna command center/dashboard-spegling och workfront/blocker-fördjupning till nästa wave om kedjan behöver delas
+- [x] Production wave 1 avgränsning låst: ingen full workfront-statusmodell, ingen blocker capture-fördjupning och ingen bred dashboard-expansion innan `site report` fungerar genom production -> reporting
+- [x] Production verifieringspunkt låst: wave 1 är inte klar förrän samma `site report` kan skapas, läsas i production och återfinnas i reporting med samma summary/workfront/status
+- [x] Production antagande låst: första wave kan byggas ovanpå befintligt production-checklist-spår och reporting-readmodel utan separat dashboardmodell i samma commit
 - [ ] FortsÃ¤tt konsolidera route-/service-grÃ¤nser dÃ¤r stora aggregatfiler fortfarande finns kvar
 - [x] Dokumenterad strategi for legacy-kompatibilitet vs ny huvudstruktur finns nu i `docs/legacy_compatibility_strategy.md` (wrapper-regler, `_old`-kriterier och exit-checklista)
 
